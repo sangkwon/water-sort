@@ -9,6 +9,7 @@ import 'package:watersort/ui/features/game/views/game_view.dart';
 import 'package:watersort/ui/features/how_to_play/views/how_to_play_view.dart';
 import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
 import 'package:watersort/ui/providers.dart';
+import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/features/home/views/customization_view.dart';
@@ -67,7 +68,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF161822),
+        backgroundColor: AppColors.themed(const Color(0xFF161822)),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
@@ -87,7 +88,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               child: Text(
                 l10n.holidayDialogTitle,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 24,
                   color: AppColors.headingWhite,
                   letterSpacing: 1.0,
@@ -100,7 +101,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
           l10n.holidayDialogMessage,
           style: TextStyle(
             fontSize: 14,
-            color: Colors.white.withValues(alpha: 0.85),
+            color: AppColors.headingWhite.withValues(alpha: 0.85),
             height: 1.4,
           ),
         ),
@@ -110,7 +111,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
             child: Text(
               l10n.holidayDialogLaterBtn,
               style: TextStyle(
-                fontFamily: 'BebasNeue',
+                fontFamily: AppColors.font,
                 fontSize: 15,
                 color: AppColors.subtext,
                 letterSpacing: 0.8,
@@ -134,8 +135,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
             icon: const Icon(Icons.ac_unit_rounded, size: 18),
             label: Text(
               l10n.holidayDialogTryBtn,
-              style: const TextStyle(
-                fontFamily: 'BebasNeue',
+              style: TextStyle(
+                fontFamily: AppColors.font,
                 fontSize: 15,
                 letterSpacing: 0.8,
               ),
@@ -205,7 +206,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF1C1C22),
+                                color: AppColors.themed(const Color(0xFF1C1C22)),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: AppColors.accent.withOpacity(0.3),
@@ -228,8 +229,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                   const SizedBox(width: 6),
                                   Text(
                                     state.activeProfile!.name,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: AppColors.headingWhite,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                     ),
@@ -291,8 +292,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             const SizedBox(width: 6),
                             Text(
                               l10n.holidayGreeting,
-                              style: const TextStyle(
-                                fontFamily: 'BebasNeue',
+                              style: TextStyle(
+                                fontFamily: AppColors.font,
                                 fontSize: 13,
                                 color: Color(0xFFFFD166),
                                 letterSpacing: 1.2,
@@ -303,10 +304,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       ),
                       const SizedBox(height: 8),
                     ],
+                    if (AppColors.isLight)
+                      ..._buildCafeMenu(context, state, l10n)
+                    else ...[
                     Text(
                       l10n.appTitle.toUpperCase(),
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 54,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -317,7 +321,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.homeSubtitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.subtext,
@@ -349,7 +353,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         child: Text(
                           l10n.homeLevelPill(state.progress!.currentLevel),
                           style: TextStyle(
-                            fontFamily: 'BebasNeue',
+                            fontFamily: AppColors.font,
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             color: AppColors.accent,
@@ -424,6 +428,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       ),
                     ),
                     const Spacer(),
+                    ],
                   ],
                 ),
               ),
@@ -434,16 +439,128 @@ class _HomeViewState extends ConsumerState<HomeView> {
     );
   }
 
+  Future<void> _openGame(HomeViewModelState state) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => GameView(
+          levelNumber: state.progress?.currentLevel ?? 1,
+        ),
+      ),
+    );
+    ref.read(homeViewModelProvider.notifier).loadProgress();
+  }
+
+  void _push(Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
+  }
+
+  /// Cafe theme home: logo, bottle illustration, big PLAY button with a level
+  /// badge, and a 2x2 grid of secondary actions.
+  List<Widget> _buildCafeMenu(
+    BuildContext context,
+    HomeViewModelState state,
+    AppLocalizations l10n,
+  ) {
+    final level = state.progress?.currentLevel;
+    return [
+      CafeLogo(text: l10n.appTitle.toUpperCase()),
+      const SizedBox(height: 6),
+      Text(
+        l10n.homeSubtitle.toUpperCase(),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: AppColors.font,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: AppColors.subtext,
+          letterSpacing: 1.4,
+        ),
+      ),
+      const Spacer(flex: 2),
+      const SizedBox(
+        height: 110,
+        width: 200,
+        child: CustomPaint(painter: CafeBottlesPainter()),
+      ),
+      const Spacer(flex: 2),
+      Stack(
+        clipBehavior: Clip.none,
+        children: [
+          TangibleButton(
+            key: const Key('home_play_button'),
+            text: state.progress == null || state.progress!.currentLevel <= 1
+                ? l10n.startGame
+                : l10n.continueGame,
+            height: 72,
+            fontSize: 28,
+            onPressed: state.isLoading ? null : () => _openGame(state),
+          ),
+          if (level != null)
+            Positioned(
+              right: -8,
+              top: -14,
+              child: IgnorePointer(child: CafeLevelBadge(level: level)),
+            ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      Row(
+        children: [
+          Expanded(
+            child: CafeMenuTile(
+              icon: Icons.sports_esports_rounded,
+              iconColor: const Color(0xFF7C8AA5),
+              label: l10n.gameModes,
+              onTap: () => _showGameModesSheet(context),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: CafeMenuTile(
+              icon: Icons.brush_rounded,
+              iconColor: const Color(0xFFC0844A),
+              label: l10n.customization,
+              onTap: () => _push(const CustomizationView()),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      Row(
+        children: [
+          Expanded(
+            child: CafeMenuTile(
+              icon: Icons.help_rounded,
+              iconColor: const Color(0xFFF0A23B),
+              label: l10n.howToPlay,
+              onTap: () => _push(const HowToPlayView()),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: CafeMenuTile(
+              icon: Icons.settings_rounded,
+              iconColor: const Color(0xFF8C8C8C),
+              label: l10n.settings,
+              onTap: () => _push(const SettingsView()),
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
   void _showGameModesSheet(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141418),
+      backgroundColor: AppColors.themed(const Color(0xFF141418)),
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: Color(0xFF242430), width: 1.0),
+        side: BorderSide(color: AppColors.themed(Color(0xFF242430)), width: 1.0),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -456,7 +573,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF383844),
+                    color: AppColors.themed(const Color(0xFF383844)),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -464,7 +581,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 Text(
                   l10n.gameModesTitle,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
                     color: AppColors.headingWhite,
@@ -528,11 +645,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
+              backgroundColor: AppColors.themed(const Color(0xFF181818)),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
               ),
               child: SingleChildScrollView(
                 child: Padding(
@@ -571,7 +688,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           Text(
                             l10n.tubeCapacity,
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: AppColors.headingWhite,
@@ -580,7 +697,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           Text(
                             '$selectedCapacity',
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: AppColors.accent,
@@ -594,7 +711,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         max: 6,
                         divisions: 2,
                         activeColor: AppColors.accent,
-                        inactiveColor: const Color(0xFF222222),
+                        inactiveColor: AppColors.themed(const Color(0xFF222222)),
                         onChanged: (val) {
                           setState(() {
                             selectedCapacity = val.round();
@@ -625,7 +742,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         child: Text(
                           l10n.cancelUpper,
                           style: TextStyle(
-                            fontFamily: 'BebasNeue',
+                            fontFamily: AppColors.font,
                             color: AppColors.subtext,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.2,
@@ -653,11 +770,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
             final l10n = AppLocalizations.of(context)!;
 
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
+              backgroundColor: AppColors.themed(const Color(0xFF181818)),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -667,7 +784,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.selectProfileTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -700,12 +817,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                   decoration: BoxDecoration(
                                     color: isActive
                                         ? AppColors.accent.withOpacity(0.08)
-                                        : const Color(0xFF1E1E24),
+                                        : AppColors.themed(const Color(0xFF1E1E24)),
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: isActive
                                           ? AppColors.accent.withOpacity(0.5)
-                                          : const Color(0xFF2C2C35),
+                                          : AppColors.themed(const Color(0xFF2C2C35)),
                                       width: isActive ? 1.5 : 1.0,
                                     ),
                                   ),
@@ -713,8 +830,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                     children: [
                                       Container(
                                         padding: const EdgeInsets.all(8),
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFF121216),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.themed(Color(0xFF121216)),
                                           shape: BoxShape.circle,
                                         ),
                                         child: Text(
@@ -726,17 +843,17 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                       Expanded(
                                         child: Text(
                                           profile.name,
-                                          style: const TextStyle(
-                                            color: Colors.white,
+                                          style: TextStyle(
+                                            color: AppColors.headingWhite,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 15,
                                           ),
                                         ),
                                       ),
                                       IconButton(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.edit_rounded,
-                                          color: Colors.white54,
+                                          color: AppColors.subtext,
                                           size: 18,
                                         ),
                                         onPressed: () {
@@ -792,7 +909,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -821,11 +938,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
+              backgroundColor: AppColors.themed(const Color(0xFF181818)),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -835,7 +952,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.createProfileTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -845,16 +962,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: nameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.headingWhite),
                       decoration: InputDecoration(
                         hintText: l10n.enterProfileName,
                         hintStyle: const TextStyle(color: Color(0xFF666666)),
                         filled: true,
-                        fillColor: const Color(0xFF1C1C22),
+                        fillColor: AppColors.themed(const Color(0xFF1C1C22)),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF2C2C35),
+                          borderSide: BorderSide(
+                            color: AppColors.themed(Color(0xFF2C2C35)),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -889,12 +1006,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.accent.withOpacity(0.12)
-                                  : const Color(0xFF1C1C22),
+                                  : AppColors.themed(const Color(0xFF1C1C22)),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.accent
-                                    : const Color(0xFF2C2C35),
+                                    : AppColors.themed(const Color(0xFF2C2C35)),
                                 width: 1.5,
                               ),
                             ),
@@ -927,7 +1044,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -956,11 +1073,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: const Color(0xFF181818),
+              backgroundColor: AppColors.themed(const Color(0xFF181818)),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -970,7 +1087,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.editProfileTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -980,16 +1097,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: nameController,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.headingWhite),
                       decoration: InputDecoration(
                         hintText: l10n.enterProfileName,
                         hintStyle: const TextStyle(color: Color(0xFF666666)),
                         filled: true,
-                        fillColor: const Color(0xFF1C1C22),
+                        fillColor: AppColors.themed(const Color(0xFF1C1C22)),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF2C2C35),
+                          borderSide: BorderSide(
+                            color: AppColors.themed(Color(0xFF2C2C35)),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -1024,12 +1141,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.accent.withOpacity(0.12)
-                                  : const Color(0xFF1C1C22),
+                                  : AppColors.themed(const Color(0xFF1C1C22)),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.accent
-                                    : const Color(0xFF2C2C35),
+                                    : AppColors.themed(const Color(0xFF2C2C35)),
                                 width: 1.5,
                               ),
                             ),
@@ -1066,7 +1183,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -1082,4 +1199,298 @@ class _HomeViewState extends ConsumerState<HomeView> {
       },
     );
   }
+}
+
+/// Chunky two-tone "WATER SORT" logo for the cafe theme.
+class CafeLogo extends StatelessWidget {
+  const CafeLogo({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = text.split(' ');
+    final display = words.length == 2 ? '${words[0]}\n${words[1]}' : text;
+    TextStyle style(Paint? fg, Color? color) => TextStyle(
+          fontFamily: 'Fredoka',
+          fontSize: 58,
+          height: 0.95,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.0,
+          foreground: fg,
+          color: color,
+        );
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Drop shadow.
+        Transform.translate(
+          offset: const Offset(0, 5),
+          child: Text(
+            display,
+            textAlign: TextAlign.center,
+            style: style(null, const Color(0xFFB0773A)),
+          ),
+        ),
+        // Brown outline.
+        Text(
+          display,
+          textAlign: TextAlign.center,
+          style: style(
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 7
+              ..strokeJoin = StrokeJoin.round
+              ..color = const Color(0xFF8A5527),
+            null,
+          ),
+        ),
+        // Honey gradient fill.
+        ShaderMask(
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFE9A6), Color(0xFFFFC94D), Color(0xFFF2A23A)],
+          ).createShader(rect),
+          child: Text(
+            display,
+            textAlign: TextAlign.center,
+            style: style(null, Colors.white),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Orange scalloped badge showing the current level on the PLAY button.
+class CafeLevelBadge extends StatelessWidget {
+  const CafeLevelBadge({super.key, required this.level});
+
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 62,
+      height: 62,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const RadialGradient(
+          colors: [Color(0xFFFFA94D), Color(0xFFF08A24)],
+        ),
+        border: Border.all(color: const Color(0xFFFFF3E0), width: 3),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33704A28),
+            offset: Offset(0, 3),
+            blurRadius: 6,
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'LEVEL',
+            style: TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 10,
+              height: 1.0,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+          Text(
+            '$level',
+            style: const TextStyle(
+              fontFamily: 'Fredoka',
+              fontSize: 22,
+              height: 1.05,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Square-ish cream card with an icon and a label (cafe home menu).
+class CafeMenuTile extends StatefulWidget {
+  const CafeMenuTile({
+    super.key,
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<CafeMenuTile> createState() => _CafeMenuTileState();
+}
+
+class _CafeMenuTileState extends State<CafeMenuTile> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const double lip = 4.0;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      child: SizedBox(
+        height: 92,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              top: lip,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.borderStrong,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 80),
+              left: 0,
+              right: 0,
+              top: _pressed ? lip : 0,
+              bottom: _pressed ? 0 : lip,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.darkCard,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.borderStrong, width: 1.5),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(widget.icon, size: 30, color: widget.iconColor),
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        widget.label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppColors.font,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.headingWhite,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Three little potion bottles for the cafe home screen.
+class CafeBottlesPainter extends CustomPainter {
+  const CafeBottlesPainter();
+
+  void _bottle(Canvas canvas, Rect body, double neckW, double neckH,
+      Color liquid, double fill) {
+    final neck = Rect.fromLTWH(
+        body.center.dx - neckW / 2, body.top - neckH + 4, neckW, neckH);
+    final glass = Paint()..color = const Color(0xCCFFFFFF);
+    final outline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..color = const Color(0xFFB99872);
+    final bodyR = RRect.fromRectAndRadius(body, Radius.circular(body.width * 0.42));
+    final neckR = RRect.fromRectAndRadius(neck, const Radius.circular(4));
+    canvas.drawRRect(neckR, glass);
+    canvas.drawRRect(bodyR, glass);
+    canvas.save();
+    canvas.clipRRect(bodyR);
+    final top = body.bottom - body.height * fill;
+    canvas.drawRect(Rect.fromLTRB(body.left, top, body.right, body.bottom),
+        Paint()..color = liquid);
+    canvas.drawRect(Rect.fromLTRB(body.left, top, body.right, top + 3),
+        Paint()..color = Color.lerp(liquid, Colors.white, 0.4)!);
+    canvas.restore();
+    canvas.drawRRect(neckR, outline);
+    canvas.drawRRect(bodyR, outline);
+    // Cork.
+    final cork = RRect.fromRectAndRadius(
+      Rect.fromLTWH(neck.left - 2, neck.top - 9, neck.width + 4, 11),
+      const Radius.circular(3),
+    );
+    canvas.drawRRect(cork, Paint()..color = const Color(0xFFC28A55));
+    canvas.drawRRect(
+        cork,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = const Color(0xFF94623A));
+    // Shine.
+    canvas.drawLine(
+      Offset(body.left + body.width * 0.22, body.top + body.height * 0.25),
+      Offset(body.left + body.width * 0.22, body.top + body.height * 0.55),
+      Paint()
+        ..color = const Color(0xAAFFFFFF)
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    // Leaves.
+    final leaf = Paint()..color = const Color(0xFF8DBA6A);
+    for (final dx in [-1.0, 1.0]) {
+      canvas.save();
+      canvas.translate(w / 2 + dx * w * 0.42, h * 0.82);
+      canvas.rotate(dx * -0.7);
+      canvas.drawOval(const Rect.fromLTWH(-6, -16, 12, 22), leaf);
+      canvas.restore();
+    }
+    _bottle(canvas, Rect.fromLTWH(w * 0.18, h * 0.42, w * 0.2, h * 0.56), 12, 16,
+        const Color(0xFF6FA8DC), 0.55);
+    _bottle(canvas, Rect.fromLTWH(w * 0.62, h * 0.46, w * 0.19, h * 0.52), 11, 16,
+        const Color(0xFFF4A3B4), 0.6);
+    _bottle(canvas, Rect.fromLTWH(w * 0.33, h * 0.24, w * 0.34, h * 0.74), 18, 20,
+        const Color(0xFFFFC46B), 0.62);
+    // Cute face on the middle bottle.
+    final face = Paint()..color = const Color(0xFF6B4423);
+    final cx = w * 0.5, cy = h * 0.72;
+    canvas.drawCircle(Offset(cx - 9, cy), 2.6, face);
+    canvas.drawCircle(Offset(cx + 9, cy), 2.6, face);
+    canvas.drawArc(Rect.fromCenter(center: Offset(cx, cy + 3), width: 10, height: 8),
+        0.2, 2.74, false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..color = face.color);
+    final blush = Paint()..color = const Color(0x66FF8A80);
+    canvas.drawOval(Rect.fromCenter(center: Offset(cx - 16, cy + 5), width: 8, height: 5), blush);
+    canvas.drawOval(Rect.fromCenter(center: Offset(cx + 16, cy + 5), width: 8, height: 5), blush);
+  }
+
+  @override
+  bool shouldRepaint(covariant CafeBottlesPainter oldDelegate) => false;
 }

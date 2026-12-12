@@ -43,17 +43,17 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1C1C22),
+                        color: AppColors.themed(const Color(0xFF1C1C22)),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFF222222),
+                          color: AppColors.themed(const Color(0xFF222222)),
                           width: 1.0,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
-                        color: Colors.white,
+                        color: AppColors.headingWhite,
                       ),
                     ),
                   ),
@@ -62,7 +62,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
                       child: Text(
                         AppLocalizations.of(context)!.levelsTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
                           color: AppColors.headingWhite,
@@ -117,8 +117,8 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     required bool isCurrent,
     required bool isLocked,
   }) {
-    Color cardBg = const Color(0xFF16161C).withOpacity(0.85);
-    Color borderColor = const Color(0xFF222222);
+    Color cardBg = AppColors.themed(const Color(0xFF16161C)).withOpacity(0.85);
+    Color borderColor = AppColors.themed(const Color(0xFF222222));
     Widget content;
     bool isClickable = !isLocked;
 
@@ -132,9 +132,9 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
           Text(
             '$levelNumber',
             style: TextStyle(
-              fontFamily: 'BebasNeue',
+              fontFamily: AppColors.font,
               fontSize: 20,
-              color: Colors.white.withOpacity(0.9),
+              color: AppColors.headingWhite.withOpacity(0.9),
             ),
           ),
           const SizedBox(height: 4),
@@ -145,7 +145,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
               return Icon(
                 Icons.star_rounded,
                 size: 10,
-                color: isStarred ? AppColors.accent : const Color(0xFF333333),
+                color: isStarred ? AppColors.accent : AppColors.themed(const Color(0xFF333333)),
               );
             }),
           ),
@@ -153,11 +153,11 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
       );
     } else if (isCurrent) {
       borderColor = AppColors.accent;
-      cardBg = const Color(0xFF1C1C22);
+      cardBg = AppColors.themed(const Color(0xFF1C1C22));
       content = Text(
         '$levelNumber',
         style: TextStyle(
-          fontFamily: 'BebasNeue',
+          fontFamily: AppColors.font,
           fontSize: 26,
           color: AppColors.accent,
           fontWeight: FontWeight.w900,

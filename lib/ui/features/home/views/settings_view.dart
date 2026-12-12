@@ -105,11 +105,11 @@ class SettingsView extends ConsumerWidget {
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Color(0xFF2A2A34), width: 1.0),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF2A2A34)), width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -137,7 +137,7 @@ class SettingsView extends ConsumerWidget {
               Text(
                 l10n.resetProgressTitle,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -164,13 +164,13 @@ class SettingsView extends ConsumerWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        side: const BorderSide(color: Color(0xFF333340)),
+                        side: BorderSide(color: AppColors.themed(const Color(0xFF333340))),
                       ),
                       onPressed: () => Navigator.pop(dialogContext),
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 15,
                           color: AppColors.subtext,
                           letterSpacing: 0.8,
@@ -206,8 +206,8 @@ class SettingsView extends ConsumerWidget {
                       },
                       child: Text(
                         l10n.resetUpper,
-                        style: const TextStyle(
-                          fontFamily: 'BebasNeue',
+                        style: TextStyle(
+                          fontFamily: AppColors.font,
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.8,
@@ -249,17 +249,17 @@ class SettingsView extends ConsumerWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1A1A22),
+                        color: AppColors.themed(const Color(0xFF1A1A22)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFF282834),
+                          color: AppColors.themed(const Color(0xFF282834)),
                           width: 1.0,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 16,
-                        color: Colors.white,
+                        color: AppColors.headingWhite,
                       ),
                     ),
                   ),
@@ -269,7 +269,7 @@ class SettingsView extends ConsumerWidget {
                       Text(
                         l10n.settingsTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: AppColors.headingWhite,
@@ -423,10 +423,10 @@ class SettingsView extends ConsumerWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF191922),
+                            color: AppColors.themed(const Color(0xFF191922)),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFF2B2B38),
+                              color: AppColors.themed(const Color(0xFF2B2B38)),
                               width: 1.0,
                             ),
                           ),
@@ -436,7 +436,7 @@ class SettingsView extends ConsumerWidget {
                               Text(
                                 _getLocaleBadge(context, state.localeCode),
                                 style: TextStyle(
-                                  fontFamily: 'BebasNeue',
+                                  fontFamily: AppColors.font,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.accent,
@@ -444,9 +444,9 @@ class SettingsView extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(
+                              Icon(
                                 Icons.keyboard_arrow_down_rounded,
-                                color: Color(0xFF7E7E90),
+                                color: AppColors.themed(Color(0xFF7E7E90)),
                                 size: 16,
                               ),
                             ],
@@ -467,9 +467,9 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.actionExportBackupTitle,
                         description: l10n.actionExportBackupDesc,
                         onTap: () => _exportBackup(context, ref),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF7E7E90),
+                          color: AppColors.themed(Color(0xFF7E7E90)),
                           size: 14,
                         ),
                       ),
@@ -480,9 +480,9 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.actionImportBackupTitle,
                         description: l10n.actionImportBackupDesc,
                         onTap: () => _importBackup(context, ref),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF7E7E90),
+                          color: AppColors.themed(Color(0xFF7E7E90)),
                           size: 14,
                         ),
                       ),
@@ -502,9 +502,9 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => _launchExternalUrl(
                           'https://github.com/sidhant947/water-sort',
                         ),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.open_in_new_rounded,
-                          color: Color(0xFF7E7E90),
+                          color: AppColors.themed(Color(0xFF7E7E90)),
                           size: 16,
                         ),
                       ),
@@ -515,9 +515,9 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.actionResetAllProgressTitle,
                         description: l10n.actionResetAllProgressDesc,
                         onTap: () => _showResetConfirmationDialog(context, ref),
-                        trailing: const Icon(
+                        trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Color(0xFF7E7E90),
+                          color: AppColors.themed(Color(0xFF7E7E90)),
                           size: 14,
                         ),
                       ),
@@ -557,7 +557,7 @@ class SettingsView extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'BebasNeue',
+                fontFamily: AppColors.font,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.subtext,
@@ -576,10 +576,10 @@ class SettingsView extends ConsumerWidget {
   }
 
   Widget _buildDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
-      color: Color(0xFF1F1F27),
+      color: AppColors.themed(Color(0xFF1F1F27)),
       indent: 68,
       endIndent: 16,
     );
@@ -616,12 +616,12 @@ class SettingsView extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: (value && isEnabled)
                       ? iconColor.withValues(alpha: 0.16)
-                      : const Color(0xFF1F1F26),
+                      : AppColors.themed(const Color(0xFF1F1F26)),
                   borderRadius: BorderRadius.circular(11),
                   border: Border.all(
                     color: (value && isEnabled)
                         ? iconColor.withValues(alpha: 0.35)
-                        : const Color(0xFF2B2B36),
+                        : AppColors.themed(const Color(0xFF2B2B36)),
                     width: 1.0,
                   ),
                 ),
@@ -639,7 +639,7 @@ class SettingsView extends ConsumerWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: isEnabled
@@ -709,8 +709,9 @@ class SettingsView extends ConsumerWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'BebasNeue',
+                      fontFamily: AppColors.font,
                       fontSize: 16,
+                      fontWeight: AppColors.isLight ? FontWeight.w700 : null,
                       color: AppColors.headingWhite,
                       letterSpacing: 0.8,
                     ),
@@ -729,9 +730,9 @@ class SettingsView extends ConsumerWidget {
             ),
             const SizedBox(width: 14),
             trailing ??
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
-                  color: Color(0xFF7E7E90),
+                  color: AppColors.themed(Color(0xFF7E7E90)),
                   size: 14,
                 ),
           ],
@@ -757,7 +758,7 @@ class SettingsView extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF262634), width: 1.0),
+          border: Border.all(color: AppColors.themed(const Color(0xFF262634)), width: 1.0),
         ),
         child: Row(
           children: [
@@ -779,7 +780,7 @@ class SettingsView extends ConsumerWidget {
               child: Text(
                 text,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.headingWhite,
@@ -787,9 +788,9 @@ class SettingsView extends ConsumerWidget {
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Icons.open_in_new_rounded,
-              color: Color(0xFF7E7E90),
+              color: AppColors.themed(Color(0xFF7E7E90)),
               size: 15,
             ),
           ],
@@ -809,11 +810,11 @@ class SettingsView extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF141418),
+      backgroundColor: AppColors.themed(const Color(0xFF141418)),
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: Color(0xFF242430), width: 1.0),
+        side: BorderSide(color: AppColors.themed(Color(0xFF242430)), width: 1.0),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -826,7 +827,7 @@ class SettingsView extends ConsumerWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF383844),
+                    color: AppColors.themed(const Color(0xFF383844)),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -834,7 +835,7 @@ class SettingsView extends ConsumerWidget {
                 Text(
                   l10n.chooseLanguageTitle,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: AppColors.headingWhite,
@@ -847,10 +848,10 @@ class SettingsView extends ConsumerWidget {
                     shrinkWrap: true,
                     physics: const BouncingScrollPhysics(),
                     itemCount: localeOptions.length,
-                    separatorBuilder: (_, _) => const Divider(
+                    separatorBuilder: (_, _) => Divider(
                       height: 1,
                       thickness: 1,
-                      color: Color(0xFF1E1E26),
+                      color: AppColors.themed(Color(0xFF1E1E26)),
                       indent: 12,
                       endIndent: 12,
                     ),
@@ -882,14 +883,14 @@ class SettingsView extends ConsumerWidget {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? AppColors.accent.withValues(alpha: 0.16)
-                                      : const Color(0xFF1F1F26),
+                                      : AppColors.themed(const Color(0xFF1F1F26)),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color: isSelected
                                         ? AppColors.accent.withValues(
                                             alpha: 0.35,
                                           )
-                                        : const Color(0xFF2B2B36),
+                                        : AppColors.themed(const Color(0xFF2B2B36)),
                                     width: 1.0,
                                   ),
                                 ),
@@ -911,7 +912,7 @@ class SettingsView extends ConsumerWidget {
                                     Text(
                                       title,
                                       style: TextStyle(
-                                        fontFamily: 'BebasNeue',
+                                        fontFamily: AppColors.font,
                                         fontSize: 16,
                                         fontWeight: isSelected
                                             ? FontWeight.w900
@@ -1071,9 +1072,9 @@ class _PremiumSwitch extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           color: value
               ? AppColors.accent.withValues(alpha: 0.18)
-              : const Color(0xFF1E1E24),
+              : AppColors.themed(const Color(0xFF1E1E24)),
           border: Border.all(
-            color: value ? AppColors.accent : const Color(0xFF33333C),
+            color: value ? AppColors.accent : AppColors.themed(const Color(0xFF33333C)),
             width: 1.5,
           ),
           boxShadow: [

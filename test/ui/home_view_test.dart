@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/main.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
+import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/features/home/views/home_view.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,28 +36,45 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('a new player sees START GAME and the main menu', (tester) async {
+  testWidgets('a new player sees Start Game and the main menu', (tester) async {
     await pumpApp(tester);
-    expect(find.text('START GAME'), findsOneWidget);
-    expect(find.text('GAME MODES'), findsOneWidget);
-    expect(find.text('SETTINGS'), findsOneWidget);
+    expect(find.text('Start Game'), findsOneWidget);
+    expect(find.text('Game Modes'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 
-  testWidgets('a returning player sees CONTINUE', (tester) async {
+  testWidgets('a returning player sees Continue with a level badge', (tester) async {
     await hive.repository().saveProgress(const UserProgress(currentLevel: 4));
     await pumpApp(tester);
-    expect(find.text('CONTINUE'), findsOneWidget);
-    expect(find.text('Level 4'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(CafeLevelBadge), matching: find.text('4')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the cafe theme is the default for a new player', (tester) async {
+    await pumpApp(tester);
+    expect(AppColors.activeTheme, ThemePack.cafe);
+    expect(find.byType(CafeMenuTile), findsNWidgets(4));
+  });
+
+  testWidgets('dark theme packs keep the upper-case list menu', (tester) async {
+    await hive.repository().setThemePack('midnight');
+    await pumpApp(tester);
+    expect(AppColors.activeTheme, ThemePack.midnight);
+    expect(find.text('START GAME'), findsOneWidget);
+    expect(find.byType(CafeMenuTile), findsNothing);
   });
 
   testWidgets('Start Game opens level 1', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('START GAME'));
+    await tester.tap(find.text('Start Game'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(GameView), findsOneWidget);
     await waitForGame(tester);
-    expect(find.text('LEVEL 1'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
     expect(gameState(tester).level!.levelNumber, 1);
   });
 }

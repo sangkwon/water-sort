@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Water Sort';
 
   @override
-  String get homeSubtitle => 'A COZY COLOR SORTING GAME';
+  String get homeSubtitle => 'A Cozy Color Sorting Game';
 
   @override
   String homeLevelPill(int level) {
@@ -38,7 +38,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get gameModesTitle => 'GAME MODES';
+  String get gameModesTitle => 'Game Modes';
 
   @override
   String get selectLevel => 'Select Level';
@@ -50,44 +50,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get multiplayer => 'Multiplayer';
 
   @override
-  String get tubeCapacity => 'TUBE CAPACITY';
+  String get tubeCapacity => 'Tube Capacity';
 
   @override
-  String get playPuzzle => 'PLAY PUZZLE';
+  String get playPuzzle => 'Play Puzzle';
 
   @override
-  String get selectProfileTitle => 'SELECT PROFILE';
+  String get selectProfileTitle => 'Select Profile';
 
   @override
-  String get createNewProfile => '+ CREATE NEW PROFILE';
+  String get createNewProfile => '+ Create New Profile';
 
   @override
-  String get createProfileTitle => 'CREATE PROFILE';
+  String get createProfileTitle => 'Create Profile';
 
   @override
   String get enterProfileName => 'Enter profile name';
 
   @override
-  String get selectAvatarEmoji => 'SELECT AVATAR EMOJI';
+  String get selectAvatarEmoji => 'Select Avatar Emoji';
 
   @override
-  String get createUpper => 'CREATE';
+  String get createUpper => 'Create';
 
   @override
-  String get editProfileTitle => 'EDIT PROFILE';
+  String get editProfileTitle => 'Edit Profile';
 
   @override
-  String get saveChanges => 'SAVE CHANGES';
+  String get saveChanges => 'Save Changes';
 
   @override
   String get levelsTitle => 'Levels';
 
   @override
-  String get howToPlayTitle => 'HOW TO PLAY';
+  String get howToPlayTitle => 'How to Play';
 
   @override
   String howToPlayStep(int stepNumber) {
-    return 'STEP $stepNumber';
+    return 'Step $stepNumber';
   }
 
   @override
@@ -122,45 +122,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gotIt => 'Got It!';
 
   @override
-  String get multiplayerTitle => 'MULTIPLAYER';
+  String get multiplayerTitle => 'Multiplayer';
 
   @override
-  String get createRoom => 'CREATE ROOM';
+  String get createRoom => 'Create Room';
 
   @override
-  String get diffEasy => 'EASY';
+  String get diffEasy => 'Easy';
 
   @override
-  String get diffMedium => 'MEDIUM';
+  String get diffMedium => 'Medium';
 
   @override
-  String get diffHard => 'HARD';
+  String get diffHard => 'Hard';
 
   @override
-  String get diffExpert => 'EXPERT';
+  String get diffExpert => 'Expert';
 
   @override
-  String get diffExtreme => 'EXTREME';
+  String get diffExtreme => 'Extreme';
 
   @override
-  String get roomCode => 'ROOM CODE';
+  String get roomCode => 'Room Code';
 
   @override
   String get roomCodeCopied => 'Room code copied to clipboard';
 
   @override
-  String get playThisPuzzle => 'PLAY THIS PUZZLE';
+  String get playThisPuzzle => 'Play This Puzzle';
 
   @override
-  String get joinRoom => 'JOIN ROOM';
+  String get joinRoom => 'Join Room';
 
   @override
   String enterCodeHint(String code) {
-    return 'ENTER CODE (E.G. $code)';
+    return 'Enter Code (e.g. $code)';
   }
 
   @override
-  String get joinPuzzle => 'JOIN PUZZLE';
+  String get joinPuzzle => 'Join Puzzle';
 
   @override
   String get invalidRoomCode =>
@@ -173,34 +173,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelNotSolvable => 'Level is not solvable';
 
   @override
-  String get random => 'RANDOM';
+  String get random => 'Random';
 
   @override
   String levelTitle(int levelNumber) {
-    return 'LEVEL $levelNumber';
+    return 'Level $levelNumber';
   }
 
   @override
   String get retry => 'Retry';
 
   @override
-  String get undo => 'UNDO';
+  String get undo => 'Undo';
 
   @override
-  String get moves => 'MOVES';
+  String get moves => 'Moves';
 
   @override
-  String get check => 'CHECK';
+  String get check => 'Check';
 
   @override
-  String get hint => 'HINT';
+  String get hint => 'Hint';
 
   @override
   String get noSolutionPossible =>
       'No solution possible from current state. Try undoing some moves!';
 
   @override
-  String get levelComplete => 'LEVEL COMPLETE!';
+  String get levelComplete => 'Level Complete!';
 
   @override
   String levelCompleteRandomDesc(String difficulty, int moveCount) {
@@ -225,7 +225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buyMeACoffeeWithEmoji => 'Buy Me a Coffee ☕';
 
   @override
-  String get timesUp => 'TIME\'S UP!';
+  String get timesUp => 'Time\'s Up!';
 
   @override
   String get timesUpDesc => 'You ran out of time to sort the water colors.';
@@ -234,7 +234,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tryAgain => 'Try Again';
 
   @override
-  String get restartLevel => 'RESTART LEVEL?';
+  String get restartLevel => 'Restart Level?';
 
   @override
   String get restartLevelDesc =>
@@ -244,20 +244,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restart => 'Restart';
 
   @override
-  String get noMovesLeft => 'NO MOVES LEFT';
+  String get noMovesLeft => 'No Moves Left';
 
   @override
   String get noMovesLeftDesc =>
       'There are no useful moves left. Undo your last move or restart the level.';
 
   @override
-  String get addTube => 'ADD TUBE';
+  String get addTube => 'Add Tube';
 
   @override
   String get addEmptyTube => 'Add Empty Tube';
 
   @override
-  String get addEmptyTubeConfirmTitle => 'ADD EMPTY TUBE?';
+  String get addEmptyTubeConfirmTitle => 'Add Empty Tube?';
 
   @override
   String addEmptyTubeConfirmDesc(int count) {
@@ -295,7 +295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
-  String get cancelUpper => 'CANCEL';
+  String get cancelUpper => 'Cancel';
 
   @override
   String get backupExportedSuccess => 'Backup exported successfully.';
@@ -313,174 +313,177 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupImportFailed => 'Failed to import backup.';
 
   @override
-  String get resetProgressTitle => 'RESET PROGRESS?';
+  String get resetProgressTitle => 'Reset Progress?';
 
   @override
   String get resetProgressDesc =>
       'This will erase all completed levels, stars, and saved state for this profile. This action cannot be undone.';
 
   @override
-  String get resetUpper => 'RESET';
+  String get resetUpper => 'Reset';
 
   @override
   String get progressResetSuccess => 'Progress has been reset.';
 
   @override
-  String get settingsTitle => 'SETTINGS';
+  String get settingsTitle => 'Settings';
 
   @override
-  String get sectionGameplayRules => 'GAMEPLAY & RULES';
+  String get sectionGameplayRules => 'Gameplay & Rules';
 
   @override
-  String get settingTimerTitle => 'GAMEPLAY TIMER';
+  String get settingTimerTitle => 'Gameplay Timer';
 
   @override
   String get settingTimerDesc =>
       'Add countdown timer to levels for an extra challenge, or keep it off to play relaxed.';
 
   @override
-  String get settingHintHelperTitle => 'HINT HELPER';
+  String get settingHintHelperTitle => 'Hint Helper';
 
   @override
   String get settingHintHelperDesc =>
       'Show a hint button during gameplay to highlight the next optimal move.';
 
   @override
-  String get settingCheckButtonTitle => 'CHECK BUTTON';
+  String get settingCheckButtonTitle => 'Check Button';
 
   @override
   String get settingCheckButtonDesc =>
       'Replace the hint button with a check button that tells if the level is solvable via tooltip without giving hints.';
 
   @override
-  String get settingSuperHardTitle => 'SUPER HARD DIFFICULTY';
+  String get settingSuperHardTitle => 'Super Hard Difficulty';
 
   @override
   String get settingSuperHardDesc =>
       'Only reveal the topmost color; all hidden liquid segments beneath are pure white.';
 
   @override
-  String get settingDecrementMovesTitle => 'DECREMENT MOVES ON UNDO';
+  String get settingDecrementMovesTitle => 'Decrement Moves on Undo';
 
   @override
   String get settingDecrementMovesDesc =>
       'Decrease the move counter when undoing a move.';
 
   @override
-  String get sectionAudioAnimations => 'AUDIO & ANIMATIONS';
+  String get sectionAudioAnimations => 'Audio & Animations';
 
   @override
-  String get settingSoundEffectsTitle => 'SOUND EFFECTS';
+  String get settingSoundEffectsTitle => 'Sound Effects';
 
   @override
   String get settingSoundEffectsDesc =>
       'Liquid pouring sounds, tube completion chimes, and victory fanfare.';
 
   @override
-  String get settingTurnOffAnimationsTitle => 'TURN OFF ANIMATIONS';
+  String get settingTurnOffAnimationsTitle => 'Turn Off Animations';
 
   @override
   String get settingTurnOffAnimationsDesc =>
       'Instant gameplay mode. Disables pouring physics, ripples, waves, and all sound effects.';
 
   @override
-  String get sectionBackupRestore => 'BACKUP & RESTORE';
+  String get sectionBackupRestore => 'Backup & Restore';
 
   @override
-  String get actionExportBackupTitle => 'EXPORT BACKUP';
+  String get actionExportBackupTitle => 'Export Backup';
 
   @override
   String get actionExportBackupDesc => 'Save your progress';
 
   @override
-  String get actionImportBackupTitle => 'IMPORT BACKUP';
+  String get actionImportBackupTitle => 'Import Backup';
 
   @override
   String get actionImportBackupDesc => 'Restore your progress';
 
   @override
-  String get sectionSupportAbout => 'SUPPORT & ABOUT';
+  String get sectionSupportAbout => 'Support & About';
 
   @override
-  String get actionReportBugsTitle => 'REPORT BUGS / SUGGESTIONS';
+  String get actionReportBugsTitle => 'Report Bugs / Suggestions';
 
   @override
   String get actionReportBugsDesc =>
       'Open GitHub to submit bug reports or propose new features.';
 
   @override
-  String get actionBuyCoffeeTitle => 'BUY ME A COFFEE';
+  String get actionBuyCoffeeTitle => 'Buy Me a Coffee';
 
   @override
   String get actionBuyCoffeeDesc =>
       'Support independent development and future game updates.';
 
   @override
-  String get actionResetAllProgressTitle => 'RESET ALL PROGRESS';
+  String get actionResetAllProgressTitle => 'Reset All Progress';
 
   @override
   String get actionResetAllProgressDesc =>
       'Clear all solved level records, stars, and saved states.';
 
   @override
-  String get themeMidnight => 'MIDNIGHT';
+  String get themeCafe => 'Cafe';
 
   @override
-  String get themeCyberpunk => 'CYBERPUNK';
+  String get themeMidnight => 'Midnight';
 
   @override
-  String get themeForest => 'FOREST';
+  String get themeCyberpunk => 'Cyberpunk';
 
   @override
-  String get themeSpace => 'SPACE';
+  String get themeForest => 'Forest';
 
   @override
-  String get themeRetro => 'RETRO';
+  String get themeSpace => 'Space';
 
   @override
-  String get themeSunset => 'SUNSET';
+  String get themeRetro => 'Retro';
 
   @override
-  String get themeNeon => 'NEON';
+  String get themeSunset => 'Sunset';
 
   @override
-  String get themeOcean => 'OCEAN';
+  String get themeNeon => 'Neon';
 
   @override
-  String get themeVolcano => 'VOLCANO';
+  String get themeOcean => 'Ocean';
 
   @override
-  String get themeAurora => 'AURORA';
+  String get themeVolcano => 'Volcano';
 
   @override
-  String get themeLavender => 'LAVENDER';
+  String get themeAurora => 'Aurora';
 
   @override
-  String get themeDesert => 'DESERT';
+  String get themeLavender => 'Lavender';
 
   @override
-  String get themeGlitch => 'GLITCH';
+  String get themeDesert => 'Desert';
 
   @override
-  String get themeSakura => 'SAKURA';
+  String get themeGlitch => 'Glitch';
 
   @override
-  String get themeMonochrome => 'MONOCHROME';
+  String get themeSakura => 'Sakura';
 
   @override
-  String get themeAquamarine => 'AQUAMARINE';
+  String get themeMonochrome => 'Monochrome';
 
   @override
-  String get themeSolar => 'SOLAR';
+  String get themeAquamarine => 'Aquamarine';
 
   @override
-  String get customizationTitle => 'CUSTOMIZATION';
+  String get themeSolar => 'Solar';
 
   @override
-  String get themePalettesTitle => 'THEME PALETTES';
+  String get customizationTitle => 'Customization';
 
   @override
-  String get customizeLiquidColorsTitle => 'CUSTOMIZE LIQUID COLORS';
+  String get themePalettesTitle => 'Theme Palettes';
+
+  @override
+  String get customizeLiquidColorsTitle => 'Customize Liquid Colors';
 
   @override
   String get jsonUpper => 'JSON';
@@ -489,39 +492,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liquidColorsResetSuccess => 'Liquid colors reset to default.';
 
   @override
-  String get resetAllUpper => 'RESET ALL';
+  String get resetAllUpper => 'Reset All';
 
   @override
-  String get visualsTitle => 'VISUALS';
+  String get visualsTitle => 'Visuals';
 
   @override
-  String get frostSolvedTubesTitle => 'FROST SOLVED TUBES';
+  String get frostSolvedTubesTitle => 'Frost Solved Tubes';
 
   @override
   String get frostSolvedTubesDesc =>
       'Apply an icy glass frosting effect to completed tubes to easily focus on active ones.';
 
   @override
-  String get tubeThicknessTitle => 'TUBE THICKNESS';
+  String get tubeThicknessTitle => 'Tube Thickness';
 
   @override
   String get tubeThicknessDesc =>
       'Choose how wide or thin test tubes look on screen.';
 
   @override
-  String get tubeThicknessSlim => 'SLIM';
+  String get tubeThicknessSlim => 'Slim';
 
   @override
-  String get tubeThicknessMedium => 'MEDIUM';
+  String get tubeThicknessMedium => 'Medium';
 
   @override
-  String get tubeThicknessWide => 'WIDE';
+  String get tubeThicknessWide => 'Wide';
 
   @override
-  String get tubeThicknessAdaptive => 'ADAPTIVE';
+  String get tubeThicknessAdaptive => 'Adaptive';
 
   @override
-  String get customBackgroundTitle => 'CUSTOM BACKGROUND IMAGE';
+  String get customBackgroundTitle => 'Custom Background Image';
 
   @override
   String get customBackgroundDesc =>
@@ -532,44 +535,44 @@ class AppLocalizationsEn extends AppLocalizations {
       'Custom background image set successfully.';
 
   @override
-  String get changeImage => 'CHANGE IMAGE';
+  String get changeImage => 'Change Image';
 
   @override
-  String get setBackgroundImage => 'SET BACKGROUND IMAGE';
+  String get setBackgroundImage => 'Set Background Image';
 
   @override
   String get customBackgroundRemovedSuccess =>
       'Custom background image removed.';
 
   @override
-  String get customizeColorTitle => 'CUSTOMIZE COLOR';
+  String get customizeColorTitle => 'Customize Color';
 
   @override
   String get hexNumber => 'HEX #';
 
   @override
-  String get iconColorTitle => 'ICON COLOR';
+  String get iconColorTitle => 'Icon Color';
 
   @override
-  String get whiteUpper => 'WHITE';
+  String get whiteUpper => 'White';
 
   @override
-  String get blackUpper => 'BLACK';
+  String get blackUpper => 'Black';
 
   @override
-  String get hslAdjustmentTitle => 'HSL ADJUSTMENT';
+  String get hslAdjustmentTitle => 'HSL Adjustment';
 
   @override
-  String get palettePresetsTitle => 'PALETTE PRESETS';
+  String get palettePresetsTitle => 'Palette Presets';
 
   @override
-  String get defaultUpper => 'DEFAULT';
+  String get defaultUpper => 'Default';
 
   @override
-  String get applyUpper => 'APPLY';
+  String get applyUpper => 'Apply';
 
   @override
-  String get themeJsonTitle => 'THEME JSON';
+  String get themeJsonTitle => 'Theme JSON';
 
   @override
   String get themeJsonCopiedSuccess => 'Theme JSON copied to clipboard.';
@@ -601,65 +604,65 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sectionLanguage => 'LANGUAGE';
+  String get sectionLanguage => 'Language';
 
   @override
-  String get settingLanguageTitle => 'LANGUAGE';
+  String get settingLanguageTitle => 'Language';
 
   @override
   String get settingLanguageDesc =>
       'Choose your preferred app language or match system.';
 
   @override
-  String get localeSystem => 'SYSTEM';
+  String get localeSystem => 'System';
 
   @override
   String get localeSystemDesc => 'Follow device language';
 
   @override
-  String get chooseLanguageTitle => 'CHOOSE LANGUAGE';
+  String get chooseLanguageTitle => 'Choose Language';
 
   @override
-  String get localeEn => 'ENGLISH';
+  String get localeEn => 'English';
 
   @override
-  String get localeDe => 'DEUTSCH';
+  String get localeDe => 'Deutsch';
 
   @override
-  String get followTwitter => 'FOLLOW ME ON TWITTER';
+  String get followTwitter => 'Follow Me on Twitter';
 
   @override
-  String get followMastodon => 'FOLLOW ME ON MASTODON';
+  String get followMastodon => 'Follow Me on Mastodon';
 
   @override
-  String get themeChristmas => 'CHRISTMAS';
+  String get themeChristmas => 'Christmas';
 
   @override
-  String get holidayModeTitle => 'HOLIDAY MODE';
+  String get holidayModeTitle => 'Holiday Mode';
 
   @override
   String get holidayModeDesc =>
       'Festive winter backgrounds, snowfall, and holiday effects.';
 
   @override
-  String get holidayGreeting => 'HAPPY HOLIDAYS';
+  String get holidayGreeting => 'Happy Holidays';
 
   @override
-  String get holidayBackgroundsTitle => 'HOLIDAY SCENES';
+  String get holidayBackgroundsTitle => 'Holiday Scenes';
 
   @override
-  String get holidayDialogTitle => 'HAPPY HOLIDAYS!';
+  String get holidayDialogTitle => 'Happy Holidays!';
 
   @override
   String get holidayDialogMessage =>
       'Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.';
 
   @override
-  String get holidayDialogTryBtn => 'TRY HOLIDAY MODE';
+  String get holidayDialogTryBtn => 'Try Holiday Mode';
 
   @override
-  String get holidayDialogLaterBtn => 'MAYBE LATER';
+  String get holidayDialogLaterBtn => 'Maybe Later';
 
   @override
-  String get homeGiftMe => 'GIFT ME';
+  String get homeGiftMe => 'Gift Me';
 }
