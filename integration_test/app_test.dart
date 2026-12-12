@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,8 +10,8 @@ import 'package:watersort/ui/providers.dart';
 
 import '../test/helpers/app_harness.dart';
 
-/// Plays level 1 on a real device: real Flame rendering, touch input, audio
-/// and animations. Saves go to an in-memory store, so the app's own data on
+/// Plays level 1 on a real device: real Flame rendering, touch input and
+/// animations (sound effects off, see setUp). Saves go to an in-memory store, so the app's own data on
 /// the phone is never touched.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -20,9 +21,13 @@ void main() {
   setUp(() async {
     hive = HiveService();
     await hive.init(inMemory: true);
-    await ProviderContainer(overrides: [hiveServiceProvider.overrideWithValue(hive)])
-        .read(progressRepositoryProvider)
-        .setHolidayGreetingShown();
+    final repo = ProviderContainer(overrides: [hiveServiceProvider.overrideWithValue(hive)])
+        .read(progressRepositoryProvider);
+    await repo.setHolidayGreetingShown();
+    // Sound off: FlameAudio.play uses low-latency players, which never report
+    // completion on Android, so their per-frame position updater keeps running
+    // and the binding fails the test once it ends.
+    await repo.setSoundEffectsEnabled(false);
   });
 
   Future<void> idle(WidgetTester tester, [int ms = 1500]) async {
@@ -60,7 +65,10 @@ void main() {
 
     // Add the one extra tube this level allows.
     await tester.tap(find.byIcon(Icons.add_box_outlined));
-    await idle(tester, 500);
+    await idle(tester, 800);
+    expect(find.text('ADD EMPTY TUBE?'), findsOneWidget);
+    await tester.tap(find.text('YES'));
+    await idle(tester, 800);
     expect(gameOf(tester).tubes, hasLength(start.length + 1));
     expect(gameState(tester).canAddTube, isFalse);
 
@@ -74,5 +82,13 @@ void main() {
 
     await idle(tester, 4000);
     expect(find.text('LEVEL COMPLETE!'), findsOneWidget);
+
+    // Take the app down and make sure nothing keeps scheduling frames.
+    await tester.pumpWidget(const SizedBox.shrink());
+    final end = DateTime.now().add(const Duration(seconds: 15));
+    while (SchedulerBinding.instance.transientCallbackCount > 0 && DateTime.now().isBefore(end)) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
   });
 }

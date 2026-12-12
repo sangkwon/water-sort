@@ -258,6 +258,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addEmptyTube => 'Leeres Glas hinzufügen';
 
   @override
+  String get addEmptyTubeConfirmTitle => 'LEERES GLAS HINZUFÜGEN?';
+
+  @override
+  String addEmptyTubeConfirmDesc(int count) {
+    return 'Dafür wird 1 deiner $count Gläser verbraucht. Pro Level kannst du nur ein Glas hinzufügen.';
+  }
+
+  @override
+  String get yes => 'Ja';
+
+  @override
+  String get no => 'Nein';
+
+  @override
   String noTubeCharges(String time) {
     return 'Keine Gläser übrig. Das nächste kommt in $time.';
   }

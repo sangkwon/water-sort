@@ -551,6 +551,30 @@ abstract class AppLocalizations {
   /// **'Add Empty Tube'**
   String get addEmptyTube;
 
+  /// No description provided for @addEmptyTubeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ADD EMPTY TUBE?'**
+  String get addEmptyTubeConfirmTitle;
+
+  /// No description provided for @addEmptyTubeConfirmDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This uses 1 of your {count} tubes. You can add only one tube per level.'**
+  String addEmptyTubeConfirmDesc(int count);
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
   /// No description provided for @noTubeCharges.
   ///
   /// In en, this message translates to:
