@@ -1,0 +1,269 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:watersort/data/repositories/progress_repository.dart';
+import 'package:watersort/domain/models/extra_tube_charges.dart';
+import 'package:watersort/domain/models/game_level.dart';
+import 'package:watersort/domain/models/tube.dart';
+import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
+
+import '../helpers/fixed_level_generator.dart';
+import '../helpers/test_hive.dart';
+
+const r = Color(0xFFFF0000);
+const g = Color(0xFF00FF00);
+
+/// 0: [r r g g]  1: [g g r r]  2: []   — solvable in 3 pours.
+const easyLevel = GameLevel(
+  levelNumber: 1,
+  optimalMoves: 3,
+  tubes: [
+    Tube(colors: [r, r, g, g]),
+    Tube(colors: [g, g, r, r]),
+    Tube(colors: []),
+  ],
+);
+
+const b = Color(0xFF0000FF);
+
+/// One valid pour (0 -> 2) left, after which nothing useful remains.
+const almostStuckLevel = GameLevel(
+  levelNumber: 1,
+  optimalMoves: 3,
+  tubes: [
+    Tube(colors: [g, r], capacity: 2),
+    Tube(colors: [g, b], capacity: 2),
+    Tube(colors: [r], capacity: 2),
+  ],
+);
+
+/// Lets fire-and-forget Hive writes from the view model land.
+Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late TestHive hive;
+  late ProgressRepository repo;
+  late FixedLevelGenerator generator;
+  late GameViewModel vm;
+
+  setUp(() async {
+    hive = await TestHive.open();
+    repo = hive.repository();
+    generator = FixedLevelGenerator(easyLevel);
+    vm = GameViewModel(progressRepository: repo, levelGenerator: generator);
+  });
+
+  tearDown(() async {
+    vm.dispose();
+    await hive.dispose();
+  });
+
+  List<List<Color>> colors() => vm.state.level!.tubes.map((t) => t.colors).toList();
+
+  void pour(int from, int to) {
+    vm.selectTube(from);
+    vm.selectTube(to);
+  }
+
+  test('loads the level with a fresh state', () async {
+    await vm.loadLevel(1);
+    expect(vm.state.level!.tubes, easyLevel.tubes);
+    expect(vm.state.moveCount, 0);
+    expect(vm.state.canUndo, isFalse);
+    expect(vm.state.isStuck, isFalse);
+    expect(vm.state.extraTubeCharges, ExtraTubeCharges.max);
+    expect(vm.state.canAddTube, isTrue);
+  });
+
+  group('selection', () {
+    setUp(() => vm.loadLevel(1));
+
+    test('tapping an empty tube with nothing selected does nothing', () {
+      vm.selectTube(2);
+      expect(vm.state.selectedTubeIndex, isNull);
+    });
+
+    test('tapping the selected tube again deselects it', () {
+      vm.selectTube(0);
+      expect(vm.state.selectedTubeIndex, 0);
+      vm.selectTube(0);
+      expect(vm.state.selectedTubeIndex, isNull);
+    });
+
+    test('an invalid target selects that tube instead', () {
+      vm.selectTube(0); // top g
+      vm.selectTube(1); // full
+      expect(vm.state.selectedTubeIndex, 1);
+      expect(vm.state.moveCount, 0);
+    });
+  });
+
+  group('pour', () {
+    setUp(() => vm.loadLevel(1));
+
+    test('moves the whole top run and records history', () {
+      pour(0, 2);
+      expect(colors(), [
+        [r, r],
+        [g, g, r, r],
+        [g, g],
+      ]);
+      expect(vm.state.moveCount, 1);
+      expect(vm.state.selectedTubeIndex, isNull);
+      expect(vm.state.moveHistory, hasLength(1));
+      final p = vm.state.lastPour!;
+      expect([p.fromIndex, p.toIndex, p.count, p.color], [0, 2, 2, g]);
+    });
+
+    test('pours only what fits', () {
+      generator.level = const GameLevel(levelNumber: 1, optimalMoves: 1, tubes: [
+        Tube(colors: [r, g, g, g]),
+        Tube(colors: [r, r, g]),
+      ]);
+      return vm.loadLevel(1).then((_) {
+        pour(0, 1);
+        expect(colors(), [
+          [r, g, g],
+          [r, r, g, g],
+        ]);
+        expect(vm.state.lastPour!.count, 1);
+      });
+    });
+
+    test('isValidPour rejects bad moves', () {
+      expect(vm.isValidPour(0, 0), isFalse);
+      expect(vm.isValidPour(2, 0), isFalse); // from empty
+      expect(vm.isValidPour(0, 1), isFalse); // into full
+      expect(vm.isValidPour(0, 9), isFalse); // out of range
+      expect(vm.isValidPour(0, 2), isTrue);
+    });
+
+    test('completing the level saves progress', () async {
+      pour(0, 2);
+      pour(1, 0);
+      pour(1, 2);
+      expect(vm.state.isComplete, isTrue);
+      expect(vm.state.canUndo, isFalse);
+      expect(vm.state.moveCount, 3);
+      await pumpEventQueue();
+      expect((await repo.getProgress()).currentLevel, 2);
+      expect(repo.getSavedLevelState(), isNull);
+    });
+  });
+
+  group('undo', () {
+    test('restores tubes and keeps the move count by default', () async {
+      await vm.loadLevel(1);
+      pour(0, 2);
+      vm.undoMove();
+      expect(vm.state.level!.tubes, easyLevel.tubes);
+      expect(vm.state.moveCount, 1);
+      expect(vm.state.canUndo, isFalse);
+    });
+
+    test('decrements moves when that setting is on', () async {
+      await repo.setUndoDecrementsMovesEnabled(true);
+      await vm.loadLevel(1);
+      pour(0, 2);
+      pour(1, 0);
+      vm.undoMove();
+      expect(vm.state.moveCount, 1);
+      expect(colors()[2], [g, g]);
+    });
+
+    test('undo with no history does nothing', () async {
+      await vm.loadLevel(1);
+      vm.undoMove();
+      expect(vm.state.level!.tubes, easyLevel.tubes);
+    });
+  });
+
+  group('stuck detection', () {
+    setUp(() async {
+      generator.level = almostStuckLevel;
+      await vm.loadLevel(1);
+      pour(0, 2);
+    });
+
+    test('flags the board once no useful move is left', () {
+      expect(vm.state.isStuck, isTrue);
+      expect(vm.state.isComplete, isFalse);
+    });
+
+    test('undo clears it', () {
+      vm.undoMove();
+      expect(vm.state.isStuck, isFalse);
+    });
+
+    test('adding an empty tube clears it', () {
+      expect(vm.addEmptyTube(), isTrue);
+      expect(vm.state.isStuck, isFalse);
+    });
+
+    test('is restored as stuck when the level is reopened', () async {
+      await settle();
+      final vm2 = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      addTearDown(vm2.dispose);
+      await vm2.loadLevel(1);
+      expect(vm2.state.isStuck, isTrue);
+    });
+  });
+
+  group('add empty tube', () {
+    test('adds a tube of the same capacity and spends a charge', () async {
+      await vm.loadLevel(1);
+      expect(vm.addEmptyTube(), isTrue);
+      expect(vm.state.level!.tubes, hasLength(4));
+      expect(vm.state.level!.tubes.last, const Tube(colors: [], capacity: 4));
+      expect(vm.state.extraTubeCharges, ExtraTubeCharges.max - 1);
+      expect(vm.state.nextExtraTubeIn, isNotNull);
+      await settle();
+      expect(repo.getExtraTubeCharges(DateTime.now()).charges, ExtraTubeCharges.max - 1);
+      expect(vm.state.moveCount, 0, reason: 'adding a tube is not a move');
+    });
+
+    test('only once per level', () async {
+      await vm.loadLevel(1);
+      expect(vm.addEmptyTube(), isTrue);
+      await settle();
+      expect(vm.state.isExtraTubeLimitReached, isTrue);
+      expect(vm.state.canAddTube, isFalse);
+      expect(vm.addEmptyTube(), isFalse);
+      expect(vm.state.level!.tubes, hasLength(4));
+      expect(vm.state.extraTubeCharges, ExtraTubeCharges.max - 1);
+    });
+
+    test('fails with no charges left', () async {
+      await repo.saveExtraTubeCharges(ExtraTubeCharges(charges: 0, anchor: DateTime.now()));
+      await vm.loadLevel(1);
+      expect(vm.state.extraTubeCharges, 0);
+      expect(vm.addEmptyTube(), isFalse);
+      expect(vm.state.level!.tubes, hasLength(3));
+    });
+
+    test('survives undo', () async {
+      await vm.loadLevel(1);
+      pour(0, 2);
+      vm.addEmptyTube();
+      vm.undoMove();
+      expect(vm.state.level!.tubes, [...easyLevel.tubes, const Tube(colors: [])]);
+    });
+  });
+
+  test('progress in a level is restored on reload', () async {
+    await vm.loadLevel(1);
+    pour(0, 2);
+    vm.addEmptyTube();
+    final saved = colors();
+    await settle();
+
+    final vm2 = GameViewModel(progressRepository: repo, levelGenerator: generator);
+    addTearDown(vm2.dispose);
+    await vm2.loadLevel(1);
+    expect(vm2.state.level!.tubes.map((t) => t.colors).toList(), saved);
+    expect(vm2.state.moveCount, 1);
+    expect(vm2.state.canUndo, isTrue);
+    expect(vm2.state.extraTubesAdded, 1);
+  });
+}

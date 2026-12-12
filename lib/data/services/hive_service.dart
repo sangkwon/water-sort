@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
@@ -15,8 +16,10 @@ class HiveService {
   late Box<UserProfile> _profilesBox;
   late Box<dynamic> _settingsBox;
 
-  Future<void> init() async {
-    await Hive.initFlutter();
+  /// Opens the boxes. [inMemory] keeps them in memory only, starting empty,
+  /// so tests never touch the app's saved data or the file system.
+  Future<void> init({@visibleForTesting bool inMemory = false}) async {
+    if (!inMemory) await Hive.initFlutter();
     
     if (!Hive.isAdapterRegistered(0)) {
       Hive.registerAdapter(UserProgressAdapter());
@@ -25,9 +28,10 @@ class HiveService {
       Hive.registerAdapter(UserProfileAdapter());
     }
 
-    _progressBox = await Hive.openBox<UserProgress>(_progressBoxName);
-    _profilesBox = await Hive.openBox<UserProfile>(_profilesBoxName);
-    _settingsBox = await Hive.openBox<dynamic>(_settingsBoxName);
+    final bytes = inMemory ? Uint8List(0) : null;
+    _progressBox = await Hive.openBox<UserProgress>(_progressBoxName, bytes: bytes);
+    _profilesBox = await Hive.openBox<UserProfile>(_profilesBoxName, bytes: bytes);
+    _settingsBox = await Hive.openBox<dynamic>(_settingsBoxName, bytes: bytes);
 
     // Migration / Initialization of default profile
     if (_profilesBox.isEmpty) {
