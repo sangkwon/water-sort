@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:watersort/data/repositories/progress_repository.dart';
+import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -324,6 +325,11 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       return true;
     }
     return false;
+  }
+
+  /// Refills the add-tube charges to the maximum.
+  Future<void> resetExtraTubeCharges() async {
+    await _progressRepository.saveExtraTubeCharges(ExtraTubeCharges.full(DateTime.now()));
   }
 
   Future<void> resetProgress() async {

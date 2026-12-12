@@ -823,6 +823,24 @@ abstract class AppLocalizations {
   /// **'Support independent development and future game updates.'**
   String get actionBuyCoffeeDesc;
 
+  /// No description provided for @actionResetExtraTubesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Extra Tubes'**
+  String get actionResetExtraTubesTitle;
+
+  /// No description provided for @actionResetExtraTubesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Refill extra empty tubes to the maximum (5).'**
+  String get actionResetExtraTubesDesc;
+
+  /// No description provided for @extraTubesResetSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra tubes refilled to 5.'**
+  String get extraTubesResetSuccess;
+
   /// No description provided for @actionResetAllProgressTitle.
   ///
   /// In en, this message translates to:

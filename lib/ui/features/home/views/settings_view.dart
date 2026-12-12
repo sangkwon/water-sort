@@ -59,6 +59,18 @@ class SettingsView extends ConsumerWidget {
     }
   }
 
+  Future<void> _resetExtraTubes(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
+    await ref.read(homeViewModelProvider.notifier).resetExtraTubeCharges();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.extraTubesResetSuccess),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -506,6 +518,19 @@ class SettingsView extends ConsumerWidget {
                           Icons.open_in_new_rounded,
                           color: AppColors.themed(Color(0xFF7E7E90)),
                           size: 16,
+                        ),
+                      ),
+                      _buildDivider(),
+                      _buildActionRow(
+                        icon: Icons.science_rounded,
+                        iconColor: const Color(0xFF38BDF8),
+                        title: l10n.actionResetExtraTubesTitle,
+                        description: l10n.actionResetExtraTubesDesc,
+                        onTap: () => _resetExtraTubes(context, ref),
+                        trailing: Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          size: 14,
                         ),
                       ),
                       _buildDivider(),

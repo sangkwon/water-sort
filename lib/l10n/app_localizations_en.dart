@@ -416,6 +416,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Support independent development and future game updates.';
 
   @override
+  String get actionResetExtraTubesTitle => 'Reset Extra Tubes';
+
+  @override
+  String get actionResetExtraTubesDesc =>
+      'Refill extra empty tubes to the maximum (5).';
+
+  @override
+  String get extraTubesResetSuccess => 'Extra tubes refilled to 5.';
+
+  @override
   String get actionResetAllProgressTitle => 'Reset All Progress';
 
   @override

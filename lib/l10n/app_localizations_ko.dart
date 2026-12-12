@@ -409,6 +409,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get actionBuyCoffeeDesc => '개⁠인 개⁠발⁠과 앞⁠으⁠로⁠의 업⁠데⁠이⁠트⁠를 응⁠원⁠해 주⁠세⁠요.';
 
   @override
+  String get actionResetExtraTubesTitle => '추가 빈 병 리셋하기';
+
+  @override
+  String get actionResetExtraTubesDesc => '추⁠가 빈 병⁠을 최⁠대⁠치(5⁠개)⁠로 채⁠웁⁠니⁠다.';
+
+  @override
+  String get extraTubesResetSuccess => '추⁠가 빈 병⁠을 5⁠개⁠로 채⁠웠⁠어⁠요.';
+
+  @override
   String get actionResetAllProgressTitle => '전체 진행 상황 초기화';
 
   @override
