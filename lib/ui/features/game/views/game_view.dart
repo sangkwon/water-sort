@@ -396,7 +396,16 @@ class _GameViewState extends ConsumerState<GameView> {
             width: 1.2,
           ),
         ),
-        child: Row(
+        // Bigger text (cafe theme's 1.15x on top of the device font size),
+        // more move digits or the hint/check button can make the row wider
+        // than the screen. Lay it out at full width as usual, and only when
+        // its content is wider than that scale the whole bar down to fit.
+        child: LayoutBuilder(
+          builder: (context, constraints) => FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             GestureDetector(
@@ -599,6 +608,9 @@ class _GameViewState extends ConsumerState<GameView> {
                   ),
                 ),
           ],
+              ),
+            ),
+          ),
         ),
       ),
     );

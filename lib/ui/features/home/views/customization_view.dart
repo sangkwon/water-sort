@@ -194,7 +194,12 @@ class CustomizationView extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Column(
+                  // Large device fonts can make the title wider than the
+                  // space between the two 42px side boxes; shrink it then.
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
@@ -217,6 +222,8 @@ class CustomizationView extends ConsumerWidget {
                         ),
                       ),
                     ],
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 42),
                 ],
