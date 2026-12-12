@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/main.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
@@ -76,5 +77,22 @@ void main() {
     await waitForGame(tester);
     expect(find.text('Level 1'), findsOneWidget);
     expect(gameState(tester).level!.levelNumber, 1);
+  });
+
+  testWidgets('Reset Extra Tubes in settings refills the charges to the maximum', (tester) async {
+    final repo = hive.repository();
+    await repo.saveExtraTubeCharges(ExtraTubeCharges(charges: 1, anchor: DateTime.now()));
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    final item = find.text('Reset Extra Tubes');
+    await tester.scrollUntilVisible(item, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(item);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(repo.getExtraTubeCharges(DateTime.now()).charges, ExtraTubeCharges.max);
+    expect(find.text('Extra tubes refilled to 5.'), findsOneWidget);
   });
 }

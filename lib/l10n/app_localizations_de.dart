@@ -417,6 +417,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unterstütze die unabhängige Entwicklung und zukünftige Spiel-Updates.';
 
   @override
+  String get actionResetExtraTubesTitle => 'Zusätzliche Gläser zurücksetzen';
+
+  @override
+  String get actionResetExtraTubesDesc =>
+      'Füllt die zusätzlichen leeren Gläser auf das Maximum (5) auf.';
+
+  @override
+  String get extraTubesResetSuccess => 'Zusätzliche Gläser auf 5 aufgefüllt.';
+
+  @override
   String get actionResetAllProgressTitle => 'Gesamten Fortschritt zurücksetzen';
 
   @override
