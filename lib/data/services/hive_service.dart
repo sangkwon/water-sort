@@ -119,7 +119,8 @@ class HiveService {
   bool isTimerEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_timer_enabled');
-    return val == null ? true : val == true;
+    // Off unless the player turned it on (#23).
+    return val == true;
   }
 
   Future<void> setTimerEnabled(bool enabled) async {

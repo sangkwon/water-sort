@@ -339,7 +339,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isHolidayModeEnabled: isHolidayMode,
         );
 
-        if (savedMap['timeLeft'] != null) {
+        if (savedMap['timeLeft'] != null &&
+            _progressRepository.isTimerEnabled()) {
           _startTimer(savedMap['timeLeft'] as int);
         }
         return;
@@ -490,7 +491,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isHolidayModeEnabled: isHolidayMode,
         );
 
-        if (savedMap['timeLeft'] != null) {
+        if (savedMap['timeLeft'] != null &&
+            _progressRepository.isTimerEnabled()) {
           _startTimer(savedMap['timeLeft'] as int);
         }
         return;
