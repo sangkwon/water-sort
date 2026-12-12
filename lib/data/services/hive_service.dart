@@ -97,6 +97,21 @@ class HiveService {
     return _settingsBox.get(_activeProfileKey)?.toString() ?? 'default_profile';
   }
 
+  /// Raw extra-tube charge data: (charges, anchor epoch ms), or null if unset.
+  (int, int)? getExtraTubeCharges() {
+    final profileId = _getActiveProfileIdSync();
+    final charges = _settingsBox.get('${profileId}_extra_tube_charges');
+    final anchor = _settingsBox.get('${profileId}_extra_tube_anchor');
+    if (charges is! int || anchor is! int) return null;
+    return (charges, anchor);
+  }
+
+  Future<void> setExtraTubeCharges(int charges, int anchorMs) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_extra_tube_charges', charges);
+    await _settingsBox.put('${profileId}_extra_tube_anchor', anchorMs);
+  }
+
   bool isTimerEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_timer_enabled');

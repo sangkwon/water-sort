@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/repositories/progress_repository.dart';
+import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
@@ -46,6 +47,9 @@ class GameViewModelState {
     this.selectedTubeIndex,
     this.lastPour,
     this.isStuck = false,
+    this.extraTubesAdded = 0,
+    this.extraTubeCharges = ExtraTubeCharges.max,
+    this.nextExtraTubeIn,
     this.moveCount = 0,
     this.error,
     this.isRandomMode = false,
@@ -80,6 +84,22 @@ class GameViewModelState {
 
   /// No useful move is left (see [isLevelStuck]).
   final bool isStuck;
+
+  /// Empty tubes added to the current level (capped per level).
+  final int extraTubesAdded;
+
+  /// Add-tube charges available now, and time until the next one (null when full).
+  final int extraTubeCharges;
+  final Duration? nextExtraTubeIn;
+
+  bool get isExtraTubeLimitReached => extraTubesAdded >= ExtraTubeCharges.perLevelLimit;
+
+  bool get canAddTube =>
+      level != null &&
+      !isComplete &&
+      !isTimeOut &&
+      !isExtraTubeLimitReached &&
+      extraTubeCharges > 0;
   final int moveCount;
   final String? error;
   final bool isRandomMode;
@@ -115,6 +135,9 @@ class GameViewModelState {
     int? Function()? selectedTubeIndex,
     PourEvent? Function()? lastPour,
     bool? isStuck,
+    int? extraTubesAdded,
+    int? extraTubeCharges,
+    Duration? Function()? nextExtraTubeIn,
     int? moveCount,
     String? error,
     bool? isRandomMode,
@@ -148,6 +171,9 @@ class GameViewModelState {
           selectedTubeIndex != null ? selectedTubeIndex() : this.selectedTubeIndex,
       lastPour: lastPour != null ? lastPour() : this.lastPour,
       isStuck: isStuck ?? this.isStuck,
+      extraTubesAdded: extraTubesAdded ?? this.extraTubesAdded,
+      extraTubeCharges: extraTubeCharges ?? this.extraTubeCharges,
+      nextExtraTubeIn: nextExtraTubeIn != null ? nextExtraTubeIn() : this.nextExtraTubeIn,
       moveCount: moveCount ?? this.moveCount,
       error: error,
       isRandomMode: isRandomMode ?? this.isRandomMode,
@@ -229,6 +255,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   }
 
   Future<void> loadLevel(int levelNumber) async {
+    await _loadLevel(levelNumber);
+    refreshExtraTubeCharges();
+  }
+
+  Future<void> _loadLevel(int levelNumber) async {
     _timer?.cancel();
     state = const GameViewModelState(isLoading: true);
 
@@ -282,6 +313,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           moveCount: savedMap['moveCount'] as int,
           moveHistory: savedHistory,
           isStuck: isLevelStuck(level),
+          extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
@@ -337,6 +369,16 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   }
 
   Future<void> loadRandomLevel(
+    String difficulty, {
+    int? colorCount,
+    int? capacity,
+    int? seed,
+  }) async {
+    await _loadRandomLevel(difficulty, colorCount: colorCount, capacity: capacity, seed: seed);
+    refreshExtraTubeCharges();
+  }
+
+  Future<void> _loadRandomLevel(
     String difficulty, {
     int? colorCount,
     int? capacity,
@@ -422,6 +464,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           moveCount: savedMap['moveCount'] as int,
           moveHistory: savedHistory,
           isStuck: isLevelStuck(level),
+          extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
@@ -694,6 +737,55 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     _saveCurrentState();
   }
 
+  /// Re-reads add-tube charges (they recharge over time) into state.
+  void refreshExtraTubeCharges() {
+    final now = DateTime.now();
+    final charges = _progressRepository.getExtraTubeCharges(now);
+    final next = charges.timeToNext(now);
+    if (charges.charges == state.extraTubeCharges && next == state.nextExtraTubeIn) return;
+    state = state.copyWith(extraTubeCharges: charges.charges, nextExtraTubeIn: () => next);
+  }
+
+  /// Adds an empty tube to the current level, spending one charge.
+  /// Returns false when it isn't allowed (no charge, per-level limit, level over).
+  bool addEmptyTube() {
+    refreshExtraTubeCharges();
+    if (!state.canAddTube) return false;
+    final level = state.level!;
+
+    final now = DateTime.now();
+    final spent = _progressRepository.getExtraTubeCharges(now).spend(now);
+    if (spent == null) return false;
+    _progressRepository.saveExtraTubeCharges(spent);
+
+    final capacity = level.tubes.isNotEmpty ? level.tubes.first.capacity : 4;
+    Tube emptyTube() => Tube(colors: const [], capacity: capacity);
+    final newLevel = level.copyWith(tubes: [...level.tubes, emptyTube()]);
+
+    // The added tube is not undone: keep it in every earlier snapshot too.
+    final newHistory = state.moveHistory
+        .map((s) => MoveSnapshot(tubes: [...s.tubes, emptyTube()], moveCount: s.moveCount))
+        .toList();
+
+    _solveGeneration++;
+    _cachedSolution = null;
+    HapticFeedback.mediumImpact();
+
+    state = state.copyWith(
+      level: newLevel,
+      moveHistory: newHistory,
+      selectedTubeIndex: () => null,
+      hintFromIndex: () => null,
+      hintToIndex: () => null,
+      isStuck: isLevelStuck(newLevel),
+      extraTubesAdded: state.extraTubesAdded + 1,
+      extraTubeCharges: spent.charges,
+      nextExtraTubeIn: () => spent.timeToNext(now),
+    );
+    _saveCurrentState();
+    return true;
+  }
+
   void _saveCurrentState() {
     if (state.level == null || state.isComplete) {
       _progressRepository.clearActiveLevelState();
@@ -710,6 +802,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'moveCount': state.moveCount,
       'timeLeft': state.timeLeft,
       'optimalMoves': level.optimalMoves,
+      'extraTubesAdded': state.extraTubesAdded,
       'tubes': level.tubes.map((t) => {
         'colors': t.colors.map((c) => c.value).toList(),
         'capacity': t.capacity,
