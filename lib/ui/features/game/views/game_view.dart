@@ -1106,6 +1106,7 @@ class _GameViewState extends ConsumerState<GameView> {
               const SizedBox(height: 20),
               Text(
                 l10n.restartLevel,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: AppColors.font,
                   fontSize: 28,

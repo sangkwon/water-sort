@@ -17,10 +17,6 @@ Set<String> arbKeys(String lang) {
   return json.keys.where((k) => !k.startsWith('@')).toSet();
 }
 
-/// [text] as the Korean strings store it, with word joiners between syllables.
-String ko(String text) =>
-    text.replaceAllMapped(RegExp('(?<=[가-힣])(?=[가-힣])'), (_) => '\u2060');
-
 void main() {
   test('Korean is a supported locale', () {
     expect(
@@ -34,20 +30,27 @@ void main() {
   });
 
   // Flutter breaks Korean text between any two syllables, splitting words
-  // like "사라집니/다". A word joiner (U+2060) between syllables keeps words
-  // whole so lines break only at spaces.
-  test('Korean strings join syllables so words do not split', () {
+  // like "사라집니/다". In text that wraps (descriptions, dialogs, messages) a
+  // word joiner (U+2060) between syllables keeps words whole. One-line labels
+  // skip it: it picks up letterSpacing and spreads the syllables apart.
+  test('wrapping Korean strings join syllables so words do not split', () {
     final json =
         jsonDecode(File('lib/l10n/app_ko.arb').readAsStringSync())
             as Map<String, dynamic>;
     final bare = RegExp('[\\uac00-\\ud7a3]{2}');
-    for (final entry in json.entries) {
-      if (entry.key.startsWith('@')) continue;
+    for (final key in [
+      'settingTimerDesc',
+      'restartLevel',
+      'restartLevelDesc',
+    ]) {
       expect(
-        bare.hasMatch(entry.value as String),
+        bare.hasMatch(json[key] as String),
         isFalse,
-        reason: '${entry.key} has syllables without a word joiner',
+        reason: '$key has syllables without a word joiner',
       );
+    }
+    for (final key in ['startGame', 'homeSubtitle', 'sectionGameplayRules']) {
+      expect(json[key], isNot(contains('\u2060')), reason: key);
     }
   });
 
@@ -74,8 +77,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text(ko('게임 시작')), findsOneWidget);
-      expect(find.text(ko('설정')), findsOneWidget);
+      expect(find.text('게임 시작'), findsOneWidget);
+      expect(find.text('설정'), findsOneWidget);
       expect(find.text('Start Game'), findsNothing);
     });
   });
