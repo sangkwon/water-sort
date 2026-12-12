@@ -13,12 +13,11 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   WaterSortGame({
     required GameViewModelState initialState,
     required this.onTubeTap,
-    required this.onPourComplete,
-  }) : _state = initialState;
+  })  : _state = initialState,
+        _lastSeenPour = initialState.lastPour;
 
   GameViewModelState _state;
   final Function(int) onTubeTap;
-  final VoidCallback onPourComplete;
 
   static final Path _unitStarPath = _buildUnitStarPath();
   static final Paint _ripplePaint = Paint()..style = PaintingStyle.stroke;
@@ -54,7 +53,18 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
   final List<TubeComponent> _tubes = [];
   List<TubeComponent> get tubes => _tubes;
-  ActivePourAnimation? _activePour;
+  final List<ActivePourAnimation> _activePours = [];
+  PourEvent? _lastSeenPour;
+
+  /// True while any pour animation is still playing.
+  bool get hasActivePours => _activePours.isNotEmpty;
+
+  void _clearActivePours() {
+    for (final pour in _activePours) {
+      pour.detach();
+    }
+    _activePours.clear();
+  }
 
   final List<GameParticle> _particles = [];
   final List<TapRipple> _ripples = [];
@@ -68,13 +78,18 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     final bool needRelayout = levelChanged || _state.tubeSize != newState.tubeSize;
     final bool isUndo = newState.moveHistory.length < _state.moveHistory.length;
 
+    final PourEvent? newPour = identical(newState.lastPour, _lastSeenPour) ? null : newState.lastPour;
+    _lastSeenPour = newState.lastPour;
+
     _state = newState;
     if (levelChanged || isUndo) {
-      _activePour?.reset();
-      _activePour = null;
+      _clearActivePours();
     }
     if (needRelayout) {
       _layoutTubes();
+    }
+    if (newPour != null && !levelChanged && !isUndo && !_state.isInstantPouringEnabled) {
+      _startPourAnimation(newPour);
     }
     _syncTubes(isUndo: isUndo, levelChanged: levelChanged);
     if (levelChanged) {
@@ -86,11 +101,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       }
     }
 
-    if (!newState.isInstantPouringEnabled && newState.pouringFromIndex != null && newState.pouringToIndex != null && _activePour == null) {
-      _startLevelAnimation(newState.pouringFromIndex!, newState.pouringToIndex!);
-      if (_activePour == null) {
-        onPourComplete();
-      }
+    if (_state.isInstantPouringEnabled && _activePours.isNotEmpty) {
+      _clearActivePours();
     }
   }
 
@@ -103,13 +115,11 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         final newTube = level.tubes[i];
         final oldTube = _tubes[i].tube;
 
-        if (!levelChanged && !isUndo && newTube.isSolved && !oldTube.isSolved && !newTube.isEmpty) {
-          if (!_state.isInstantPouringEnabled) {
-            _spawnVictoryBurst(_tubes[i], newTube.topColor ?? const Color(0xFF00FFCC));
-          }
-          if (!_state.isInstantPouringEnabled && _state.isSoundEffectsEnabled) {
-            _tubeCompletePool?.start().then((_) {}, onError: (_) {});
-          }
+        // A tube still receiving liquid celebrates when its last pour lands
+        // (see update()), not when the move is committed.
+        if (!levelChanged && !isUndo && newTube.isSolved && !oldTube.isSolved && !newTube.isEmpty &&
+            _tubes[i].incomingPours.isEmpty) {
+          _celebrateTube(_tubes[i]);
         }
 
         if (isUndo && newTube != oldTube && !_state.isInstantPouringEnabled) {
@@ -117,10 +127,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         }
 
         _tubes[i].tube = newTube;
-        if (isUndo) {
-          _tubes[i].isAnimatingSource = false;
-          _tubes[i].isAnimatingTarget = false;
-        }
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isBlurSolvedTubesEnabled = _state.isBlurSolvedTubesEnabled;
@@ -131,41 +137,30 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
-  void _startLevelAnimation(int fromIndex, int toIndex) {
-    if (fromIndex >= _tubes.length || toIndex >= _tubes.length) return;
+  void _startPourAnimation(PourEvent pour) {
+    if (pour.fromIndex >= _tubes.length || pour.toIndex >= _tubes.length) return;
+    if (pour.count <= 0) return;
 
-    final fromComp = _tubes[fromIndex];
-    final toComp = _tubes[toIndex];
-
-    final fromTube = fromComp.tube;
-    final toTube = toComp.tube;
-
-    if (fromTube.isEmpty) return;
-    final colorToMove = fromTube.topColor!;
-
-    int countToMove = 0;
-    for (int i = fromTube.colors.length - 1; i >= 0; i--) {
-      if (fromTube.colors[i] == colorToMove) {
-        countToMove++;
-      } else {
-        break;
-      }
-    }
-
-    final availableSpace = toTube.capacity - toTube.colors.length;
-    final pourCount = countToMove.clamp(0, availableSpace);
-
-    if (pourCount > 0) {
-      _activePour = ActivePourAnimation(
-        fromComponent: fromComp,
-        toComponent: toComp,
-        color: colorToMove,
-        pourCount: pourCount,
+    _activePours.add(
+      ActivePourAnimation(
+        fromComponent: _tubes[pour.fromIndex],
+        toComponent: _tubes[pour.toIndex],
+        color: pour.color,
+        pourCount: pour.count,
         duration: _state.isSoundEffectsEnabled ? 0.65 : 0.2,
-      );
-      if (!_state.isInstantPouringEnabled && _state.isSoundEffectsEnabled) {
-        _pourPool?.start().then((_) {}, onError: (_) {});
-      }
+      ),
+    );
+    if (_state.isSoundEffectsEnabled) {
+      _pourPool?.start().then((_) {}, onError: (_) {});
+    }
+  }
+
+  void _celebrateTube(TubeComponent comp) {
+    if (_state.isInstantPouringEnabled) return;
+    if (!comp.tube.isSolved || comp.tube.isEmpty) return;
+    _spawnVictoryBurst(comp, comp.tube.topColor ?? const Color(0xFF00FFCC));
+    if (_state.isSoundEffectsEnabled) {
+      _tubeCompletePool?.start().then((_) {}, onError: (_) {});
     }
   }
 
@@ -431,8 +426,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
   @override
   void onTapDown(TapDownEvent event) {
-    if (_activePour != null) return;
-
     Vector2 tapPos = event.localPosition;
     if (_zoom != 1.0 || _pan.x != 0 || _pan.y != 0) {
       final center = size / 2;
@@ -488,13 +481,16 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     final double safeDt = dt.clamp(0.0, 0.033);
     super.update(safeDt);
 
-    if (_activePour != null) {
-      final done = _activePour!.update(safeDt);
-      if (done) {
-        _activePour!.reset();
-        _activePour = null;
-        _syncTubes();
-        onPourComplete();
+    for (int i = 0; i < _activePours.length;) {
+      final pour = _activePours[i];
+      if (pour.update(safeDt)) {
+        pour.detach();
+        _activePours.removeAt(i);
+        if (pour.toComponent.incomingPours.isEmpty) {
+          _celebrateTube(pour.toComponent);
+        }
+      } else {
+        i++;
       }
     }
 
@@ -593,11 +589,33 @@ class TubeComponent extends PositionComponent {
   double time = 0.0;
   final int bubbleSeed = math.Random().nextInt(1000000);
 
-  bool isAnimatingSource = false;
-  bool isAnimatingTarget = false;
-  double animationProgress = 0.0;
-  Color? animatingColor;
-  int animatingPourCount = 0;
+  /// Pours (already committed to [tube]) whose animation is still playing.
+  final List<ActivePourAnimation> outgoingPours = [];
+  final List<ActivePourAnimation> incomingPours = [];
+
+  /// Liquid level (in units) to draw: the committed level, plus liquid that has
+  /// not yet left, minus liquid that has not yet arrived.
+  double get displayLevel {
+    double level = tube.colors.length.toDouble();
+    for (final p in outgoingPours) {
+      level += p.remaining;
+    }
+    for (final p in incomingPours) {
+      level -= p.remaining;
+    }
+    return level.clamp(0.0, tube.capacity.toDouble());
+  }
+
+  /// Colors bottom-to-top including liquid that is still pouring out.
+  /// Newer outgoing pours were taken from lower in the stack.
+  List<Color> get displayColors {
+    if (outgoingPours.isEmpty) return tube.colors;
+    final colors = List<Color>.from(tube.colors);
+    for (final p in outgoingPours.reversed) {
+      colors.addAll(List.filled(p.pourCount, p.color));
+    }
+    return colors;
+  }
 
   bool _wasSelected = false;
   double sloshDisplacement = 0.0;
@@ -805,25 +823,15 @@ class TubeComponent extends PositionComponent {
   void _renderLiquid(Canvas canvas) {
     final double segmentHeight = (size.y - 12) / tube.capacity;
 
-    double liquidHeight = tube.colors.length.toDouble();
-    if (isAnimatingSource) {
-      liquidHeight = tube.colors.length - (animatingPourCount * animationProgress);
-    } else if (isAnimatingTarget) {
-      liquidHeight = tube.colors.length + (animatingPourCount * animationProgress);
-    }
+    final List<Color> allColors = displayColors;
+    final double liquidHeight = displayLevel;
 
     if (liquidHeight <= 0.0) return;
 
-    final int maxSegmentsToDraw = liquidHeight.ceil();
+    final int maxSegmentsToDraw = math.min(liquidHeight.ceil(), allColors.length);
+    if (maxSegmentsToDraw <= 0) return;
 
-    final List<Color> visibleColors = [];
-    for (int j = 0; j < maxSegmentsToDraw; j++) {
-      if (j < tube.colors.length) {
-        visibleColors.add(tube.colors[j]);
-      } else {
-        visibleColors.add(animatingColor ?? Colors.transparent);
-      }
-    }
+    final List<Color> visibleColors = allColors.sublist(0, maxSegmentsToDraw);
 
     for (int i = 0; i < maxSegmentsToDraw; i++) {
       Color color = visibleColors[i];
@@ -911,15 +919,10 @@ class TubeComponent extends PositionComponent {
   void _renderIcons(Canvas canvas) {
     final double segmentHeight = (size.y - 12) / tube.capacity;
 
-    int totalIcons = tube.colors.length;
-    if (isAnimatingSource) {
-      totalIcons = math.max(0, tube.colors.length - animatingPourCount);
-    }
+    final List<Color> allColors = displayColors;
+    final int totalIcons = math.min(displayLevel.floor(), allColors.length);
 
-    final List<Color> visibleColors = [];
-    for (int j = 0; j < totalIcons; j++) {
-      visibleColors.add(tube.colors[j]);
-    }
+    final List<Color> visibleColors = allColors.sublist(0, totalIcons);
 
     for (int i = 0; i < totalIcons; i++) {
       if (isBlurSolvedTubesEnabled && tube.isSolved) continue;
@@ -941,7 +944,7 @@ class TubeComponent extends PositionComponent {
 
       if (isWhite) continue;
 
-      final color = tube.colors[i];
+      final color = visibleColors[i];
       final double bottomY = size.y - (i * segmentHeight);
       final double centerY = bottomY - segmentHeight / 2;
 
@@ -991,12 +994,7 @@ class TubeComponent extends PositionComponent {
     final double speedMultiplier = isSelected ? 1.8 : 1.0;
     final random = math.Random(bubbleSeed);
 
-    double totalLiquidHeight = (tube.colors.length / tube.capacity) * (size.y - 12);
-    if (isAnimatingSource) {
-      totalLiquidHeight -= (animatingPourCount * animationProgress / tube.capacity) * (size.y - 12);
-    } else if (isAnimatingTarget) {
-      totalLiquidHeight += (animatingPourCount * animationProgress / tube.capacity) * (size.y - 12);
-    }
+    final double totalLiquidHeight = (displayLevel / tube.capacity) * (size.y - 12);
 
     if (totalLiquidHeight <= 0.0) return;
 
@@ -1181,7 +1179,10 @@ class ActivePourAnimation {
     required this.color,
     required this.pourCount,
     this.duration = 0.65,
-  });
+  }) {
+    fromComponent.outgoingPours.add(this);
+    toComponent.incomingPours.add(this);
+  }
 
   final TubeComponent fromComponent;
   final TubeComponent toComponent;
@@ -1190,29 +1191,20 @@ class ActivePourAnimation {
   final double duration;
 
   double elapsed = 0.0;
+  double _easedProgress = 0.0;
 
-  void reset() {
-    fromComponent.isAnimatingSource = false;
-    fromComponent.animationProgress = 0.0;
-    toComponent.isAnimatingTarget = false;
-    toComponent.animationProgress = 0.0;
-    toComponent.animatingColor = null;
+  /// Units of liquid not yet transferred.
+  double get remaining => pourCount * (1.0 - _easedProgress);
+
+  void detach() {
+    fromComponent.outgoingPours.remove(this);
+    toComponent.incomingPours.remove(this);
   }
 
   bool update(double dt) {
     elapsed += dt;
     final progress = (elapsed / duration).clamp(0.0, 1.0);
-    final easedProgress = Curves.easeInOutCubic.transform(progress);
-
-    fromComponent.isAnimatingSource = true;
-    fromComponent.animationProgress = easedProgress;
-    fromComponent.animatingPourCount = pourCount;
-
-    toComponent.isAnimatingTarget = true;
-    toComponent.animationProgress = easedProgress;
-    toComponent.animatingColor = color;
-    toComponent.animatingPourCount = pourCount;
-
+    _easedProgress = Curves.easeInOutCubic.transform(progress);
     return elapsed >= duration;
   }
 }

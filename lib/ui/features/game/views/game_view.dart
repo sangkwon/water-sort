@@ -59,6 +59,14 @@ class _GameViewState extends ConsumerState<GameView> {
     });
   }
 
+  Future<void> _waitForPoursToFinish() async {
+    // Upper bound so a dialog is never blocked by a stuck animation.
+    for (int i = 0; i < 40; i++) {
+      if (!mounted || !(_game?.hasActivePours ?? false)) return;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -73,7 +81,6 @@ class _GameViewState extends ConsumerState<GameView> {
           s.isComplete,
           s.isTimeOut,
           s.moveCount,
-          s.pouringFromIndex,
           s.selectedTubeIndex,
           s.isSolving,
           s.isHintHelperEnabled,
@@ -93,9 +100,6 @@ class _GameViewState extends ConsumerState<GameView> {
         onTubeTap: (index) {
           ref.read(gameViewModelProvider.notifier).selectTube(index);
         },
-        onPourComplete: () {
-          ref.read(gameViewModelProvider.notifier).completePendingPour();
-        },
       );
     }
 
@@ -104,8 +108,7 @@ class _GameViewState extends ConsumerState<GameView> {
           next.level != null &&
           (!identical(prev?.level, next.level) ||
               prev?.selectedTubeIndex != next.selectedTubeIndex ||
-              prev?.pouringFromIndex != next.pouringFromIndex ||
-              prev?.pouringToIndex != next.pouringToIndex ||
+              !identical(prev?.lastPour, next.lastPour) ||
               prev?.hintFromIndex != next.hintFromIndex ||
               prev?.hintToIndex != next.hintToIndex ||
               prev?.isComplete != next.isComplete ||
@@ -119,7 +122,9 @@ class _GameViewState extends ConsumerState<GameView> {
       }
       if (next.isComplete && !(prev?.isComplete ?? false)) {
         if (!next.isInstantPouringEnabled) {
-          Future.delayed(const Duration(milliseconds: 500), () {
+          // The final move is committed instantly; let its pour animation
+          // (and any others still in flight) finish before celebrating.
+          _waitForPoursToFinish().then((_) => Future.delayed(const Duration(milliseconds: 500))).then((_) {
             if (!mounted) return;
             final currentState = ref.read(gameViewModelProvider);
             if (!currentState.isComplete) return;
