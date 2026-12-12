@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -270,6 +271,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       tubeSize: _state.tubeSize,
       isLight: AppColors.isLight,
       extraTubes: _state.extraTubesAdded,
+      reservedSlots: ExtraTubeCharges.perLevelLimit,
     );
     final bestRowCounts = layout.rowCounts;
     final bestTubeWidth = layout.tubeWidth;
@@ -298,12 +300,19 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       }
     }
 
+    // Rows are left-aligned in a centred grid, so a tube added to the last
+    // row lands in its free slot and nothing else moves (#32).
+    final double gridWidth =
+        layout.columns * bestTubeWidth + (layout.columns - 1) * bestSpacingX;
+    final double gridStartX = layout.startX(containerWidth);
+
     int currentTube = 0;
     _shelfRects.clear();
     for (int r = 0; r < bestRowCounts.length; r++) {
       final countInRow = bestRowCounts[r];
-      final double rowWidth = countInRow * bestTubeWidth + (countInRow - 1) * bestSpacingX;
-      final double rowStartX = (containerWidth - rowWidth) / 2;
+      // Shelves span the whole grid, under free slots too.
+      final double rowWidth = gridWidth;
+      final double rowStartX = gridStartX;
       final double py = bestStartY + r * (bestTubeHeight + bestSpacingY);
       final double shelfPad = math.max(14.0, bestSpacingX);
       _shelfRects.add(Rect.fromLTWH(

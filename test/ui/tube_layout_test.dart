@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watersort/ui/features/game/views/tube_layout.dart';
 
-TubeLayout _layout(int tubes, {int extra = 0, double w = 411, double h = 640}) => computeTubeLayout(
+TubeLayout _layout(int tubes,
+        {int extra = 0, int reserve = 0, double w = 411, double h = 640}) =>
+    computeTubeLayout(
       width: w,
       height: h,
       tubeCount: tubes,
@@ -10,6 +12,7 @@ TubeLayout _layout(int tubes, {int extra = 0, double w = 411, double h = 640}) =
       tubeSize: 'adaptive',
       isLight: true,
       extraTubes: extra,
+      reservedSlots: reserve,
     );
 
 void main() {
@@ -55,6 +58,53 @@ void main() {
       final after = _layout(5, extra: 1);
       expect(before.rowCounts, [4]);
       expect(after.rowCounts, [4, 1]);
+    });
+  });
+
+  group('a slot is kept for the empty tube (#32)', () {
+    test('10 tubes are laid out as 4+4+3 slots', () {
+      final l = _layout(10, reserve: 1, h: 900);
+      expect(l.rowCounts.fold<int>(0, (a, b) => a + b), 10);
+      expect(l.columns * l.rowCounts.length, greaterThanOrEqualTo(11));
+    });
+
+    for (final n in [5, 7, 8, 9, 10, 11, 12, 14, 16, 18]) {
+      test('$n tubes: adding one moves and resizes nothing', () {
+        final before = _layout(n, reserve: 1);
+        final after = _layout(n + 1, extra: 1, reserve: 1);
+        expect(after.rowCounts.length, before.rowCounts.length);
+        expect(after.columns, before.columns);
+        expect(after.tubeWidth, before.tubeWidth);
+        expect(after.tubeHeight, before.tubeHeight);
+        expect(after.spacingX, before.spacingX);
+        expect(after.startY, before.startY);
+        expect(after.startX(411), before.startX(411));
+        // Only the reserved slot gets filled.
+        final diff = [
+          for (int i = 0; i < before.rowCounts.length; i++) after.rowCounts[i] - before.rowCounts[i]
+        ];
+        expect(diff.fold<int>(0, (a, b) => a + b), 1);
+      });
+    }
+
+    test('8 tubes: 4+4 becomes 5 columns instead of a new row', () {
+      final before = _layout(8, reserve: 1);
+      expect(before.rowCounts.length, 2);
+      expect(before.columns, 5);
+    });
+
+    test('no reservation when it would add a row', () {
+      final before = _layout(4, reserve: 1);
+      final after = _layout(5, extra: 1, reserve: 1);
+      expect(before.rowCounts, [4]);
+      expect(before.columns, 4);
+      expect(after.rowCounts, [4, 1]);
+    });
+
+    test('rows are left-aligned in a centred grid', () {
+      final l = _layout(10, reserve: 1);
+      final gridW = l.columns * l.tubeWidth + (l.columns - 1) * l.spacingX;
+      expect(l.startX(411) * 2 + gridW, closeTo(411, 0.001));
     });
   });
 }
