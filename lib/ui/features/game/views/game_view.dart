@@ -221,9 +221,7 @@ class _GameViewState extends ConsumerState<GameView> {
             final currentState = ref.read(gameViewModelProvider);
             if (!currentState.isComplete) return;
             if (currentState.isSoundEffectsEnabled) {
-              try {
-                FlameAudio.play('level_complete.mp3');
-              } catch (_) {}
+              _playLevelCompleteSound();
             }
             _showCompleteDialog();
           });
@@ -593,6 +591,16 @@ class _GameViewState extends ConsumerState<GameView> {
     return _game != null
         ? RepaintBoundary(child: GameWidget(game: _game!))
         : const SizedBox.shrink();
+  }
+
+  /// Low-latency players (what FlameAudio.play uses) never report completion
+  /// on Android, so the player and its per-frame position updater would live
+  /// forever. Dispose it once the ~2 s clip is over.
+  Future<void> _playLevelCompleteSound() async {
+    try {
+      final player = await FlameAudio.play('level_complete.mp3');
+      Future<void>.delayed(const Duration(seconds: 3), () => player.dispose());
+    } catch (_) {}
   }
 
   void _showCompleteDialog() {
