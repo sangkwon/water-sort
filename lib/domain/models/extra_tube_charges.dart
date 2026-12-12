@@ -8,8 +8,8 @@ import 'package:flutter/foundation.dart';
 class ExtraTubeCharges {
   const ExtraTubeCharges({required this.charges, required this.anchor});
 
-  static const int max = 3;
-  static const Duration interval = Duration(hours: 1);
+  static const int max = 5;
+  static const Duration interval = Duration(minutes: 30);
 
   /// Extra tubes a single level may receive.
   static const int perLevelLimit = 1;
