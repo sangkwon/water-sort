@@ -6,6 +6,7 @@ import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
@@ -40,10 +41,15 @@ class _GameViewState extends ConsumerState<GameView> {
   WaterSortGame? _game;
   final GlobalKey<TooltipState> _solvabilityTooltipKey = GlobalKey<TooltipState>();
   String? _solvabilityTooltipMessage;
+  Timer? _chargeTicker;
 
   @override
   void initState() {
     super.initState();
+    // Add-tube charges refill over time; keep the counter/countdown fresh.
+    _chargeTicker = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) ref.read(gameViewModelProvider.notifier).refreshExtraTubeCharges();
+    });
     Future.microtask(() {
       if (widget.isRandom) {
         ref
@@ -58,6 +64,67 @@ class _GameViewState extends ConsumerState<GameView> {
         ref.read(gameViewModelProvider.notifier).loadLevel(widget.levelNumber);
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _chargeTicker?.cancel();
+    super.dispose();
+  }
+
+  String _formatWait(AppLocalizations l10n, Duration? wait) {
+    final minutes = ((wait ?? Duration.zero).inSeconds / 60).ceil().clamp(1, 60);
+    return l10n.minutesShort(minutes);
+  }
+
+  void _onAddTubePressed() {
+    final l10n = AppLocalizations.of(context)!;
+    final notifier = ref.read(gameViewModelProvider.notifier);
+    if (notifier.addEmptyTube()) return;
+
+    final state = ref.read(gameViewModelProvider);
+    if (state.isComplete || state.isTimeOut || state.level == null) return;
+    final message = state.isExtraTubeLimitReached
+        ? l10n.extraTubeLimitReached(ExtraTubeCharges.perLevelLimit)
+        : l10n.noTubeCharges(_formatWait(l10n, state.nextExtraTubeIn));
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  Widget _buildAddTubeButton(GameViewModelState state) {
+    final l10n = AppLocalizations.of(context)!;
+    final enabled = state.canAddTube;
+    final color = enabled ? AppColors.accent : AppColors.subtext.withValues(alpha: 0.35);
+    final String label = state.extraTubeCharges > 0
+        ? '${state.extraTubeCharges}/${ExtraTubeCharges.max}'
+        : _formatWait(l10n, state.nextExtraTubeIn);
+
+    return GestureDetector(
+      onTap: _onAddTubePressed,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.add_box_outlined, size: 18, color: color),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'BebasNeue',
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: color,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _waitForPoursToFinish() async {
@@ -91,6 +158,9 @@ class _GameViewState extends ConsumerState<GameView> {
           s.customBackgroundImagePath,
           s.isHolidayModeEnabled,
           s.moveHistory.length,
+          s.extraTubeCharges,
+          s.nextExtraTubeIn,
+          s.extraTubesAdded,
         ),
       ),
     );
@@ -326,6 +396,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 ),
               ),
             ),
+            _buildAddTubeButton(state),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -799,6 +870,18 @@ class _GameViewState extends ConsumerState<GameView> {
                       ref.read(gameViewModelProvider.notifier).undoMove();
                     },
                   ),
+                  if (ref.read(gameViewModelProvider).canAddTube) ...[
+                    const SizedBox(height: 12),
+                    TangibleButton(
+                      text: '${l10n.addEmptyTube} (${ref.read(gameViewModelProvider).extraTubeCharges})',
+                      isSecondary: true,
+                      height: 50,
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                        ref.read(gameViewModelProvider.notifier).addEmptyTube();
+                      },
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   TangibleButton(
                     text: l10n.restart,

@@ -252,6 +252,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Es gibt keine sinnvollen Züge mehr. Mache den letzten Zug rückgängig oder starte das Level neu.';
 
   @override
+  String get addTube => '+ GLAS';
+
+  @override
+  String get addEmptyTube => 'Leeres Glas hinzufügen';
+
+  @override
+  String noTubeCharges(String time) {
+    return 'Keine Gläser übrig. Das nächste kommt in $time.';
+  }
+
+  @override
+  String extraTubeLimitReached(int count) {
+    return 'Du kannst pro Level bis zu $count Gläser hinzufügen.';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

@@ -251,6 +251,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'There are no useful moves left. Undo your last move or restart the level.';
 
   @override
+  String get addTube => 'ADD TUBE';
+
+  @override
+  String get addEmptyTube => 'Add Empty Tube';
+
+  @override
+  String noTubeCharges(String time) {
+    return 'No tubes left. Next one in $time.';
+  }
+
+  @override
+  String extraTubeLimitReached(int count) {
+    return 'You can add up to $count tubes per level.';
+  }
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
   String get cancel => 'Cancel';
 
   @override

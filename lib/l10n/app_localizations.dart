@@ -539,6 +539,36 @@ abstract class AppLocalizations {
   /// **'There are no useful moves left. Undo your last move or restart the level.'**
   String get noMovesLeftDesc;
 
+  /// No description provided for @addTube.
+  ///
+  /// In en, this message translates to:
+  /// **'ADD TUBE'**
+  String get addTube;
+
+  /// No description provided for @addEmptyTube.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Empty Tube'**
+  String get addEmptyTube;
+
+  /// No description provided for @noTubeCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'No tubes left. Next one in {time}.'**
+  String noTubeCharges(String time);
+
+  /// No description provided for @extraTubeLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to {count} tubes per level.'**
+  String extraTubeLimitReached(int count);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutesShort(int minutes);
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

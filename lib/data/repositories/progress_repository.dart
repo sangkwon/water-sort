@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -190,6 +191,20 @@ class ProgressRepository {
 
   Future<void> updateProfile(UserProfile profile) async {
     await _hiveService.saveProfile(profile);
+  }
+
+  ExtraTubeCharges getExtraTubeCharges(DateTime now) {
+    final raw = _hiveService.getExtraTubeCharges();
+    if (raw == null) return ExtraTubeCharges.full(now);
+    final (charges, anchorMs) = raw;
+    return ExtraTubeCharges(
+      charges: charges.clamp(0, ExtraTubeCharges.max),
+      anchor: DateTime.fromMillisecondsSinceEpoch(anchorMs),
+    ).refreshed(now);
+  }
+
+  Future<void> saveExtraTubeCharges(ExtraTubeCharges value) async {
+    await _hiveService.setExtraTubeCharges(value.charges, value.anchor.millisecondsSinceEpoch);
   }
 
   Map<dynamic, dynamic>? getSavedLevelState() {
