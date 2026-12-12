@@ -58,7 +58,18 @@ class WaterSortApp extends ConsumerWidget {
           statusBarBrightness:
               AppColors.isLight ? Brightness.light : Brightness.dark,
         ),
-        child: child!,
+        // Fredoka reads smaller than the tall BebasNeue caps at the same
+        // size, so the cafe theme scales all text up a little.
+        child: AppColors.isLight
+            ? MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(
+                    MediaQuery.textScalerOf(context).scale(10) / 10 * 1.15,
+                  ),
+                ),
+                child: child!,
+              )
+            : child!,
       ),
       home: const HomeView(),
       debugShowCheckedModeBanner: false,
