@@ -137,7 +137,7 @@ class SettingsView extends ConsumerWidget {
               Text(
                 l10n.resetProgressTitle,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -170,7 +170,7 @@ class SettingsView extends ConsumerWidget {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 15,
                           color: AppColors.subtext,
                           letterSpacing: 0.8,
@@ -206,8 +206,8 @@ class SettingsView extends ConsumerWidget {
                       },
                       child: Text(
                         l10n.resetUpper,
-                        style: const TextStyle(
-                          fontFamily: 'BebasNeue',
+                        style: TextStyle(
+                          fontFamily: AppColors.font,
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.8,
@@ -269,7 +269,7 @@ class SettingsView extends ConsumerWidget {
                       Text(
                         l10n.settingsTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: AppColors.headingWhite,
@@ -436,7 +436,7 @@ class SettingsView extends ConsumerWidget {
                               Text(
                                 _getLocaleBadge(context, state.localeCode),
                                 style: TextStyle(
-                                  fontFamily: 'BebasNeue',
+                                  fontFamily: AppColors.font,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.accent,
@@ -557,7 +557,7 @@ class SettingsView extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'BebasNeue',
+                fontFamily: AppColors.font,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.subtext,
@@ -639,7 +639,7 @@ class SettingsView extends ConsumerWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: isEnabled
@@ -709,7 +709,7 @@ class SettingsView extends ConsumerWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'BebasNeue',
+                      fontFamily: AppColors.font,
                       fontSize: 16,
                       color: AppColors.headingWhite,
                       letterSpacing: 0.8,
@@ -779,7 +779,7 @@ class SettingsView extends ConsumerWidget {
               child: Text(
                 text,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: AppColors.headingWhite,
@@ -834,7 +834,7 @@ class SettingsView extends ConsumerWidget {
                 Text(
                   l10n.chooseLanguageTitle,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: AppColors.headingWhite,
@@ -911,7 +911,7 @@ class SettingsView extends ConsumerWidget {
                                     Text(
                                       title,
                                       style: TextStyle(
-                                        fontFamily: 'BebasNeue',
+                                        fontFamily: AppColors.font,
                                         fontSize: 16,
                                         fontWeight: isSelected
                                             ? FontWeight.w900

@@ -44,7 +44,7 @@ class HowToPlayView extends StatelessWidget {
                       child: Text(
                         l10n.howToPlayTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: AppColors.headingWhite,
@@ -158,7 +158,7 @@ class HowToPlayView extends StatelessWidget {
                 Text(
                   l10n.howToPlayStep(num),
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 14,
                     fontWeight: FontWeight.w900,
                     color: AppColors.accent,
@@ -167,9 +167,9 @@ class HowToPlayView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  title.toUpperCase(),
+                  AppColors.caps(title),
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: AppColors.headingWhite,
@@ -180,7 +180,7 @@ class HowToPlayView extends StatelessWidget {
                 Text(
                   desc,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 15,
                     color: AppColors.subtext,
                     height: 1.2,

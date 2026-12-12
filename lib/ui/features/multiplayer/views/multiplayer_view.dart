@@ -145,7 +145,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                   Text(
                     l10n.multiplayerTitle,
                     style: TextStyle(
-                      fontFamily: 'BebasNeue',
+                      fontFamily: AppColors.font,
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                       color: AppColors.headingWhite,
@@ -164,7 +164,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     Text(
                       l10n.createRoom,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 18,
                         color: AppColors.accent,
                         letterSpacing: 0.8,
@@ -181,7 +181,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                           label: Text(
                             _difficultyLabel(context, diffValue),
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 14,
                               color: isSelected ? Colors.black : Colors.white,
                               fontWeight: FontWeight.bold,
@@ -218,7 +218,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                                 Text(
                                   l10n.roomCode,
                                   style: TextStyle(
-                                    fontFamily: 'BebasNeue',
+                                    fontFamily: AppColors.font,
                                     fontSize: 12,
                                     color: AppColors.subtext,
                                     letterSpacing: 1.0,
@@ -228,7 +228,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                                 SelectableText(
                                   code,
                                   style: TextStyle(
-                                    fontFamily: 'BebasNeue',
+                                    fontFamily: AppColors.font,
                                     fontSize: 26,
                                     color: AppColors.headingWhite,
                                     letterSpacing: 2.0,
@@ -267,7 +267,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     Text(
                       l10n.joinRoom,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 18,
                         color: AppColors.accent,
                         letterSpacing: 0.8,
@@ -285,7 +285,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                       decoration: InputDecoration(
                         hintText: l10n.enterCodeHint(code),
                         hintStyle: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext.withOpacity(0.5),
                           fontSize: 15,
                           letterSpacing: 1.0,

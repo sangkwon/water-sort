@@ -12,7 +12,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'Water Sort';
 
   @override
-  String get homeSubtitle => 'EIN GEMÜTLICHES FARBSORTIER-SPIEL';
+  String get homeSubtitle => 'Ein gemütliches Farbsortier-Spiel';
 
   @override
   String homeLevelPill(int level) {
@@ -38,7 +38,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
-  String get gameModesTitle => 'SPIELMODI';
+  String get gameModesTitle => 'Spielmodi';
 
   @override
   String get selectLevel => 'Level auswählen';
@@ -50,44 +50,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get multiplayer => 'Mehrspieler';
 
   @override
-  String get tubeCapacity => 'RÖHRCHEN-KAPAZITÄT';
+  String get tubeCapacity => 'Röhrchen-Kapazität';
 
   @override
-  String get playPuzzle => 'RÄTSEL SPIELEN';
+  String get playPuzzle => 'Rätsel spielen';
 
   @override
-  String get selectProfileTitle => 'PROFIL AUSWÄHLEN';
+  String get selectProfileTitle => 'Profil auswählen';
 
   @override
-  String get createNewProfile => '+ NEUES PROFIL ERSTELLEN';
+  String get createNewProfile => '+ Neues Profil erstellen';
 
   @override
-  String get createProfileTitle => 'PROFIL ERSTELLEN';
+  String get createProfileTitle => 'Profil erstellen';
 
   @override
   String get enterProfileName => 'Profilnamen eingeben';
 
   @override
-  String get selectAvatarEmoji => 'AVATAR-EMOJI AUSWÄHLEN';
+  String get selectAvatarEmoji => 'Avatar-Emoji auswählen';
 
   @override
-  String get createUpper => 'ERSTELLEN';
+  String get createUpper => 'Erstellen';
 
   @override
-  String get editProfileTitle => 'PROFIL BEARBEITEN';
+  String get editProfileTitle => 'Profil bearbeiten';
 
   @override
-  String get saveChanges => 'ÄNDERUNGEN SPEICHERN';
+  String get saveChanges => 'Änderungen speichern';
 
   @override
   String get levelsTitle => 'Level';
 
   @override
-  String get howToPlayTitle => 'SPIELANLEITUNG';
+  String get howToPlayTitle => 'Spielanleitung';
 
   @override
   String howToPlayStep(int stepNumber) {
-    return 'SCHRITT $stepNumber';
+    return 'Schritt $stepNumber';
   }
 
   @override
@@ -122,45 +122,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gotIt => 'Verstanden!';
 
   @override
-  String get multiplayerTitle => 'MEHRSPIELER';
+  String get multiplayerTitle => 'Mehrspieler';
 
   @override
-  String get createRoom => 'RAUM ERSTELLEN';
+  String get createRoom => 'Raum erstellen';
 
   @override
-  String get diffEasy => 'EINFACH';
+  String get diffEasy => 'Einfach';
 
   @override
-  String get diffMedium => 'MITTEL';
+  String get diffMedium => 'Mittel';
 
   @override
-  String get diffHard => 'SCHWER';
+  String get diffHard => 'Schwer';
 
   @override
-  String get diffExpert => 'EXPERTE';
+  String get diffExpert => 'Experte';
 
   @override
-  String get diffExtreme => 'EXTREM';
+  String get diffExtreme => 'Extrem';
 
   @override
-  String get roomCode => 'RAUM-CODE';
+  String get roomCode => 'Raum-Code';
 
   @override
   String get roomCodeCopied => 'Raum-Code in die Zwischenablage kopiert';
 
   @override
-  String get playThisPuzzle => 'DIESES RÄTSEL SPIELEN';
+  String get playThisPuzzle => 'Dieses Rätsel spielen';
 
   @override
-  String get joinRoom => 'RAUM BEITRETEN';
+  String get joinRoom => 'Raum beitreten';
 
   @override
   String enterCodeHint(String code) {
-    return 'CODE EINGEBEN (Z. B. $code)';
+    return 'Code eingeben (z. B. $code)';
   }
 
   @override
-  String get joinPuzzle => 'RÄTSEL BEITRETEN';
+  String get joinPuzzle => 'Rätsel beitreten';
 
   @override
   String get invalidRoomCode =>
@@ -173,34 +173,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get levelNotSolvable => 'Level ist nicht lösbar';
 
   @override
-  String get random => 'ZUFALL';
+  String get random => 'Zufall';
 
   @override
   String levelTitle(int levelNumber) {
-    return 'LEVEL $levelNumber';
+    return 'Level $levelNumber';
   }
 
   @override
   String get retry => 'Wiederholen';
 
   @override
-  String get undo => 'RÜCKGÄNGIG';
+  String get undo => 'Rückgängig';
 
   @override
-  String get moves => 'ZÜGE';
+  String get moves => 'Züge';
 
   @override
-  String get check => 'PRÜFEN';
+  String get check => 'Prüfen';
 
   @override
-  String get hint => 'HINWEIS';
+  String get hint => 'Hinweis';
 
   @override
   String get noSolutionPossible =>
       'Aus dem aktuellen Zustand ist keine Lösung möglich. Versuche, einige Züge rückgängig zu machen!';
 
   @override
-  String get levelComplete => 'LEVEL ABGESCHLOSSEN!';
+  String get levelComplete => 'Level abgeschlossen!';
 
   @override
   String levelCompleteRandomDesc(String difficulty, int moveCount) {
@@ -225,7 +225,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get buyMeACoffeeWithEmoji => 'Gib mir einen Kaffee aus ☕';
 
   @override
-  String get timesUp => 'DIE ZEIT IST UM!';
+  String get timesUp => 'Die Zeit ist um!';
 
   @override
   String get timesUpDesc =>
@@ -235,7 +235,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tryAgain => 'Erneut versuchen';
 
   @override
-  String get restartLevel => 'LEVEL NEU STARTEN?';
+  String get restartLevel => 'Level neu starten?';
 
   @override
   String get restartLevelDesc =>
@@ -245,20 +245,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restart => 'Neustart';
 
   @override
-  String get noMovesLeft => 'KEINE ZÜGE MEHR';
+  String get noMovesLeft => 'Keine Züge mehr';
 
   @override
   String get noMovesLeftDesc =>
       'Es gibt keine sinnvollen Züge mehr. Mache den letzten Zug rückgängig oder starte das Level neu.';
 
   @override
-  String get addTube => '+ GLAS';
+  String get addTube => '+ Glas';
 
   @override
   String get addEmptyTube => 'Leeres Glas hinzufügen';
 
   @override
-  String get addEmptyTubeConfirmTitle => 'LEERES GLAS HINZUFÜGEN?';
+  String get addEmptyTubeConfirmTitle => 'Leeres Glas hinzufügen?';
 
   @override
   String addEmptyTubeConfirmDesc(int count) {
@@ -296,7 +296,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cancel => 'Abbrechen';
 
   @override
-  String get cancelUpper => 'ABBRECHEN';
+  String get cancelUpper => 'Abbrechen';
 
   @override
   String get backupExportedSuccess => 'Backup erfolgreich exportiert.';
@@ -314,174 +314,177 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupImportFailed => 'Import des Backups fehlgeschlagen.';
 
   @override
-  String get resetProgressTitle => 'FORTSCHRITT ZURÜCKSETZEN?';
+  String get resetProgressTitle => 'Fortschritt zurücksetzen?';
 
   @override
   String get resetProgressDesc =>
       'Dadurch werden alle abgeschlossenen Level, Sterne und gespeicherten Zustände für dieses Profil gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.';
 
   @override
-  String get resetUpper => 'ZURÜCKSETZEN';
+  String get resetUpper => 'Zurücksetzen';
 
   @override
   String get progressResetSuccess => 'Fortschritt wurde zurückgesetzt.';
 
   @override
-  String get settingsTitle => 'EINSTELLUNGEN';
+  String get settingsTitle => 'Einstellungen';
 
   @override
-  String get sectionGameplayRules => 'SPIELEINSTELLUNGEN';
+  String get sectionGameplayRules => 'Spieleinstellungen';
 
   @override
-  String get settingTimerTitle => 'GAMEPLAY-TIMER';
+  String get settingTimerTitle => 'Gameplay-Timer';
 
   @override
   String get settingTimerDesc =>
       'Füge Levels einen Countdown-Timer für eine zusätzliche Herausforderung hinzu oder lasse ihn ausgeschaltet, um entspannt zu spielen.';
 
   @override
-  String get settingHintHelperTitle => 'HINWEIS-HELFER';
+  String get settingHintHelperTitle => 'Hinweis-Helfer';
 
   @override
   String get settingHintHelperDesc =>
       'Zeige während des Spiels eine Hinweis-Schaltfläche an, um den nächsten optimalen Zug hervorzuheben.';
 
   @override
-  String get settingCheckButtonTitle => 'PRÜFEN-SCHALTFLÄCHE';
+  String get settingCheckButtonTitle => 'Prüfen-Schaltfläche';
 
   @override
   String get settingCheckButtonDesc =>
       'Ersetze die Hinweis-Schaltfläche durch eine Prüfen-Schaltfläche, die per Tooltip anzeigt, ob das Level lösbar ist, ohne direkte Hinweise zu geben.';
 
   @override
-  String get settingSuperHardTitle => 'SUPER-SCHWERER SCHWIERIGKEITSGRAD';
+  String get settingSuperHardTitle => 'Super-schwerer Schwierigkeitsgrad';
 
   @override
   String get settingSuperHardDesc =>
       'Zeige nur die oberste Farbe an. Alle darunter verborgenen Flüssigkeitssegmente sind rein weiß.';
 
   @override
-  String get settingDecrementMovesTitle => 'ZÜGE BEI RÜCKGÄNGIG VERRINGERN';
+  String get settingDecrementMovesTitle => 'Züge bei Rückgängig verringern';
 
   @override
   String get settingDecrementMovesDesc =>
       'Verringere den Zugzähler, wenn ein Zug rückgängig gemacht wird.';
 
   @override
-  String get sectionAudioAnimations => 'AUDIO & ANIMATIONEN';
+  String get sectionAudioAnimations => 'Audio & Animationen';
 
   @override
-  String get settingSoundEffectsTitle => 'SOUNDEFFEKTE';
+  String get settingSoundEffectsTitle => 'Soundeffekte';
 
   @override
   String get settingSoundEffectsDesc =>
       'Geräusche beim Umfüllen von Flüssigkeiten, Töne beim Fertigstellen von Röhrchen und Siegesfanfaren.';
 
   @override
-  String get settingTurnOffAnimationsTitle => 'ANIMATIONEN AUSSCHALTEN';
+  String get settingTurnOffAnimationsTitle => 'Animationen ausschalten';
 
   @override
   String get settingTurnOffAnimationsDesc =>
       'Sofortiges Gameplay. Deaktiviert Gießphysik, Wellen, Effekte und alle Soundeffekte.';
 
   @override
-  String get sectionBackupRestore => 'SICHERUNG & WIEDERHERSTELLUNG';
+  String get sectionBackupRestore => 'Sicherung & Wiederherstellung';
 
   @override
-  String get actionExportBackupTitle => 'BACKUP EXPORTIEREN';
+  String get actionExportBackupTitle => 'Backup exportieren';
 
   @override
   String get actionExportBackupDesc => 'Sichere deinen Fortschritt';
 
   @override
-  String get actionImportBackupTitle => 'BACKUP IMPORTIEREN';
+  String get actionImportBackupTitle => 'Backup importieren';
 
   @override
   String get actionImportBackupDesc => 'Stelle deinen Fortschritt wieder her';
 
   @override
-  String get sectionSupportAbout => 'SUPPORT & INFO';
+  String get sectionSupportAbout => 'Support & Info';
 
   @override
-  String get actionReportBugsTitle => 'FEHLER MELDEN / VORSCHLÄGE';
+  String get actionReportBugsTitle => 'Fehler melden / Vorschläge';
 
   @override
   String get actionReportBugsDesc =>
       'Öffne GitHub, um Fehlerberichte einzureichen oder neue Funktionen vorzuschlagen.';
 
   @override
-  String get actionBuyCoffeeTitle => 'GIB MIR EINEN KAFFEE AUS';
+  String get actionBuyCoffeeTitle => 'Gib mir einen Kaffee aus';
 
   @override
   String get actionBuyCoffeeDesc =>
       'Unterstütze die unabhängige Entwicklung und zukünftige Spiel-Updates.';
 
   @override
-  String get actionResetAllProgressTitle => 'GESAMTEN FORTSCHRITT ZURÜCKSETZEN';
+  String get actionResetAllProgressTitle => 'Gesamten Fortschritt zurücksetzen';
 
   @override
   String get actionResetAllProgressDesc =>
       'Lösche alle gelösten Level-Einträge, Sterne und gespeicherten Zustände.';
 
   @override
-  String get themeMidnight => 'MITTERNACHT';
+  String get themeCafe => 'Café';
 
   @override
-  String get themeCyberpunk => 'CYBERPUNK';
+  String get themeMidnight => 'Mitternacht';
 
   @override
-  String get themeForest => 'WALD';
+  String get themeCyberpunk => 'Cyberpunk';
 
   @override
-  String get themeSpace => 'WELTRAUM';
+  String get themeForest => 'Wald';
 
   @override
-  String get themeRetro => 'RETRO';
+  String get themeSpace => 'Weltraum';
 
   @override
-  String get themeSunset => 'SONNENUNTERGANG';
+  String get themeRetro => 'Retro';
 
   @override
-  String get themeNeon => 'NEON';
+  String get themeSunset => 'Sonnenuntergang';
 
   @override
-  String get themeOcean => 'OZEAN';
+  String get themeNeon => 'Neon';
 
   @override
-  String get themeVolcano => 'VULKAN';
+  String get themeOcean => 'Ozean';
 
   @override
-  String get themeAurora => 'AURORA';
+  String get themeVolcano => 'Vulkan';
 
   @override
-  String get themeLavender => 'LAVENDEL';
+  String get themeAurora => 'Aurora';
 
   @override
-  String get themeDesert => 'WÜSTE';
+  String get themeLavender => 'Lavendel';
 
   @override
-  String get themeGlitch => 'GLITCH';
+  String get themeDesert => 'Wüste';
 
   @override
-  String get themeSakura => 'SAKURA';
+  String get themeGlitch => 'Glitch';
 
   @override
-  String get themeMonochrome => 'MONOCHROM';
+  String get themeSakura => 'Sakura';
 
   @override
-  String get themeAquamarine => 'AQUAMARIN';
+  String get themeMonochrome => 'Monochrom';
 
   @override
-  String get themeSolar => 'SOLAR';
+  String get themeAquamarine => 'Aquamarin';
 
   @override
-  String get customizationTitle => 'ANPASSUNG';
+  String get themeSolar => 'Solar';
 
   @override
-  String get themePalettesTitle => 'THEMEN-PALETTEN';
+  String get customizationTitle => 'Anpassung';
 
   @override
-  String get customizeLiquidColorsTitle => 'FLÜSSIGKEITSFARBEN ANPASSEN';
+  String get themePalettesTitle => 'Themen-Paletten';
+
+  @override
+  String get customizeLiquidColorsTitle => 'Flüssigkeitsfarben anpassen';
 
   @override
   String get jsonUpper => 'JSON';
@@ -491,39 +494,39 @@ class AppLocalizationsDe extends AppLocalizations {
       'Flüssigkeitsfarben auf Standard zurückgesetzt.';
 
   @override
-  String get resetAllUpper => 'ALLES ZURÜCKSETZEN';
+  String get resetAllUpper => 'Alles zurücksetzen';
 
   @override
-  String get visualsTitle => 'OPTIK';
+  String get visualsTitle => 'Optik';
 
   @override
-  String get frostSolvedTubesTitle => 'GELÖSTE RÖHRCHEN GEFRIEREN';
+  String get frostSolvedTubesTitle => 'Gelöste Röhrchen gefrieren';
 
   @override
   String get frostSolvedTubesDesc =>
       'Wende einen Mattglas-Effekt auf fertiggestellte Röhrchen an, um dich leicht auf die aktiven zu konzentrieren.';
 
   @override
-  String get tubeThicknessTitle => 'RÖHRCHEN-DICKE';
+  String get tubeThicknessTitle => 'Röhrchen-Dicke';
 
   @override
   String get tubeThicknessDesc =>
       'Wähle, wie breit oder dünn die Röhrchen auf dem Bildschirm erscheinen.';
 
   @override
-  String get tubeThicknessSlim => 'SCHMAL';
+  String get tubeThicknessSlim => 'Schmal';
 
   @override
-  String get tubeThicknessMedium => 'MITTEL';
+  String get tubeThicknessMedium => 'Mittel';
 
   @override
-  String get tubeThicknessWide => 'BREIT';
+  String get tubeThicknessWide => 'Breit';
 
   @override
-  String get tubeThicknessAdaptive => 'ANPASSEN';
+  String get tubeThicknessAdaptive => 'Anpassen';
 
   @override
-  String get customBackgroundTitle => 'BENUTZERDEFINIERTES HINTERGRUNDBILD';
+  String get customBackgroundTitle => 'Benutzerdefiniertes Hintergrundbild';
 
   @override
   String get customBackgroundDesc =>
@@ -534,44 +537,44 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benutzerdefiniertes Hintergrundbild erfolgreich festgelegt.';
 
   @override
-  String get changeImage => 'BILD ÄNDERN';
+  String get changeImage => 'Bild ändern';
 
   @override
-  String get setBackgroundImage => 'HINTERGRUNDBILD FESTLEGEN';
+  String get setBackgroundImage => 'Hintergrundbild festlegen';
 
   @override
   String get customBackgroundRemovedSuccess =>
       'Benutzerdefiniertes Hintergrundbild entfernt.';
 
   @override
-  String get customizeColorTitle => 'FARBE ANPASSEN';
+  String get customizeColorTitle => 'Farbe anpassen';
 
   @override
   String get hexNumber => 'HEX #';
 
   @override
-  String get iconColorTitle => 'ICON-FARBE';
+  String get iconColorTitle => 'Icon-Farbe';
 
   @override
-  String get whiteUpper => 'WEISS';
+  String get whiteUpper => 'Weiß';
 
   @override
-  String get blackUpper => 'SCHWARZ';
+  String get blackUpper => 'Schwarz';
 
   @override
-  String get hslAdjustmentTitle => 'HSL-ANPASSUNG';
+  String get hslAdjustmentTitle => 'HSL-Anpassung';
 
   @override
-  String get palettePresetsTitle => 'PALETTEN-VOREINSTELLUNGEN';
+  String get palettePresetsTitle => 'Paletten-Voreinstellungen';
 
   @override
-  String get defaultUpper => 'STANDARD';
+  String get defaultUpper => 'Standard';
 
   @override
-  String get applyUpper => 'ANWENDEN';
+  String get applyUpper => 'Anwenden';
 
   @override
-  String get themeJsonTitle => 'THEMEN-JSON';
+  String get themeJsonTitle => 'Themen-JSON';
 
   @override
   String get themeJsonCopiedSuccess =>
@@ -605,65 +608,65 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sectionLanguage => 'SPRACHE';
+  String get sectionLanguage => 'Sprache';
 
   @override
-  String get settingLanguageTitle => 'SPRACHE';
+  String get settingLanguageTitle => 'Sprache';
 
   @override
   String get settingLanguageDesc =>
       'Wähle deine bevorzugte App-Sprache oder folge dem System.';
 
   @override
-  String get localeSystem => 'SYSTEM';
+  String get localeSystem => 'System';
 
   @override
   String get localeSystemDesc => 'Gerätesprache verwenden';
 
   @override
-  String get chooseLanguageTitle => 'SPRACHE WÄHLEN';
+  String get chooseLanguageTitle => 'Sprache wählen';
 
   @override
-  String get localeEn => 'ENGLISH';
+  String get localeEn => 'English';
 
   @override
-  String get localeDe => 'DEUTSCH';
+  String get localeDe => 'Deutsch';
 
   @override
-  String get followTwitter => 'FOLGE MIR AUF TWITTER';
+  String get followTwitter => 'Folge mir auf Twitter';
 
   @override
-  String get followMastodon => 'FOLGE MIR AUF MASTODON';
+  String get followMastodon => 'Folge mir auf Mastodon';
 
   @override
-  String get themeChristmas => 'WEIHNACHTEN';
+  String get themeChristmas => 'Weihnachten';
 
   @override
-  String get holidayModeTitle => 'FEIERTAGSMODUS';
+  String get holidayModeTitle => 'Feiertagsmodus';
 
   @override
   String get holidayModeDesc =>
       'Festliche Winterhintergründe, Schneefall und Feiertagseffekte.';
 
   @override
-  String get holidayGreeting => 'FROHE FEIERTAGE';
+  String get holidayGreeting => 'Frohe Feiertage';
 
   @override
-  String get holidayBackgroundsTitle => 'FEIERTAGSSZENEN';
+  String get holidayBackgroundsTitle => 'Feiertagsszenen';
 
   @override
-  String get holidayDialogTitle => 'FROHE FEIERTAGE!';
+  String get holidayDialogTitle => 'Frohe Feiertage!';
 
   @override
   String get holidayDialogMessage =>
       'Ich wünsche dir eine schöne Weihnachtszeit! Probiere unser neues festliches Feiertagsthema mit Winterszenen und Schneefall aus.';
 
   @override
-  String get holidayDialogTryBtn => 'FEIERTAGSMODUS TESTEN';
+  String get holidayDialogTryBtn => 'Feiertagsmodus testen';
 
   @override
-  String get holidayDialogLaterBtn => 'VIELLEICHT SPÄTER';
+  String get holidayDialogLaterBtn => 'Vielleicht später';
 
   @override
-  String get homeGiftMe => 'GESCHENK';
+  String get homeGiftMe => 'Geschenk';
 }

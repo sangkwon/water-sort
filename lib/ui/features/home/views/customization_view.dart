@@ -14,6 +14,8 @@ class CustomizationView extends ConsumerWidget {
   static String _themeName(BuildContext context, ThemePack theme) {
     final l10n = AppLocalizations.of(context)!;
     switch (theme) {
+      case ThemePack.cafe:
+        return l10n.themeCafe;
       case ThemePack.midnight:
         return l10n.themeMidnight;
       case ThemePack.cyberpunk:
@@ -54,6 +56,11 @@ class CustomizationView extends ConsumerWidget {
   }
 
   static const Map<ThemePack, _ThemeSpec> _themeSpecs = {
+    ThemePack.cafe: _ThemeSpec(
+      name: 'CAFE',
+      bg: Color(0xFFFBF3E4),
+      accent: Color(0xFF6CC04A),
+    ),
     ThemePack.midnight: _ThemeSpec(
       name: 'MIDNIGHT',
       bg: Color(0xFF0F0F14),
@@ -193,7 +200,7 @@ class CustomizationView extends ConsumerWidget {
                       Text(
                         l10n.customizationTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: AppColors.headingWhite,
@@ -250,7 +257,7 @@ class CustomizationView extends ConsumerWidget {
                           Text(
                             _themeName(context, state.activeTheme),
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 13,
                               color: activeSpec.accent,
                               letterSpacing: 0.6,
@@ -354,7 +361,7 @@ class CustomizationView extends ConsumerWidget {
                                 Text(
                                   l10n.jsonUpper,
                                   style: TextStyle(
-                                    fontFamily: 'BebasNeue',
+                                    fontFamily: AppColors.font,
                                     fontSize: 12,
                                     color: AppColors.accent,
                                     letterSpacing: 0.6,
@@ -403,7 +410,7 @@ class CustomizationView extends ConsumerWidget {
                                 Text(
                                   l10n.resetAllUpper,
                                   style: TextStyle(
-                                    fontFamily: 'BebasNeue',
+                                    fontFamily: AppColors.font,
                                     fontSize: 12,
                                     color: AppColors.subtext,
                                     letterSpacing: 0.6,
@@ -498,7 +505,7 @@ class CustomizationView extends ConsumerWidget {
                     Text(
                       l10n.tubeThicknessTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -557,7 +564,7 @@ class CustomizationView extends ConsumerWidget {
                       child: Text(
                         opt['label']!,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 13,
                           fontWeight: isSelected
                               ? FontWeight.w900
@@ -596,7 +603,7 @@ class CustomizationView extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'BebasNeue',
+                fontFamily: AppColors.font,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.subtext,
@@ -678,7 +685,7 @@ class CustomizationView extends ConsumerWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: isEnabled
@@ -752,7 +759,7 @@ class CustomizationView extends ConsumerWidget {
                     Text(
                       l10n.customBackgroundTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -777,7 +784,7 @@ class CustomizationView extends ConsumerWidget {
           Text(
             l10n.holidayBackgroundsTitle,
             style: TextStyle(
-              fontFamily: 'BebasNeue',
+              fontFamily: AppColors.font,
               fontSize: 13,
               color: AppColors.subtext,
               letterSpacing: 0.8,
@@ -874,8 +881,8 @@ class CustomizationView extends ConsumerWidget {
                   ),
                   label: Text(
                     hasBg ? l10n.changeImage : l10n.setBackgroundImage,
-                    style: const TextStyle(
-                      fontFamily: 'BebasNeue',
+                    style: TextStyle(
+                      fontFamily: AppColors.font,
                       fontSize: 14,
                       color: Colors.white,
                       letterSpacing: 0.8,
@@ -1087,7 +1094,7 @@ class CustomizationView extends ConsumerWidget {
                             child: Text(
                               l10n.customizeColorTitle,
                               style: TextStyle(
-                                fontFamily: 'BebasNeue',
+                                fontFamily: AppColors.font,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: AppColors.headingWhite,
@@ -1116,7 +1123,7 @@ class CustomizationView extends ConsumerWidget {
                             child: Text(
                               l10n.hexNumber,
                               style: TextStyle(
-                                fontFamily: 'BebasNeue',
+                                fontFamily: AppColors.font,
                                 fontSize: 16,
                                 color: AppColors.subtext,
                                 letterSpacing: 0.8,
@@ -1186,7 +1193,7 @@ class CustomizationView extends ConsumerWidget {
                       child: Text(
                         l10n.iconColorTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 13,
                           color: AppColors.subtext,
                           letterSpacing: 0.8,
@@ -1239,7 +1246,7 @@ class CustomizationView extends ConsumerWidget {
                                     Text(
                                       l10n.whiteUpper,
                                       style: TextStyle(
-                                        fontFamily: 'BebasNeue',
+                                        fontFamily: AppColors.font,
                                         fontSize: 13,
                                         color: currentIconColor == Colors.white
                                             ? Colors.white
@@ -1292,7 +1299,7 @@ class CustomizationView extends ConsumerWidget {
                                     Text(
                                       l10n.blackUpper,
                                       style: TextStyle(
-                                        fontFamily: 'BebasNeue',
+                                        fontFamily: AppColors.font,
                                         fontSize: 13,
                                         color: currentIconColor == Colors.black
                                             ? Colors.white
@@ -1315,7 +1322,7 @@ class CustomizationView extends ConsumerWidget {
                       child: Text(
                         l10n.hslAdjustmentTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 13,
                           color: AppColors.subtext,
                           letterSpacing: 0.8,
@@ -1381,7 +1388,7 @@ class CustomizationView extends ConsumerWidget {
                       child: Text(
                         l10n.palettePresetsTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 13,
                           color: AppColors.subtext,
                           letterSpacing: 0.8,
@@ -1481,7 +1488,7 @@ class CustomizationView extends ConsumerWidget {
                                   child: Text(
                                     l10n.defaultUpper,
                                     style: TextStyle(
-                                      fontFamily: 'BebasNeue',
+                                      fontFamily: AppColors.font,
                                       fontSize: 14,
                                       color: AppColors.subtext,
                                       letterSpacing: 0.8,
@@ -1515,7 +1522,7 @@ class CustomizationView extends ConsumerWidget {
                                       child: Text(
                                         l10n.cancelUpper,
                                         style: TextStyle(
-                                          fontFamily: 'BebasNeue',
+                                          fontFamily: AppColors.font,
                                           fontSize: 14,
                                           color: AppColors.subtext,
                                           letterSpacing: 0.8,
@@ -1556,8 +1563,8 @@ class CustomizationView extends ConsumerWidget {
                                       },
                                       child: Text(
                                         l10n.applyUpper,
-                                        style: const TextStyle(
-                                          fontFamily: 'BebasNeue',
+                                        style: TextStyle(
+                                          fontFamily: AppColors.font,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w900,
                                           letterSpacing: 0.8,
@@ -1597,7 +1604,7 @@ class CustomizationView extends ConsumerWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontFamily: 'BebasNeue',
+              fontFamily: AppColors.font,
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppColors.subtext,
@@ -1696,7 +1703,7 @@ class CustomizationView extends ConsumerWidget {
                           child: Text(
                             l10n.themeJsonTitle,
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
                               color: AppColors.headingWhite,
@@ -1817,7 +1824,7 @@ class CustomizationView extends ConsumerWidget {
                           child: Text(
                             l10n.cancelUpper,
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 14,
                               color: AppColors.subtext,
                               letterSpacing: 0.8,
@@ -1906,8 +1913,8 @@ class CustomizationView extends ConsumerWidget {
                           },
                           child: Text(
                             l10n.applyUpper,
-                            style: const TextStyle(
-                              fontFamily: 'BebasNeue',
+                            style: TextStyle(
+                              fontFamily: AppColors.font,
                               fontSize: 14,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.8,

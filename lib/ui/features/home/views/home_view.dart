@@ -87,7 +87,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               child: Text(
                 l10n.holidayDialogTitle,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 24,
                   color: AppColors.headingWhite,
                   letterSpacing: 1.0,
@@ -110,7 +110,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
             child: Text(
               l10n.holidayDialogLaterBtn,
               style: TextStyle(
-                fontFamily: 'BebasNeue',
+                fontFamily: AppColors.font,
                 fontSize: 15,
                 color: AppColors.subtext,
                 letterSpacing: 0.8,
@@ -134,8 +134,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
             icon: const Icon(Icons.ac_unit_rounded, size: 18),
             label: Text(
               l10n.holidayDialogTryBtn,
-              style: const TextStyle(
-                fontFamily: 'BebasNeue',
+              style: TextStyle(
+                fontFamily: AppColors.font,
                 fontSize: 15,
                 letterSpacing: 0.8,
               ),
@@ -291,8 +291,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             const SizedBox(width: 6),
                             Text(
                               l10n.holidayGreeting,
-                              style: const TextStyle(
-                                fontFamily: 'BebasNeue',
+                              style: TextStyle(
+                                fontFamily: AppColors.font,
                                 fontSize: 13,
                                 color: Color(0xFFFFD166),
                                 letterSpacing: 1.2,
@@ -306,7 +306,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.appTitle.toUpperCase(),
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 54,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -317,7 +317,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.homeSubtitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.subtext,
@@ -349,7 +349,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         child: Text(
                           l10n.homeLevelPill(state.progress!.currentLevel),
                           style: TextStyle(
-                            fontFamily: 'BebasNeue',
+                            fontFamily: AppColors.font,
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             color: AppColors.accent,
@@ -464,7 +464,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 Text(
                   l10n.gameModesTitle,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
                     color: AppColors.headingWhite,
@@ -571,7 +571,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           Text(
                             l10n.tubeCapacity,
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: AppColors.headingWhite,
@@ -580,7 +580,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           Text(
                             '$selectedCapacity',
                             style: TextStyle(
-                              fontFamily: 'BebasNeue',
+                              fontFamily: AppColors.font,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                               color: AppColors.accent,
@@ -625,7 +625,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         child: Text(
                           l10n.cancelUpper,
                           style: TextStyle(
-                            fontFamily: 'BebasNeue',
+                            fontFamily: AppColors.font,
                             color: AppColors.subtext,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.2,
@@ -667,7 +667,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.selectProfileTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -792,7 +792,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -835,7 +835,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.createProfileTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -927,7 +927,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,
@@ -970,7 +970,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     Text(
                       l10n.editProfileTitle,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
                         color: AppColors.headingWhite,
@@ -1066,7 +1066,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       child: Text(
                         l10n.cancelUpper,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           color: AppColors.subtext,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,

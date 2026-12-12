@@ -134,7 +134,7 @@ class _GameViewState extends ConsumerState<GameView> {
               Text(
                 _formatWait(l10n, wait),
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: AppColors.subtext,
@@ -402,7 +402,7 @@ class _GameViewState extends ConsumerState<GameView> {
                     Text(
                       l10n.undo,
                       style: TextStyle(
-                        fontFamily: 'BebasNeue',
+                        fontFamily: AppColors.font,
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
                         color: state.canUndo
@@ -422,7 +422,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 Text(
                   l10n.moves,
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppColors.subtext,
@@ -433,7 +433,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 Text(
                   '${state.moveCount}',
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     color: AppColors.headingWhite,
@@ -508,8 +508,8 @@ class _GameViewState extends ConsumerState<GameView> {
                           const SizedBox(width: 6),
                           Text(
                             l10n.check,
-                            style: const TextStyle(
-                              fontFamily: 'BebasNeue',
+                            style: TextStyle(
+                              fontFamily: AppColors.font,
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
                               color: Color(0xFF00E676),
@@ -566,8 +566,8 @@ class _GameViewState extends ConsumerState<GameView> {
                         const SizedBox(width: 6),
                         Text(
                           l10n.hint,
-                          style: const TextStyle(
-                            fontFamily: 'BebasNeue',
+                          style: TextStyle(
+                            fontFamily: AppColors.font,
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
                             color: Color(0xFFFFB300),
@@ -643,7 +643,7 @@ class _GameViewState extends ConsumerState<GameView> {
               Text(
                 l10n.levelComplete,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -657,7 +657,7 @@ class _GameViewState extends ConsumerState<GameView> {
                     : l10n.levelCompleteDesc(widget.levelNumber, state.moveCount),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: AppColors.subtext,
@@ -773,7 +773,7 @@ class _GameViewState extends ConsumerState<GameView> {
               Text(
                 l10n.timesUp,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -785,7 +785,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 l10n.timesUpDesc,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: AppColors.subtext,
@@ -868,7 +868,7 @@ class _GameViewState extends ConsumerState<GameView> {
               Text(
                 l10n.noMovesLeft,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -880,7 +880,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 l10n.noMovesLeftDesc,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: AppColors.subtext,
@@ -972,7 +972,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 l10n.addEmptyTubeConfirmTitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -984,7 +984,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 l10n.addEmptyTubeConfirmDesc(charges),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: AppColors.subtext,
@@ -1061,7 +1061,7 @@ class _GameViewState extends ConsumerState<GameView> {
               Text(
                 l10n.restartLevel,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 28,
                   fontWeight: FontWeight.w900,
                   color: AppColors.headingWhite,
@@ -1073,7 +1073,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 l10n.restartLevelDesc,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'BebasNeue',
+                  fontFamily: AppColors.font,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: AppColors.subtext,
@@ -1179,7 +1179,7 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
                 Text(
                   _formatTime(timeLeft),
                   style: TextStyle(
-                    fontFamily: 'BebasNeue',
+                    fontFamily: AppColors.font,
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
                     color: timeLeft <= 15 ? Colors.redAccent : AppColors.headingWhite,
@@ -1191,7 +1191,7 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
               key: const ValueKey('level'),
               isRandomMode ? l10n.random : l10n.levelTitle(widget.levelNumber),
               style: TextStyle(
-                fontFamily: 'BebasNeue',
+                fontFamily: AppColors.font,
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
                 color: !isRandomMode && widget.levelNumber % 10 == 0

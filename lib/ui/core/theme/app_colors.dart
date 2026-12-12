@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 enum ThemePack {
+  cafe,
   midnight,
   cyberpunk,
   forest,
@@ -27,7 +28,7 @@ enum ThemePack {
 class AppColors {
   AppColors._();
 
-  static ThemePack _activeTheme = ThemePack.midnight;
+  static ThemePack _activeTheme = ThemePack.cafe;
 
   static ThemePack get activeTheme => _activeTheme;
 
@@ -38,6 +39,7 @@ class AppColors {
   static Color get primary => accent;
   static Color get accent {
     switch (_activeTheme) {
+      case ThemePack.cafe: return const Color(0xFF6CC04A);
       case ThemePack.midnight: return const Color(0xFF86EF4D);
       case ThemePack.cyberpunk: return const Color(0xFFFF007F);
       case ThemePack.forest: return const Color(0xFF50C878);
@@ -59,11 +61,57 @@ class AppColors {
     }
   }
 
-  static Color get headingWhite => const Color(0xFFFFFFFF);
-  static Color get subtext => const Color(0xFF808080);
+  /// True for the light "cafe" theme. Every other pack is dark.
+  static bool get isLight => _activeTheme == ThemePack.cafe;
+
+  /// Primary text colour on the background (white on dark packs).
+  static Color get headingWhite =>
+      isLight ? const Color(0xFF5A3A1E) : const Color(0xFFFFFFFF);
+  static Color get subtext =>
+      isLight ? const Color(0xFF9B7B5C) : const Color(0xFF808080);
+
+  /// Darker shade of [accent] used for the 3D button lip.
+  static Color get accentDark => isLight
+      ? const Color(0xFF4E9A35)
+      : Color.lerp(accent, Colors.black, 0.35)!;
+
+  /// Text/icon colour drawn on top of an [accent] fill.
+  static Color get onAccent =>
+      isLight ? const Color(0xFFFFFFFF) : const Color(0xFF121212);
+
+  /// Dialog / popup background.
+  static Color get dialogBg =>
+      isLight ? const Color(0xFFFFF8EC) : const Color(0xFF181818);
+
+  /// Bottom sheet background.
+  static Color get sheetBg =>
+      isLight ? const Color(0xFFFFF8EC) : const Color(0xFF141418);
+
+  /// Thin divider / outline colour.
+  static Color get border =>
+      isLight ? const Color(0xFFE6CFA9) : const Color(0xFF222222);
+
+  /// Slightly stronger outline for cards and chips.
+  static Color get borderStrong =>
+      isLight ? const Color(0xFFD9BC92) : const Color(0xFF282834);
+
+  /// Fill for small chips / pill buttons / icon buttons.
+  static Color get chip =>
+      isLight ? const Color(0xFFFFF9EE) : const Color(0xFF1A1A22);
+
+  /// Wood tones for the cafe shelf.
+  static const Color wood = Color(0xFFD7AE7E);
+  static const Color woodDark = Color(0xFFB07F4F);
+
+  /// Font family for all UI text.
+  static String get font => isLight ? 'Fredoka' : 'BebasNeue';
+
+  /// Upper-cases [text] on the dark packs; the cafe theme keeps mixed case.
+  static String caps(String text) => isLight ? text : text.toUpperCase();
 
   static Color get bg {
     switch (_activeTheme) {
+      case ThemePack.cafe: return const Color(0xFFFBF3E4);
       case ThemePack.midnight: return const Color(0xFF121212);
       case ThemePack.cyberpunk: return const Color(0xFF0F0B1E);
       case ThemePack.forest: return const Color(0xFF0D140F);
@@ -85,16 +133,18 @@ class AppColors {
     }
   }
 
-  static Color get gridLines => const Color(0xFF222222);
+  static Color get gridLines => border;
 
   static Color get darkBg => bg;
-  static Color get darkSurface => const Color(0xFF16161C);
-  static Color get darkCard => const Color(0xFF1C1C22);
+  static Color get darkSurface =>
+      isLight ? const Color(0xFFF6EAD3) : const Color(0xFF16161C);
+  static Color get darkCard =>
+      isLight ? const Color(0xFFFFF9EE) : const Color(0xFF1C1C22);
   static Color get darkBorder => accent;
 
   static Color get lightBg => bg;
-  static Color get lightSurface => const Color(0xFF16161C);
-  static Color get lightCard => const Color(0xFF1C1C22);
+  static Color get lightSurface => darkSurface;
+  static Color get lightCard => darkCard;
   static Color get lightBorder => accent;
 
   static const List<Color> defaultWaterColors = [

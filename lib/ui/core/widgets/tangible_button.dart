@@ -92,9 +92,9 @@ class _TangibleButtonState extends State<TangibleButton> {
           ),
           alignment: Alignment.center,
           child: Text(
-            widget.text.toUpperCase(),
+            AppColors.caps(widget.text),
             style: TextStyle(
-              fontFamily: 'BebasNeue',
+              fontFamily: AppColors.font,
               color: textColor,
               fontSize:
                   18, // slightly larger font size for BebasNeue because it's narrower

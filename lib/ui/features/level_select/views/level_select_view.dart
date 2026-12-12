@@ -62,7 +62,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
                       child: Text(
                         AppLocalizations.of(context)!.levelsTitle,
                         style: TextStyle(
-                          fontFamily: 'BebasNeue',
+                          fontFamily: AppColors.font,
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
                           color: AppColors.headingWhite,
@@ -132,7 +132,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
           Text(
             '$levelNumber',
             style: TextStyle(
-              fontFamily: 'BebasNeue',
+              fontFamily: AppColors.font,
               fontSize: 20,
               color: Colors.white.withOpacity(0.9),
             ),
@@ -157,7 +157,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
       content = Text(
         '$levelNumber',
         style: TextStyle(
-          fontFamily: 'BebasNeue',
+          fontFamily: AppColors.font,
           fontSize: 26,
           color: AppColors.accent,
           fontWeight: FontWeight.w900,
