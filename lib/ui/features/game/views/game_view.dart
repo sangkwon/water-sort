@@ -220,6 +220,7 @@ class _GameViewState extends ConsumerState<GameView> {
           (!identical(prev?.level, next.level) ||
               prev?.selectedTubeIndex != next.selectedTubeIndex ||
               !identical(prev?.lastPour, next.lastPour) ||
+              !identical(prev?.lastBlockedTap, next.lastBlockedTap) ||
               prev?.hintFromIndex != next.hintFromIndex ||
               prev?.hintToIndex != next.hintToIndex ||
               prev?.isComplete != next.isComplete ||

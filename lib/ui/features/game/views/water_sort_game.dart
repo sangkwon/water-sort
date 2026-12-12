@@ -70,6 +70,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   final List<TapRipple> _ripples = [];
   AudioPool? _pourPool;
   AudioPool? _tubeCompletePool;
+  AudioPool? _errorPool;
+  BlockedTapEvent? _lastSeenBlockedTap;
 
   void updateState(GameViewModelState newState) {
     final bool levelChanged = _state.level?.levelNumber != newState.level?.levelNumber ||
@@ -80,6 +82,9 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
     final PourEvent? newPour = identical(newState.lastPour, _lastSeenPour) ? null : newState.lastPour;
     _lastSeenPour = newState.lastPour;
+    final BlockedTapEvent? newBlockedTap =
+        identical(newState.lastBlockedTap, _lastSeenBlockedTap) ? null : newState.lastBlockedTap;
+    _lastSeenBlockedTap = newState.lastBlockedTap;
 
     _state = newState;
     if (levelChanged || isUndo) {
@@ -92,6 +97,9 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       _startPourAnimation(newPour);
     }
     _syncTubes(isUndo: isUndo, levelChanged: levelChanged);
+    if (newBlockedTap != null && !levelChanged) {
+      _rejectTap(newBlockedTap.tubeIndex);
+    }
     if (levelChanged) {
       _zoom = 1.0;
       _pan.setZero();
@@ -155,6 +163,15 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
+  /// Error feedback for a refused tap: a short beep and a sideways shake.
+  void _rejectTap(int index) {
+    if (index < 0 || index >= _tubes.length) return;
+    _tubes[index].shake();
+    if (_state.isSoundEffectsEnabled) {
+      _errorPool?.start(volume: 0.7).then((_) {}, onError: (_) {});
+    }
+  }
+
   void _celebrateTube(TubeComponent comp) {
     if (_state.isInstantPouringEnabled) return;
     if (!comp.tube.isSolved || comp.tube.isEmpty) return;
@@ -205,6 +222,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     try {
       _pourPool = await FlameAudio.createPool('pouring.mp3', maxPlayers: 2);
       _tubeCompletePool = await FlameAudio.createPool('tube_complete.mp3', maxPlayers: 2);
+      _errorPool = await FlameAudio.createPool('error_beep.mp3', maxPlayers: 2);
     } catch (_) {}
   }
 
@@ -212,6 +230,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   void onRemove() {
     _pourPool?.dispose();
     _tubeCompletePool?.dispose();
+    _errorPool?.dispose();
     super.onRemove();
   }
 
@@ -674,6 +693,12 @@ class TubeComponent extends PositionComponent {
 
   double sloshDisplacement = 0.0;
   double sloshVelocity = 0.0;
+
+  /// Remaining time of the "no" shake played when a tap is refused.
+  double _shakeTime = 0.0;
+  static const double _shakeDuration = 0.35;
+
+  void shake() => _shakeTime = _shakeDuration;
   ui.Picture? _frostPicture;
   double _frostW = 0.0;
   double _frostH = 0.0;
@@ -712,6 +737,15 @@ class TubeComponent extends PositionComponent {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
     } else {
       _capProgress = 0.0;
+    }
+
+    if (_shakeTime > 0) {
+      _shakeTime = math.max(0.0, _shakeTime - clampedDt);
+      final double progress = 1.0 - _shakeTime / _shakeDuration;
+      position.x = originalPosition.x +
+          6.0 * (1.0 - progress) * math.sin(progress * math.pi * 6.0);
+    } else if (position.x != originalPosition.x) {
+      position.x = originalPosition.x;
     }
 
     if (isInstantPouringEnabled) {

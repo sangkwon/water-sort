@@ -36,6 +36,18 @@ const almostStuckLevel = GameLevel(
   ],
 );
 
+/// 0: [r r r r] (completed)  1: [g g b b]  2: [b b g g]  3: []
+const solvedTubeLevel = GameLevel(
+  levelNumber: 1,
+  optimalMoves: 3,
+  tubes: [
+    Tube(colors: [r, r, r, r]),
+    Tube(colors: [g, g, b, b]),
+    Tube(colors: [b, b, g, g]),
+    Tube(colors: []),
+  ],
+);
+
 /// Lets fire-and-forget Hive writes from the view model land.
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
@@ -96,6 +108,50 @@ void main() {
       vm.selectTube(1); // full
       expect(vm.state.selectedTubeIndex, 1);
       expect(vm.state.moveCount, 0);
+    });
+  });
+
+  group('completed tube', () {
+    setUp(() {
+      generator.level = solvedTubeLevel;
+      return vm.loadLevel(1);
+    });
+
+    test('cannot be selected and reports a blocked tap', () {
+      vm.selectTube(0);
+      expect(vm.state.selectedTubeIndex, isNull);
+      expect(vm.state.lastBlockedTap?.tubeIndex, 0);
+    });
+
+    test('tapping it keeps the current selection and pours nothing', () {
+      vm.selectTube(1);
+      vm.selectTube(0);
+      expect(vm.state.selectedTubeIndex, 1);
+      expect(vm.state.moveCount, 0);
+      expect(colors()[0], [r, r, r, r]);
+    });
+
+    test('every refused tap is a new event', () {
+      vm.selectTube(0);
+      final first = vm.state.lastBlockedTap;
+      vm.selectTube(0);
+      expect(vm.state.lastBlockedTap, isNot(same(first)));
+    });
+
+    test('a tube completed by a pour becomes unselectable', () {
+      pour(1, 3); // b b -> 3
+      pour(2, 1); // g g -> 1 completes [g g g g]
+      expect(vm.state.level!.tubes[1].isSolved, isTrue);
+      final before = vm.state.lastBlockedTap;
+      vm.selectTube(1);
+      expect(vm.state.selectedTubeIndex, isNull);
+      expect(vm.state.lastBlockedTap, isNot(same(before)));
+    });
+
+    test('other tubes still select normally', () {
+      vm.selectTube(2);
+      expect(vm.state.selectedTubeIndex, 2);
+      expect(vm.state.lastBlockedTap, isNull);
     });
   });
 
