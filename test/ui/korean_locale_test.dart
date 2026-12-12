@@ -17,6 +17,10 @@ Set<String> arbKeys(String lang) {
   return json.keys.where((k) => !k.startsWith('@')).toSet();
 }
 
+/// [text] as the Korean strings store it, with word joiners between syllables.
+String ko(String text) =>
+    text.replaceAllMapped(RegExp('(?<=[가-힣])(?=[가-힣])'), (_) => '\u2060');
+
 void main() {
   test('Korean is a supported locale', () {
     expect(
@@ -27,6 +31,24 @@ void main() {
 
   test('Korean translation has every English key', () {
     expect(arbKeys('ko'), arbKeys('en'));
+  });
+
+  // Flutter breaks Korean text between any two syllables, splitting words
+  // like "사라집니/다". A word joiner (U+2060) between syllables keeps words
+  // whole so lines break only at spaces.
+  test('Korean strings join syllables so words do not split', () {
+    final json =
+        jsonDecode(File('lib/l10n/app_ko.arb').readAsStringSync())
+            as Map<String, dynamic>;
+    final bare = RegExp('[\\uac00-\\ud7a3]{2}');
+    for (final entry in json.entries) {
+      if (entry.key.startsWith('@')) continue;
+      expect(
+        bare.hasMatch(entry.value as String),
+        isFalse,
+        reason: '${entry.key} has syllables without a word joiner',
+      );
+    }
   });
 
   group('app in Korean', () {
@@ -52,8 +74,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('게임 시작'), findsOneWidget);
-      expect(find.text('설정'), findsOneWidget);
+      expect(find.text(ko('게임 시작')), findsOneWidget);
+      expect(find.text(ko('설정')), findsOneWidget);
       expect(find.text('Start Game'), findsNothing);
     });
   });
