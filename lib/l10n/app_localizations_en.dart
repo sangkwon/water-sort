@@ -244,6 +244,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restart => 'Restart';
 
   @override
+  String get noMovesLeft => 'NO MOVES LEFT';
+
+  @override
+  String get noMovesLeftDesc =>
+      'There are no useful moves left. Undo your last move or restart the level.';
+
+  @override
   String get cancel => 'Cancel';
 
   @override

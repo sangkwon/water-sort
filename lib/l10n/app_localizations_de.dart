@@ -245,6 +245,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restart => 'Neustart';
 
   @override
+  String get noMovesLeft => 'KEINE ZÜGE MEHR';
+
+  @override
+  String get noMovesLeftDesc =>
+      'Es gibt keine sinnvollen Züge mehr. Mache den letzten Zug rückgängig oder starte das Level neu.';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

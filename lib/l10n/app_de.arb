@@ -119,6 +119,8 @@
   "restartLevel": "LEVEL NEU STARTEN?",
   "restartLevelDesc": "Bist du sicher, dass du das aktuelle Level neu starten möchtest? Dein aktueller Fortschritt geht verloren.",
   "restart": "Neustart",
+  "noMovesLeft": "KEINE ZÜGE MEHR",
+  "noMovesLeftDesc": "Es gibt keine sinnvollen Züge mehr. Mache den letzten Zug rückgängig oder starte das Level neu.",
   "cancel": "Abbrechen",
   "cancelUpper": "ABBRECHEN",
   "backupExportedSuccess": "Backup erfolgreich exportiert.",

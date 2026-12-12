@@ -9,6 +9,7 @@ import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/domain/use_cases/level_solver.dart';
+import 'package:watersort/domain/use_cases/stuck_detector.dart';
 
 @immutable
 class MoveSnapshot {
@@ -44,6 +45,7 @@ class GameViewModelState {
     this.isComplete = false,
     this.selectedTubeIndex,
     this.lastPour,
+    this.isStuck = false,
     this.moveCount = 0,
     this.error,
     this.isRandomMode = false,
@@ -75,6 +77,9 @@ class GameViewModelState {
   final bool isComplete;
   final int? selectedTubeIndex;
   final PourEvent? lastPour;
+
+  /// No useful move is left (see [isLevelStuck]).
+  final bool isStuck;
   final int moveCount;
   final String? error;
   final bool isRandomMode;
@@ -109,6 +114,7 @@ class GameViewModelState {
     bool? isComplete,
     int? Function()? selectedTubeIndex,
     PourEvent? Function()? lastPour,
+    bool? isStuck,
     int? moveCount,
     String? error,
     bool? isRandomMode,
@@ -141,6 +147,7 @@ class GameViewModelState {
       selectedTubeIndex:
           selectedTubeIndex != null ? selectedTubeIndex() : this.selectedTubeIndex,
       lastPour: lastPour != null ? lastPour() : this.lastPour,
+      isStuck: isStuck ?? this.isStuck,
       moveCount: moveCount ?? this.moveCount,
       error: error,
       isRandomMode: isRandomMode ?? this.isRandomMode,
@@ -274,6 +281,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           level: level,
           moveCount: savedMap['moveCount'] as int,
           moveHistory: savedHistory,
+          isStuck: isLevelStuck(level),
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
@@ -413,6 +421,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           randomCapacity: savedCapacity,
           moveCount: savedMap['moveCount'] as int,
           moveHistory: savedHistory,
+          isStuck: isLevelStuck(level),
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
@@ -616,6 +625,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         count: pourCount,
       ),
       isComplete: isComplete,
+      isStuck: isLevelStuck(newLevel),
       moveHistory: [...state.moveHistory, snapshot],
     );
 
@@ -667,13 +677,15 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       final snapshot = state.moveHistory.last;
       final newHistory = List<MoveSnapshot>.from(state.moveHistory)..removeLast();
 
+      final restoredLevel = state.level!.copyWith(tubes: snapshot.tubes);
       state = state.copyWith(
-        level: state.level!.copyWith(tubes: snapshot.tubes),
+        level: restoredLevel,
         moveCount: state.isUndoDecrementsMovesEnabled
             ? (state.moveCount > 0 ? state.moveCount - 1 : 0)
             : state.moveCount,
         selectedTubeIndex: () => null,
         isComplete: false,
+        isStuck: isLevelStuck(restoredLevel),
         moveHistory: newHistory,
         hintFromIndex: () => null,
         hintToIndex: () => null,

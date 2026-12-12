@@ -119,6 +119,8 @@
   "restartLevel": "RESTART LEVEL?",
   "restartLevelDesc": "Are you sure you want to restart the current level? Your current progress will be lost.",
   "restart": "Restart",
+  "noMovesLeft": "NO MOVES LEFT",
+  "noMovesLeftDesc": "There are no useful moves left. Undo your last move or restart the level.",
   "cancel": "Cancel",
   "cancelUpper": "CANCEL",
   "backupExportedSuccess": "Backup exported successfully.",
