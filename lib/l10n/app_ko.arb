@@ -1,0 +1,296 @@
+{
+  "appTitle": "워터 소트",
+  "homeSubtitle": "아늑한 색깔 분류 게임",
+  "homeLevelPill": "레벨 {level}",
+  "@homeLevelPill": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "startGame": "게임 시작",
+  "continueGame": "이어하기",
+  "gameModes": "게임 모드",
+  "customization": "꾸미기",
+  "howToPlay": "게임 방법",
+  "settings": "설정",
+  "gameModesTitle": "게임 모드",
+  "selectLevel": "레벨 선택",
+  "randomPuzzle": "랜덤 퍼즐",
+  "multiplayer": "멀티플레이",
+  "tubeCapacity": "병 용량",
+  "playPuzzle": "퍼즐 시작",
+  "selectProfileTitle": "프로필 선택",
+  "createNewProfile": "+ 새 프로필 만들기",
+  "createProfileTitle": "프로필 만들기",
+  "enterProfileName": "프로필 이름 입력",
+  "selectAvatarEmoji": "아바타 이모지 선택",
+  "createUpper": "만들기",
+  "editProfileTitle": "프로필 편집",
+  "saveChanges": "변경 사항 저장",
+  "levelsTitle": "레벨",
+  "howToPlayTitle": "게임 방법",
+  "howToPlayStep": "{stepNumber}단계",
+  "@howToPlayStep": {
+    "placeholders": {
+      "stepNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "howToPlayStep1Title": "병 선택하기",
+  "howToPlayStep1Desc": "병을 탭하면 선택됩니다. 선택된 병은 위로 떠오르며 빛납니다.",
+  "howToPlayStep2Title": "같은 색에 붓기",
+  "howToPlayStep2Desc": "다른 병을 탭하면 물을 붓습니다. 같은 색 위나 빈 병에만 부을 수 있어요.",
+  "howToPlayStep3Title": "모든 색 분류하기",
+  "howToPlayStep3Desc": "병마다 한 가지 색만 담기도록 물을 모두 정리하세요.",
+  "howToPlayStep4Title": "누구나 쉽게",
+  "howToPlayStep4Desc": "물 칸마다 있는 기호를 보면 눈이 피로하지 않게 색을 쉽게 맞출 수 있어요.",
+  "gotIt": "알겠어요!",
+  "multiplayerTitle": "멀티플레이",
+  "createRoom": "방 만들기",
+  "diffEasy": "쉬움",
+  "diffMedium": "보통",
+  "diffHard": "어려움",
+  "diffExpert": "전문가",
+  "diffExtreme": "극한",
+  "roomCode": "방 코드",
+  "roomCodeCopied": "방 코드를 클립보드에 복사했어요",
+  "playThisPuzzle": "이 퍼즐 플레이",
+  "joinRoom": "방 참가",
+  "enterCodeHint": "코드 입력 (예: {code})",
+  "@enterCodeHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "joinPuzzle": "퍼즐 참가",
+  "invalidRoomCode": "잘못된 방 코드입니다. 확인 후 다시 시도하세요.",
+  "levelSolvable": "풀 수 있는 레벨이에요",
+  "levelNotSolvable": "풀 수 없는 레벨이에요",
+  "random": "랜덤",
+  "levelTitle": "레벨 {levelNumber}",
+  "@levelTitle": {
+    "placeholders": {
+      "levelNumber": {
+        "type": "int"
+      }
+    }
+  },
+  "retry": "다시",
+  "undo": "되돌리기",
+  "moves": "이동",
+  "check": "확인",
+  "hint": "힌트",
+  "noSolutionPossible": "지금 상태로는 풀 수 없어요. 몇 수 되돌려 보세요!",
+  "levelComplete": "레벨 완료!",
+  "levelCompleteRandomDesc": "{difficulty} 퍼즐을 {moveCount}번 만에 풀었어요.",
+  "@levelCompleteRandomDesc": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      },
+      "moveCount": {
+        "type": "int"
+      }
+    }
+  },
+  "levelCompleteDesc": "레벨 {levelNumber}을(를) {moveCount}번 만에 풀었어요.",
+  "@levelCompleteDesc": {
+    "placeholders": {
+      "levelNumber": {
+        "type": "int"
+      },
+      "moveCount": {
+        "type": "int"
+      }
+    }
+  },
+  "playAgain": "다시 하기",
+  "nextLevel": "다음 레벨",
+  "home": "홈",
+  "buyMeACoffeeWithEmoji": "커피 한 잔 사주기 ☕",
+  "timesUp": "시간 종료!",
+  "timesUpDesc": "시간 안에 물 색깔을 다 정리하지 못했어요.",
+  "tryAgain": "다시 도전",
+  "restartLevel": "레벨을 다시 시작할까요?",
+  "restartLevelDesc": "현재 레벨을 다시 시작할까요? 지금까지의 진행 상황은 사라집니다.",
+  "restart": "다시 시작",
+  "noMovesLeft": "더 옮길 수 없어요",
+  "noMovesLeftDesc": "쓸모 있는 이동이 없어요. 마지막 이동을 되돌리거나 레벨을 다시 시작하세요.",
+  "addTube": "병 추가",
+  "addEmptyTube": "빈 병 추가",
+  "addEmptyTubeConfirmTitle": "빈 병을 추가할까요?",
+  "addEmptyTubeConfirmDesc": "가진 병 {count}개 중 1개를 사용합니다. 레벨당 한 개만 추가할 수 있어요.",
+  "@addEmptyTubeConfirmDesc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yes": "예",
+  "no": "아니오",
+  "noTubeCharges": "남은 병이 없어요. {time} 후에 하나 생겨요.",
+  "@noTubeCharges": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "extraTubeLimitReached": "{count, plural, =1{레벨당 한 개만 추가할 수 있어요.} other{레벨당 최대 {count}개까지 추가할 수 있어요.}}",
+  "@extraTubeLimitReached": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{minutes}분",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cancel": "취소",
+  "cancelUpper": "취소",
+  "backupExportedSuccess": "백업을 내보냈어요.",
+  "backupExportFailed": "백업을 내보내지 못했어요.",
+  "backupImportedSuccess": "백업을 가져왔어요.",
+  "backupImportInvalid": "백업 파일 형식이 올바르지 않아요.",
+  "backupImportFailed": "백업을 가져오지 못했어요.",
+  "resetProgressTitle": "진행 상황을 초기화할까요?",
+  "resetProgressDesc": "이 프로필의 완료한 레벨, 별, 저장된 상태가 모두 지워집니다. 되돌릴 수 없어요.",
+  "resetUpper": "초기화",
+  "progressResetSuccess": "진행 상황을 초기화했어요.",
+  "settingsTitle": "설정",
+  "sectionGameplayRules": "게임 플레이와 규칙",
+  "settingTimerTitle": "게임 타이머",
+  "settingTimerDesc": "레벨에 제한 시간을 걸어 도전해 보세요. 끄면 느긋하게 즐길 수 있어요.",
+  "settingHintHelperTitle": "힌트 도우미",
+  "settingHintHelperDesc": "게임 중 힌트 버튼을 보여 주고 다음 최선의 수를 강조합니다.",
+  "settingCheckButtonTitle": "확인 버튼",
+  "settingCheckButtonDesc": "힌트 버튼 대신 확인 버튼을 보여 줍니다. 힌트 없이 레벨을 풀 수 있는지만 알려 줘요.",
+  "settingSuperHardTitle": "초고난도",
+  "settingSuperHardDesc": "맨 위 색만 보이고 그 아래 숨은 물은 모두 흰색으로 보여요.",
+  "settingDecrementMovesTitle": "되돌리면 이동 수 줄이기",
+  "settingDecrementMovesDesc": "이동을 되돌릴 때 이동 수도 함께 줄입니다.",
+  "sectionAudioAnimations": "소리와 애니메이션",
+  "settingSoundEffectsTitle": "효과음",
+  "settingSoundEffectsDesc": "물 붓는 소리, 병 완성 소리, 승리 팡파르.",
+  "settingTurnOffAnimationsTitle": "애니메이션 끄기",
+  "settingTurnOffAnimationsDesc": "즉시 반영 모드. 붓기 물리 효과, 물결, 파동과 모든 효과음을 끕니다.",
+  "sectionBackupRestore": "백업과 복원",
+  "actionExportBackupTitle": "백업 내보내기",
+  "actionExportBackupDesc": "진행 상황 저장",
+  "actionImportBackupTitle": "백업 가져오기",
+  "actionImportBackupDesc": "진행 상황 복원",
+  "sectionSupportAbout": "지원 및 정보",
+  "actionReportBugsTitle": "버그 신고 / 제안",
+  "actionReportBugsDesc": "GitHub에서 버그를 신고하거나 새 기능을 제안하세요.",
+  "actionBuyCoffeeTitle": "커피 한 잔 사주기",
+  "actionBuyCoffeeDesc": "개인 개발과 앞으로의 업데이트를 응원해 주세요.",
+  "actionResetAllProgressTitle": "전체 진행 상황 초기화",
+  "actionResetAllProgressDesc": "푼 레벨 기록, 별, 저장된 상태를 모두 지웁니다.",
+  "themeCafe": "카페",
+  "themeMidnight": "한밤",
+  "themeCyberpunk": "사이버펑크",
+  "themeForest": "숲",
+  "themeSpace": "우주",
+  "themeRetro": "레트로",
+  "themeSunset": "노을",
+  "themeNeon": "네온",
+  "themeOcean": "바다",
+  "themeVolcano": "화산",
+  "themeAurora": "오로라",
+  "themeLavender": "라벤더",
+  "themeDesert": "사막",
+  "themeGlitch": "글리치",
+  "themeSakura": "벚꽃",
+  "themeMonochrome": "흑백",
+  "themeAquamarine": "아쿠아마린",
+  "themeSolar": "태양",
+  "customizationTitle": "꾸미기",
+  "themePalettesTitle": "테마 팔레트",
+  "customizeLiquidColorsTitle": "물 색깔 바꾸기",
+  "jsonUpper": "JSON",
+  "liquidColorsResetSuccess": "물 색깔을 기본값으로 되돌렸어요.",
+  "resetAllUpper": "모두 초기화",
+  "visualsTitle": "화면",
+  "frostSolvedTubesTitle": "완성된 병 얼리기",
+  "frostSolvedTubesDesc": "완성된 병에 얼음 유리 효과를 씌워 남은 병에 집중하기 쉽게 합니다.",
+  "tubeThicknessTitle": "병 굵기",
+  "tubeThicknessDesc": "화면에 보이는 병의 굵기를 고르세요.",
+  "tubeThicknessSlim": "얇게",
+  "tubeThicknessMedium": "보통",
+  "tubeThicknessWide": "굵게",
+  "tubeThicknessAdaptive": "자동",
+  "customBackgroundTitle": "배경 이미지 직접 설정",
+  "customBackgroundDesc": "기기에 있는 이미지를 게임 배경으로 설정합니다.",
+  "customBackgroundSetSuccess": "배경 이미지를 설정했어요.",
+  "changeImage": "이미지 변경",
+  "setBackgroundImage": "배경 이미지 설정",
+  "customBackgroundRemovedSuccess": "배경 이미지를 지웠어요.",
+  "customizeColorTitle": "색 바꾸기",
+  "hexNumber": "HEX #",
+  "iconColorTitle": "아이콘 색",
+  "whiteUpper": "흰색",
+  "blackUpper": "검은색",
+  "hslAdjustmentTitle": "HSL 조정",
+  "palettePresetsTitle": "팔레트 프리셋",
+  "defaultUpper": "기본값",
+  "applyUpper": "적용",
+  "themeJsonTitle": "테마 JSON",
+  "themeJsonCopiedSuccess": "테마 JSON을 클립보드에 복사했어요.",
+  "themeJsonDesc": "물 색깔 16개를 HEX 코드 JSON 배열로 복사, 붙여넣기, 편집할 수 있어요.",
+  "jsonMustBe16Hex": "JSON은 HEX 색 16개로 된 목록이어야 해요.",
+  "jsonItemMustBeHex": "모든 색 항목은 HEX 문자열이어야 해요.",
+  "themeAppliedSuccess": "테마를 적용했어요.",
+  "invalidJsonSyntax": "JSON 문법이 올바르지 않아요.",
+  "mustContainExactColors": "색이 정확히 {count}개여야 해요 (현재 {found}개).",
+  "@mustContainExactColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidHexColor": "잘못된 HEX 색: {item}",
+  "@invalidHexColor": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionLanguage": "언어",
+  "settingLanguageTitle": "언어",
+  "settingLanguageDesc": "앱 언어를 고르거나 시스템 언어를 따르세요.",
+  "localeSystem": "시스템",
+  "localeSystemDesc": "기기 언어 따르기",
+  "chooseLanguageTitle": "언어 선택",
+  "localeEn": "English",
+  "localeDe": "Deutsch",
+  "localeKo": "한국어",
+  "followTwitter": "Twitter에서 팔로우하기",
+  "followMastodon": "Mastodon에서 팔로우하기",
+  "themeChristmas": "크리스마스",
+  "holidayModeTitle": "연말 모드",
+  "holidayModeDesc": "겨울 축제 배경, 눈 내리는 효과와 연말 분위기 효과.",
+  "holidayGreeting": "즐거운 연말 보내세요",
+  "holidayBackgroundsTitle": "연말 배경",
+  "holidayDialogTitle": "즐거운 연말 보내세요!",
+  "holidayDialogMessage": "행복한 연말 되세요! 겨울 풍경과 눈이 내리는 새 연말 테마를 사용해 보세요.",
+  "holidayDialogTryBtn": "연말 모드 사용하기",
+  "holidayDialogLaterBtn": "다음에",
+  "homeGiftMe": "선물하기"
+}
