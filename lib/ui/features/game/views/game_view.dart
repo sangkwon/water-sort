@@ -114,12 +114,12 @@ class _GameViewState extends ConsumerState<GameView> {
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: cafe
-            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 7)
+            ? const EdgeInsets.symmetric(horizontal: 9, vertical: 4)
             : const EdgeInsets.all(4.0),
         decoration: cafe
             ? BoxDecoration(
                 color: enabled ? AppColors.accent : AppColors.border,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
                     color: enabled ? AppColors.accentDark : AppColors.borderStrong,
@@ -128,39 +128,53 @@ class _GameViewState extends ConsumerState<GameView> {
                 ],
               )
             : null,
+        // Compact (issue #29): the recharge countdown sits under the bottle
+        // icons instead of beside them, so the button stays narrow.
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add_box_outlined, size: 18, color: color),
-            const SizedBox(width: 5),
-            // One small bottle per charge slot: filled = available, faded = recharging.
-            for (int i = 0; i < ExtraTubeCharges.max; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                child: CustomPaint(
-                  size: const Size(7, 17),
-                  painter: _ChargeBottlePainter(
-                    available: i < state.extraTubeCharges,
-                    color: cafe ? color : AppColors.accent,
-                    emptyColor: cafe
-                        ? color.withValues(alpha: enabled ? 0.35 : 0.3)
-                        : AppColors.subtext.withValues(alpha: 0.35),
+            Icon(Icons.add_rounded, size: 16, color: color),
+            const SizedBox(width: 2),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // One small bottle per charge slot: filled = available, faded = recharging.
+                    for (int i = 0; i < ExtraTubeCharges.max; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 1),
+                        child: CustomPaint(
+                          size: const Size(6, 15),
+                          painter: _ChargeBottlePainter(
+                            available: i < state.extraTubeCharges,
+                            color: cafe ? color : AppColors.accent,
+                            emptyColor: cafe
+                                ? color.withValues(alpha: enabled ? 0.35 : 0.3)
+                                : AppColors.subtext.withValues(alpha: 0.35),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                if (wait != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1),
+                    child: Text(
+                      _formatWait(l10n, wait),
+                      style: TextStyle(
+                        fontFamily: AppColors.font,
+                        fontSize: 10,
+                        height: 1.0,
+                        fontWeight: FontWeight.w700,
+                        color: cafe ? color : AppColors.subtext,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            if (wait != null) ...[
-              const SizedBox(width: 5),
-              Text(
-                _formatWait(l10n, wait),
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: cafe ? color : AppColors.subtext,
-                  letterSpacing: 0.6,
-                ),
-              ),
-            ],
+              ],
+            ),
           ],
         ),
       ),

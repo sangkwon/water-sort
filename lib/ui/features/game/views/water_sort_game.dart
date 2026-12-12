@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/features/game/views/tube_layout.dart';
 
 class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   WaterSortGame({
@@ -260,128 +261,22 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     final int tubeCount = level.tubes.length;
     if (tubeCount == 0) return;
 
-    const double minMarginX = 10.0;
-    const double minMarginY = 16.0;
-
-    final int capacity = level.tubes.isNotEmpty ? level.tubes.first.capacity : 4;
-    final int colorCount = level.colorCount;
-    final double targetAspectRatio;
-    final double minAspectRatio;
-    final double maxAllowedWidth;
-
-    switch (_state.tubeSize) {
-      case 'slim':
-        targetAspectRatio = 4.4;
-        minAspectRatio = 3.6;
-        maxAllowedWidth = 44.0;
-        break;
-      case 'medium':
-        targetAspectRatio = 3.4;
-        minAspectRatio = 2.9;
-        maxAllowedWidth = 54.0;
-        break;
-      case 'wide':
-        targetAspectRatio = 2.6;
-        minAspectRatio = 2.2;
-        maxAllowedWidth = 68.0;
-        break;
-      case 'adaptive':
-      default:
-        if (capacity >= 6 || colorCount >= 10) {
-          targetAspectRatio = 4.4;
-          minAspectRatio = 3.6;
-          maxAllowedWidth = 44.0;
-        } else if (capacity == 5 || colorCount >= 6) {
-          targetAspectRatio = 3.6;
-          minAspectRatio = 3.0;
-          maxAllowedWidth = 52.0;
-        } else {
-          targetAspectRatio = 2.8;
-          minAspectRatio = 2.3;
-          maxAllowedWidth = 64.0;
-        }
-        break;
-    }
-
-    final List<int> candidateRows = [];
-    if (tubeCount <= 4) {
-      candidateRows.add(1);
-    } else if (tubeCount <= 8) {
-      candidateRows.addAll([2, capacity >= 6 ? 3 : 2]);
-    } else if (tubeCount <= 12) {
-      candidateRows.addAll([2, 3]);
-    } else if (tubeCount <= 16) {
-      candidateRows.addAll([3, 4]);
-    } else {
-      candidateRows.addAll([4, 5]);
-    }
-
-    List<int> bestRowCounts = [tubeCount];
-    double bestTubeWidth = 40.0;
-    double bestTubeHeight = 120.0;
-    double bestSpacingX = 8.0;
-    double bestSpacingY = 12.0;
-    double bestStartY = 0.0;
-    double bestScore = -1.0;
-
-    for (final r in candidateRows) {
-      final base = tubeCount ~/ r;
-      final rem = tubeCount % r;
-      final rowCounts = List.generate(r, (i) => base + (i < rem ? 1 : 0));
-      final maxCols = rowCounts.first;
-      if (maxCols == 0) continue;
-
-      final availW = containerWidth - (minMarginX * 2);
-      final availH = containerHeight - (minMarginY * 2);
-
-      final double minSpacingX = (maxCols >= 5 || containerWidth < 360) ? 6.0 : 8.0;
-      final double maxSpacingX = maxCols <= 3 ? 24.0 : 18.0;
-      // Cafe: extra room between shelves so a lifted tube clears the row above.
-      final double spacingY = AppColors.isLight
-          ? ((r >= 4 || containerHeight < 600) ? 16.0 : 26.0)
-          : ((r >= 4 || containerHeight < 600) ? 8.0 : 12.0);
-
-      // Few columns: let tubes grow so small levels don't float in empty space.
-      final double widthBoost = maxCols <= 3 ? 1.3 : (maxCols == 4 ? 1.15 : 1.0);
-
-      final maxWFromWidth = (availW - (maxCols - 1) * minSpacingX) / maxCols;
-      final maxHFromHeight = (availH - (r - 1) * spacingY) / r;
-
-      for (double ar = targetAspectRatio; ar >= minAspectRatio; ar -= 0.05) {
-        double w = math.min(maxWFromWidth, maxHFromHeight / ar);
-        w = w.clamp(18.0, maxAllowedWidth * widthBoost);
-        double h = (w * ar).clamp(18.0 * ar, maxHFromHeight);
-        w = h / ar;
-
-        final totalGridW = maxCols * w + (maxCols - 1) * minSpacingX;
-        final totalGridH = r * h + (r - 1) * spacingY;
-
-        if (totalGridW > availW + 0.5 || totalGridH > availH + 0.5) continue;
-
-        double actualSpacingX = minSpacingX;
-        if (maxCols > 1) {
-          final remainingWidth = availW - (maxCols * w);
-          actualSpacingX = (remainingWidth / (maxCols - 1)).clamp(minSpacingX, maxSpacingX);
-        }
-
-        final widestRowW = maxCols * w + (maxCols - 1) * actualSpacingX;
-        final totalH = r * h + (r - 1) * spacingY;
-        final widthUtil = widestRowW / containerWidth;
-
-        final arCloseness = 1.0 - ((targetAspectRatio - ar) / (targetAspectRatio - minAspectRatio + 0.001)) * 0.35;
-        final double score = (w * h) * (0.3 + widthUtil * 0.7) * arCloseness;
-
-        if (score > bestScore) {
-          bestScore = score;
-          bestRowCounts = rowCounts;
-          bestTubeWidth = w;
-          bestTubeHeight = h;
-          bestSpacingX = actualSpacingX;
-          bestSpacingY = spacingY;
-          bestStartY = (containerHeight - totalH) / 2;
-        }
-      }
-    }
+    final layout = computeTubeLayout(
+      width: containerWidth,
+      height: containerHeight,
+      tubeCount: tubeCount,
+      capacity: level.tubes.first.capacity,
+      colorCount: level.colorCount,
+      tubeSize: _state.tubeSize,
+      isLight: AppColors.isLight,
+      extraTubes: _state.extraTubesAdded,
+    );
+    final bestRowCounts = layout.rowCounts;
+    final bestTubeWidth = layout.tubeWidth;
+    final bestTubeHeight = layout.tubeHeight;
+    final bestSpacingX = layout.spacingX;
+    final bestSpacingY = layout.spacingY;
+    final bestStartY = layout.startY;
 
     if (_tubes.length != tubeCount) {
       removeAll(_tubes);
