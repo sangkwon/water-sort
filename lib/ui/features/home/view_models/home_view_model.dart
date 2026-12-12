@@ -16,7 +16,7 @@ class HomeViewModelState {
     this.activeProfile,
     this.profiles = const [],
     this.isLoading = false,
-    this.isTimerEnabled = true,
+    this.isTimerEnabled = false,
     this.isSuperHardModeEnabled = false,
     this.isBlurSolvedTubesEnabled = false,
     this.isInstantPouringEnabled = false,
