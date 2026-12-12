@@ -629,6 +629,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localeDe => 'Deutsch';
 
   @override
+  String get localeKo => '한국어';
+
+  @override
   String get followTwitter => 'Follow Me on Twitter';
 
   @override

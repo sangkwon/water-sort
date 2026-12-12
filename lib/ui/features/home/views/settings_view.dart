@@ -992,6 +992,8 @@ class SettingsView extends ConsumerWidget {
         return l10n.localeEn;
       case 'de':
         return l10n.localeDe;
+      case 'ko':
+        return l10n.localeKo;
       default:
         return code.toUpperCase();
     }
@@ -1007,6 +1009,8 @@ class SettingsView extends ConsumerWidget {
         return l10n.localeEn;
       case 'de':
         return l10n.localeDe;
+      case 'ko':
+        return l10n.localeKo;
       default:
         return code.toUpperCase();
     }
