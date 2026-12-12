@@ -1214,9 +1214,9 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
                 fontSize: 16,
                 fontWeight: FontWeight.w900,
                 color: !isRandomMode && widget.levelNumber % 10 == 0
-                    ? Colors.redAccent
+                    ? (AppColors.isLight ? const Color(0xFFE0533D) : Colors.redAccent)
                     : !isRandomMode && widget.levelNumber % 5 == 0
-                        ? Colors.amber
+                        ? (AppColors.isLight ? const Color(0xFFD98200) : Colors.amber)
                         : AppColors.headingWhite,
                 letterSpacing: 0.8,
               ),

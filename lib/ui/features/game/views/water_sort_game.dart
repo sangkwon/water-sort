@@ -317,7 +317,10 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
       final double minSpacingX = (maxCols >= 5 || containerWidth < 360) ? 6.0 : 8.0;
       final double maxSpacingX = maxCols <= 3 ? 24.0 : 18.0;
-      final double spacingY = (r >= 4 || containerHeight < 600) ? 8.0 : 12.0;
+      // Cafe: extra room between shelves so a lifted tube clears the row above.
+      final double spacingY = AppColors.isLight
+          ? ((r >= 4 || containerHeight < 600) ? 16.0 : 26.0)
+          : ((r >= 4 || containerHeight < 600) ? 8.0 : 12.0);
 
       // Few columns: let tubes grow so small levels don't float in empty space.
       final double widthBoost = maxCols <= 3 ? 1.3 : (maxCols == 4 ? 1.15 : 1.0);
