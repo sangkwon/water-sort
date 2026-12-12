@@ -10,8 +10,8 @@ import 'package:watersort/ui/providers.dart';
 
 import '../test/helpers/app_harness.dart';
 
-/// Plays level 1 on a real device: real Flame rendering, touch input and
-/// animations (sound effects off, see setUp). Saves go to an in-memory store, so the app's own data on
+/// Plays level 1 on a real device: real Flame rendering, touch input, audio
+/// and animations. Saves go to an in-memory store, so the app's own data on
 /// the phone is never touched.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -24,10 +24,6 @@ void main() {
     final repo = ProviderContainer(overrides: [hiveServiceProvider.overrideWithValue(hive)])
         .read(progressRepositoryProvider);
     await repo.setHolidayGreetingShown();
-    // Sound off: FlameAudio.play uses low-latency players, which never report
-    // completion on Android, so their per-frame position updater keeps running
-    // and the binding fails the test once it ends.
-    await repo.setSoundEffectsEnabled(false);
   });
 
   Future<void> idle(WidgetTester tester, [int ms = 1500]) async {
@@ -83,7 +79,8 @@ void main() {
     await idle(tester, 4000);
     expect(find.text('LEVEL COMPLETE!'), findsOneWidget);
 
-    // Take the app down and make sure nothing keeps scheduling frames.
+    // Take the app down and make sure nothing (e.g. a sound player that was
+    // never released) keeps scheduling frames.
     await tester.pumpWidget(const SizedBox.shrink());
     final end = DateTime.now().add(const Duration(seconds: 15));
     while (SchedulerBinding.instance.transientCallbackCount > 0 && DateTime.now().isBefore(end)) {
