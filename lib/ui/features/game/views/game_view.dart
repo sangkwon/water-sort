@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
@@ -141,6 +142,15 @@ class _GameViewState extends ConsumerState<GameView> {
       }
       if (next.isTimeOut && !(prev?.isTimeOut ?? false)) {
         _showTimeOutDialog();
+      }
+      if (next.isStuck && !(prev?.isStuck ?? false) && !next.isComplete && !next.isTimeOut) {
+        // Let the pour that caused it finish so the board reads clearly first.
+        _waitForPoursToFinish().then((_) {
+          if (!mounted) return;
+          final current = ref.read(gameViewModelProvider);
+          if (!current.isStuck || current.isComplete || current.isTimeOut) return;
+          _showStuckDialog();
+        });
       }
     });
 
@@ -711,6 +721,101 @@ class _GameViewState extends ConsumerState<GameView> {
         ),
       ),
     );
+  }
+
+  bool _isStuckDialogOpen = false;
+
+  void _showStuckDialog() {
+    if (_isStuckDialogOpen) return;
+    _isStuckDialogOpen = true;
+    final l10n = AppLocalizations.of(context)!;
+    HapticFeedback.mediumImpact();
+
+    showDialog(
+      context: context,
+      // Tapping outside closes it so the player can look at the board;
+      // the toolbar's undo/restart stay available.
+      barrierDismissible: true,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: const Color(0xFF181818),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.orange.withValues(alpha: 0.3),
+                    width: 1.0,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.block_rounded,
+                  color: Colors.orange,
+                  size: 56,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.noMovesLeft,
+                style: TextStyle(
+                  fontFamily: 'BebasNeue',
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.headingWhite,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.noMovesLeftDesc,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'BebasNeue',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.subtext,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 28),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TangibleButton(
+                    text: l10n.undo,
+                    height: 50,
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      ref.read(gameViewModelProvider.notifier).undoMove();
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TangibleButton(
+                    text: l10n.restart,
+                    isSecondary: true,
+                    height: 50,
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      ref.read(gameViewModelProvider.notifier).resetLevel();
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).whenComplete(() => _isStuckDialogOpen = false);
   }
 
   void _showRestartConfirmationDialog() {
