@@ -125,7 +125,7 @@
   "addEmptyTube": "Add Empty Tube",
   "noTubeCharges": "No tubes left. Next one in {time}.",
   "@noTubeCharges": {"placeholders": {"time": {"type": "String"}}},
-  "extraTubeLimitReached": "You can add up to {count} tubes per level.",
+  "extraTubeLimitReached": "{count, plural, =1{You can add only one tube per level.} other{You can add up to {count} tubes per level.}}",
   "@extraTubeLimitReached": {"placeholders": {"count": {"type": "int"}}},
   "minutesShort": "{minutes} min",
   "@minutesShort": {"placeholders": {"minutes": {"type": "int"}}},

@@ -263,7 +263,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String extraTubeLimitReached(int count) {
-    return 'You can add up to $count tubes per level.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You can add up to $count tubes per level.',
+      one: 'You can add only one tube per level.',
+    );
+    return '$_temp0';
   }
 
   @override

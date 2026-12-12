@@ -560,7 +560,7 @@ abstract class AppLocalizations {
   /// No description provided for @extraTubeLimitReached.
   ///
   /// In en, this message translates to:
-  /// **'You can add up to {count} tubes per level.'**
+  /// **'{count, plural, =1{You can add only one tube per level.} other{You can add up to {count} tubes per level.}}'**
   String extraTubeLimitReached(int count);
 
   /// No description provided for @minutesShort.

@@ -124,7 +124,7 @@
   "addTube": "+ GLAS",
   "addEmptyTube": "Leeres Glas hinzufügen",
   "noTubeCharges": "Keine Gläser übrig. Das nächste kommt in {time}.",
-  "extraTubeLimitReached": "Du kannst pro Level bis zu {count} Gläser hinzufügen.",
+  "extraTubeLimitReached": "{count, plural, =1{Du kannst pro Level nur ein Glas hinzufügen.} other{Du kannst pro Level bis zu {count} Gläser hinzufügen.}}",
   "minutesShort": "{minutes} Min.",
   "cancel": "Abbrechen",
   "cancelUpper": "ABBRECHEN",

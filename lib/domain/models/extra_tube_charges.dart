@@ -12,7 +12,7 @@ class ExtraTubeCharges {
   static const Duration interval = Duration(hours: 1);
 
   /// Extra tubes a single level may receive.
-  static const int perLevelLimit = 2;
+  static const int perLevelLimit = 1;
 
   final int charges;
   final DateTime anchor;
