@@ -78,10 +78,17 @@ class _GameViewState extends ConsumerState<GameView> {
   }
 
   void _onAddTubePressed() {
-    final l10n = AppLocalizations.of(context)!;
     final notifier = ref.read(gameViewModelProvider.notifier);
-    if (notifier.addEmptyTube()) return;
+    notifier.refreshExtraTubeCharges();
+    if (ref.read(gameViewModelProvider).canAddTube) {
+      _showAddTubeConfirmationDialog();
+    } else {
+      _showAddTubeUnavailable();
+    }
+  }
 
+  void _showAddTubeUnavailable() {
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.read(gameViewModelProvider);
     if (state.isComplete || state.isTimeOut || state.level == null) return;
     final message = state.isExtraTubeLimitReached
@@ -913,6 +920,99 @@ class _GameViewState extends ConsumerState<GameView> {
         ),
       ),
     ).whenComplete(() => _isStuckDialogOpen = false);
+  }
+
+  // Asks before spending a charge so a stray tap on the toolbar button
+  // doesn't add a tube the player didn't want.
+  void _showAddTubeConfirmationDialog() {
+    final l10n = AppLocalizations.of(context)!;
+    final charges = ref.read(gameViewModelProvider).extraTubeCharges;
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: const Color(0xFF181818),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.accent.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.accent.withValues(alpha: 0.3),
+                    width: 1.0,
+                  ),
+                ),
+                child: Icon(
+                  Icons.add_box_outlined,
+                  color: AppColors.accent,
+                  size: 56,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l10n.addEmptyTubeConfirmTitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'BebasNeue',
+                  fontSize: 28,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.headingWhite,
+                  letterSpacing: 1.0,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.addEmptyTubeConfirmDesc(charges),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'BebasNeue',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.subtext,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 28),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TangibleButton(
+                    text: l10n.yes,
+                    height: 50,
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      // State may have changed while the dialog was open
+                      // (e.g. timer ran out); fall back to the usual notice.
+                      if (!ref.read(gameViewModelProvider.notifier).addEmptyTube()) {
+                        _showAddTubeUnavailable();
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TangibleButton(
+                    text: l10n.no,
+                    isSecondary: true,
+                    height: 50,
+                    onPressed: () => Navigator.pop(dialogContext),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showRestartConfirmationDialog() {
