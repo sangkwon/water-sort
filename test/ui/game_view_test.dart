@@ -58,7 +58,7 @@ void main() {
     expect(find.text('Level 1'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
     expect(find.text('Moves'), findsOneWidget);
-    expect(find.byIcon(Icons.add_box_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.add_rounded), findsOneWidget);
     expect(gameState(tester).canUndo, isFalse);
   });
 
@@ -101,7 +101,7 @@ void main() {
 
   testWidgets('add tube asks first; NO keeps the board as is', (tester) async {
     await openLevel(tester, easyLevel);
-    await tester.tap(find.byIcon(Icons.add_box_outlined));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await settle(tester);
     expect(find.text('Add Empty Tube?'), findsOneWidget);
 
@@ -114,7 +114,7 @@ void main() {
 
   testWidgets('add tube: YES adds one tube, then the button is disabled', (tester) async {
     await openLevel(tester, easyLevel);
-    await tester.tap(find.byIcon(Icons.add_box_outlined));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await settle(tester);
     await tester.tap(find.text('Yes'));
     await settle(tester);
@@ -122,7 +122,7 @@ void main() {
     expect(gameState(tester).canAddTube, isFalse);
 
     // Per-level limit: a second tap only explains why.
-    await tester.tap(find.byIcon(Icons.add_box_outlined));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
     expect(find.byType(SnackBar), findsOneWidget);
     expect(gameOf(tester).tubes, hasLength(4));

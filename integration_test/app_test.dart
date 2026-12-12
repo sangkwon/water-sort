@@ -60,7 +60,7 @@ void main() {
     expect(gameState(tester).canUndo, isFalse);
 
     // Add the one extra tube this level allows.
-    await tester.tap(find.byIcon(Icons.add_box_outlined));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await idle(tester, 800);
     expect(find.text('Add Empty Tube?'), findsOneWidget);
     await tester.tap(find.text('Yes'));
