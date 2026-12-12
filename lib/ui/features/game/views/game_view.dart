@@ -97,9 +97,7 @@ class _GameViewState extends ConsumerState<GameView> {
     final l10n = AppLocalizations.of(context)!;
     final enabled = state.canAddTube;
     final color = enabled ? AppColors.accent : AppColors.subtext.withValues(alpha: 0.35);
-    final String label = state.extraTubeCharges > 0
-        ? '${state.extraTubeCharges}/${ExtraTubeCharges.max}'
-        : _formatWait(l10n, state.nextExtraTubeIn);
+    final wait = state.extraTubeCharges < ExtraTubeCharges.max ? state.nextExtraTubeIn : null;
 
     return GestureDetector(
       onTap: _onAddTubePressed,
@@ -110,17 +108,33 @@ class _GameViewState extends ConsumerState<GameView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.add_box_outlined, size: 18, color: color),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: 'BebasNeue',
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: color,
-                letterSpacing: 0.8,
+            const SizedBox(width: 5),
+            // One small bottle per charge slot: filled = available, faded = recharging.
+            for (int i = 0; i < ExtraTubeCharges.max; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                child: CustomPaint(
+                  size: const Size(7, 17),
+                  painter: _ChargeBottlePainter(
+                    available: i < state.extraTubeCharges,
+                    color: AppColors.accent,
+                    emptyColor: AppColors.subtext.withValues(alpha: 0.35),
+                  ),
+                ),
               ),
-            ),
+            if (wait != null) ...[
+              const SizedBox(width: 5),
+              Text(
+                _formatWait(l10n, wait),
+                style: TextStyle(
+                  fontFamily: 'BebasNeue',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.subtext,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -1082,4 +1096,56 @@ class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
             ),
     );
   }
+}
+
+/// A tiny test-tube icon for one add-tube charge.
+class _ChargeBottlePainter extends CustomPainter {
+  _ChargeBottlePainter({required this.available, required this.color, required this.emptyColor});
+
+  final bool available;
+  final Color color;
+  final Color emptyColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final r = w / 2;
+    // Open top, straight sides, round bottom.
+    final body = Path()
+      ..moveTo(0, 2)
+      ..lineTo(0, h - r)
+      ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
+      ..lineTo(w, 2);
+    if (available) {
+      final fill = Path()
+        ..moveTo(0, h * 0.3)
+        ..lineTo(0, h - r)
+        ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
+        ..lineTo(w, h * 0.3)
+        ..close();
+      canvas.drawPath(fill, Paint()..color = color);
+    }
+    canvas.drawPath(
+      body,
+      Paint()
+        ..color = available ? color : emptyColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..strokeCap = StrokeCap.round,
+    );
+    // Rim.
+    canvas.drawLine(
+      const Offset(-1, 1.5),
+      Offset(w + 1, 1.5),
+      Paint()
+        ..color = available ? color : emptyColor
+        ..strokeWidth = 1.3
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ChargeBottlePainter old) =>
+      old.available != available || old.color != color || old.emptyColor != emptyColor;
 }
