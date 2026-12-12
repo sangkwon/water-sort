@@ -99,11 +99,25 @@ void main() {
     expect(find.text('LEVEL COMPLETE!'), findsOneWidget);
   });
 
-  testWidgets('add tube button adds one tube and is then disabled', (tester) async {
+  testWidgets('add tube asks first; NO keeps the board as is', (tester) async {
     await openLevel(tester, easyLevel);
     await tester.tap(find.byIcon(Icons.add_box_outlined));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await settle(tester);
+    expect(find.text('ADD EMPTY TUBE?'), findsOneWidget);
+
+    await tester.tap(find.text('NO'));
+    await settle(tester);
+    expect(find.text('ADD EMPTY TUBE?'), findsNothing);
+    expect(gameOf(tester).tubes, hasLength(3));
+    expect(gameState(tester).canAddTube, isTrue);
+  });
+
+  testWidgets('add tube: YES adds one tube, then the button is disabled', (tester) async {
+    await openLevel(tester, easyLevel);
+    await tester.tap(find.byIcon(Icons.add_box_outlined));
+    await settle(tester);
+    await tester.tap(find.text('YES'));
+    await settle(tester);
     expect(gameOf(tester).tubes, hasLength(4));
     expect(gameState(tester).canAddTube, isFalse);
 

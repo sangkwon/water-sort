@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,10 @@ void main() {
 
     // Add the one extra tube this level allows.
     await tester.tap(find.byIcon(Icons.add_box_outlined));
-    await idle(tester, 500);
+    await idle(tester, 800);
+    expect(find.text('ADD EMPTY TUBE?'), findsOneWidget);
+    await tester.tap(find.text('YES'));
+    await idle(tester, 800);
     expect(gameOf(tester).tubes, hasLength(start.length + 1));
     expect(gameState(tester).canAddTube, isFalse);
 
@@ -74,5 +78,14 @@ void main() {
 
     await idle(tester, 4000);
     expect(find.text('LEVEL COMPLETE!'), findsOneWidget);
+
+    // Real sounds keep scheduling frame callbacks while they play. Take the
+    // app down and let them finish, or the binding fails the test at the end.
+    await tester.pumpWidget(const SizedBox.shrink());
+    final end = DateTime.now().add(const Duration(seconds: 15));
+    while (SchedulerBinding.instance.transientCallbackCount > 0 && DateTime.now().isBefore(end)) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
   });
 }

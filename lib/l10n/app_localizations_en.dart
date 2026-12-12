@@ -257,6 +257,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addEmptyTube => 'Add Empty Tube';
 
   @override
+  String get addEmptyTubeConfirmTitle => 'ADD EMPTY TUBE?';
+
+  @override
+  String addEmptyTubeConfirmDesc(int count) {
+    return 'This uses 1 of your $count tubes. You can add only one tube per level.';
+  }
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
   String noTubeCharges(String time) {
     return 'No tubes left. Next one in $time.';
   }
