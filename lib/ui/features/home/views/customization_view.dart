@@ -600,14 +600,14 @@ class CustomizationView extends ConsumerWidget {
           Expanded(
             child: Text(
               title,
-              maxLines: 1,
+              maxLines: AppColors.isLight ? 2 : 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: AppColors.font,
-                fontSize: 14,
+                fontSize: AppColors.isLight ? 13 : 14,
                 fontWeight: FontWeight.w700,
                 color: AppColors.subtext,
-                letterSpacing: 1.2,
+                letterSpacing: AppColors.isLight ? 0.4 : 1.2,
               ),
             ),
           ),

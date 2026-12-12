@@ -105,7 +105,7 @@ class _GameViewState extends ConsumerState<GameView> {
     final enabled = state.canAddTube;
     final cafe = AppColors.isLight;
     final color = cafe
-        ? (enabled ? Colors.white : AppColors.subtext.withValues(alpha: 0.6))
+        ? (enabled ? Colors.white : AppColors.subtext)
         : (enabled ? AppColors.accent : AppColors.subtext.withValues(alpha: 0.35));
     final wait = state.extraTubeCharges < ExtraTubeCharges.max ? state.nextExtraTubeIn : null;
 
@@ -141,9 +141,9 @@ class _GameViewState extends ConsumerState<GameView> {
                   size: const Size(7, 17),
                   painter: _ChargeBottlePainter(
                     available: i < state.extraTubeCharges,
-                    color: cafe ? Colors.white : AppColors.accent,
+                    color: cafe ? color : AppColors.accent,
                     emptyColor: cafe
-                        ? Colors.white.withValues(alpha: 0.35)
+                        ? color.withValues(alpha: enabled ? 0.35 : 0.3)
                         : AppColors.subtext.withValues(alpha: 0.35),
                   ),
                 ),

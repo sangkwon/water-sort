@@ -121,7 +121,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFFFD166),
-              foregroundColor: AppColors.themed(const Color(0xFF141418)),
+              foregroundColor: const Color(0xFF141418),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

@@ -711,6 +711,7 @@ class SettingsView extends ConsumerWidget {
                     style: TextStyle(
                       fontFamily: AppColors.font,
                       fontSize: 16,
+                      fontWeight: AppColors.isLight ? FontWeight.w700 : null,
                       color: AppColors.headingWhite,
                       letterSpacing: 0.8,
                     ),
