@@ -1,0 +1,93 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/tube.dart';
+import 'package:watersort/domain/use_cases/level_generator.dart';
+import 'package:watersort/domain/use_cases/level_solver.dart';
+
+/// Applies [moves] the way the game does: pour the top run, limited by space.
+List<Tube> applyMoves(List<Tube> start, List<WaterSortMove> moves) {
+  var tubes = List<Tube>.from(start);
+  for (final m in moves) {
+    final from = tubes[m.fromIndex];
+    final to = tubes[m.toIndex];
+    final color = from.topColor;
+    expect(color, isNotNull, reason: 'pour from empty tube');
+    expect(to.canReceive(color!), isTrue, reason: 'invalid pour ${m.fromIndex}->${m.toIndex}');
+    var run = 0;
+    for (var i = from.colors.length - 1; i >= 0 && from.colors[i] == color; i--) {
+      run++;
+    }
+    final n = run.clamp(0, to.capacity - to.colors.length);
+    tubes = List<Tube>.from(tubes);
+    tubes[m.fromIndex] = from.copyWith(colors: from.colors.sublist(0, from.colors.length - n));
+    tubes[m.toIndex] = to.copyWith(colors: [...to.colors, ...List<Color>.filled(n, color)]);
+  }
+  return tubes;
+}
+
+void main() {
+  final generator = LevelGenerator();
+
+  group('LevelGenerator', () {
+    test('same level number gives the same puzzle', () {
+      expect(generator.generate(7).tubes, generator.generate(7).tubes);
+      expect(
+        generator.generateRandom(colorCount: 5, seed: 42).tubes,
+        generator.generateRandom(colorCount: 5, seed: 42).tubes,
+      );
+    });
+
+    test('level 1: 3 colors, 1 empty tube, capacity 4', () {
+      final level = generator.generate(1);
+      expect(level.colorCount, 3);
+      expect(level.tubeCount, 4);
+      expect(level.tubes.every((t) => t.capacity == 4), isTrue);
+      expect(level.tubes.where((t) => t.isEmpty).length, 1);
+    });
+
+    test('capacity is 5 every 5th level and 6 every 10th', () {
+      expect(generator.generate(5).tubes.first.capacity, 5);
+      expect(generator.generate(10).tubes.first.capacity, 6);
+      expect(generator.generate(11).tubes.first.capacity, 4);
+    });
+
+    test('each color fills exactly one tube worth of segments', () {
+      for (final n in [1, 4, 9, 15, 20]) {
+        final level = generator.generate(n);
+        final cap = level.tubes.first.capacity;
+        final counts = <Color, int>{};
+        for (final c in level.tubes.expand((t) => t.colors)) {
+          counts[c] = (counts[c] ?? 0) + 1;
+        }
+        expect(counts.values.every((v) => v == cap), isTrue, reason: 'level $n');
+        expect(level.isComplete, isFalse, reason: 'level $n starts unsolved');
+      }
+    });
+  });
+
+  group('LevelSolver', () {
+    test('solves generated levels with valid moves', () {
+      for (final n in [1, 2, 3, 6, 8]) {
+        final level = generator.generate(n);
+        final moves = LevelSolver.solveSync(level.tubes);
+        expect(moves, isNotNull, reason: 'level $n unsolved');
+        final end = applyMoves(level.tubes, moves!);
+        expect(end.every((t) => t.isEmpty || t.isSolved), isTrue, reason: 'level $n');
+      }
+    });
+
+    test('returns an empty plan for a solved board', () {
+      const red = Color(0xFFFF0000);
+      expect(LevelSolver.solveSync(const [Tube(colors: [red, red, red, red]), Tube(colors: [])]), isEmpty);
+    });
+
+    test('returns null for an unsolvable board', () {
+      const r = Color(0xFFFF0000);
+      const g = Color(0xFF00FF00);
+      expect(
+        LevelSolver.solveSync(const [Tube(colors: [r, g, r, g]), Tube(colors: [g, r, g, r])]),
+        isNull,
+      );
+    });
+  });
+}
