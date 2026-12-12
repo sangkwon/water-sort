@@ -99,6 +99,18 @@ class AppColors {
   static Color get chip =>
       isLight ? const Color(0xFFFFF9EE) : const Color(0xFF1A1A22);
 
+  /// Maps a hard-coded dark-theme neutral (surface, border, grey text) to its
+  /// cafe equivalent. Dark packs get [dark] back unchanged.
+  static Color themed(Color dark) {
+    if (!isLight) return dark;
+    final l = HSLColor.fromColor(dark).lightness;
+    if (l < 0.105) return const Color(0xFFFFF9EE); // card
+    if (l < 0.15) return const Color(0xFFF6EAD3); // raised surface
+    if (l < 0.32) return border; // outline
+    if (l < 0.65) return subtext; // muted text
+    return headingWhite; // light text
+  }
+
   /// Wood tones for the cafe shelf.
   static const Color wood = Color(0xFFD7AE7E);
   static const Color woodDark = Color(0xFFB07F4F);

@@ -379,11 +379,19 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
 
     int currentTube = 0;
+    _shelfRects.clear();
     for (int r = 0; r < bestRowCounts.length; r++) {
       final countInRow = bestRowCounts[r];
       final double rowWidth = countInRow * bestTubeWidth + (countInRow - 1) * bestSpacingX;
       final double rowStartX = (containerWidth - rowWidth) / 2;
       final double py = bestStartY + r * (bestTubeHeight + bestSpacingY);
+      final double shelfPad = math.max(14.0, bestSpacingX);
+      _shelfRects.add(Rect.fromLTWH(
+        math.max(4.0, rowStartX - shelfPad),
+        py + bestTubeHeight - 3.0,
+        math.min(containerWidth - 8.0, rowWidth + shelfPad * 2),
+        (bestSpacingY - 4.0).clamp(5.0, 10.0),
+      ));
 
       for (int c = 0; c < countInRow; c++) {
         if (currentTube >= tubeCount) break;
@@ -517,6 +525,38 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
+  /// Wooden shelf under each row of tubes (cafe theme only).
+  final List<Rect> _shelfRects = [];
+  static final Paint _shelfShadowPaint = Paint()
+    ..color = const Color(0x33704A28)
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
+
+  void _renderShelves(Canvas canvas) {
+    if (!AppColors.isLight) return;
+    for (final rect in _shelfRects) {
+      final plank = RRect.fromRectAndRadius(rect, const Radius.circular(4.0));
+      canvas.drawRRect(plank.shift(const Offset(0, 4)), _shelfShadowPaint);
+      canvas.drawRRect(
+        plank,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            rect.topCenter,
+            rect.bottomCenter,
+            const [Color(0xFFE2BC8C), AppColors.wood, AppColors.woodDark],
+            const [0.0, 0.35, 1.0],
+          ),
+      );
+      // Light top edge of the plank.
+      canvas.drawLine(
+        Offset(rect.left + 3, rect.top + 1.2),
+        Offset(rect.right - 3, rect.top + 1.2),
+        Paint()
+          ..color = const Color(0x88FFF3DC)
+          ..strokeWidth = 1.4,
+      );
+    }
+  }
+
   @override
   void render(Canvas canvas) {
     canvas.save();
@@ -526,6 +566,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       canvas.scale(_zoom);
       canvas.translate(-center.x, -center.y);
     }
+    _renderShelves(canvas);
     super.render(canvas);
 
     for (final r in _ripples) {
@@ -643,6 +684,11 @@ class TubeComponent extends PositionComponent {
     ..style = PaintingStyle.fill;
   static final Paint _rimBorderPaint = Paint()..style = PaintingStyle.stroke;
 
+  // Cafe theme glass / cork colours.
+  static const Color _cafeGlassBorder = Color(0xFFC4A57F);
+  static const Color _cafeSelected = Color(0xFF4E9A35);
+  static const Color _cafeCork = Color(0xFFC28A55);
+
   @override
   void onRemove() {
     _frostPicture?.dispose();
@@ -707,7 +753,7 @@ class TubeComponent extends PositionComponent {
   void render(Canvas canvas) {
     final double bottomRadius = size.x / 2;
     const double topRadius = 6.0;
-    const double borderWidth = 1.8;
+    final double borderWidth = AppColors.isLight ? 2.4 : 1.8;
 
     final RRect outerRRect = RRect.fromRectAndCorners(
       Rect.fromLTWH(0, 0, size.x, size.y),
@@ -716,6 +762,9 @@ class TubeComponent extends PositionComponent {
       topLeft: const Radius.circular(topRadius),
       topRight: const Radius.circular(topRadius),
     );
+    _tubeBgPaint.color = AppColors.isLight
+        ? const Color(0xFFFFFFFF).withValues(alpha: 0.55)
+        : const Color(0xFF16161C).withValues(alpha: 0.85);
     canvas.drawRRect(outerRRect, _tubeBgPaint);
 
     canvas.save();
@@ -739,7 +788,12 @@ class TubeComponent extends PositionComponent {
     canvas.restore();
 
     final glowBorderWidth = isSelected || isHintSource || isHintTarget ? 2.8 : borderWidth;
-    if (isSelected) {
+    final Color idleBorder = AppColors.isLight ? _cafeGlassBorder : const Color(0xFF2E2E38);
+    if (isSelected && AppColors.isLight) {
+      _borderPaint
+        ..color = _cafeSelected
+        ..strokeWidth = 3.0;
+    } else if (isSelected) {
       _borderPaint
         ..color = isInstantPouringEnabled
             ? const Color(0xFF00FFCC)
@@ -761,17 +815,17 @@ class TubeComponent extends PositionComponent {
     } else if (_capProgress > 0) {
       // Completed tube: tint the outline with its color.
       _borderPaint
-        ..color = Color.lerp(const Color(0xFF2E2E38), tube.colors.first, _capProgress)!
+        ..color = Color.lerp(idleBorder, tube.colors.first, _capProgress)!
         ..strokeWidth = 2.4;
     } else {
       _borderPaint
-        ..color = const Color(0xFF2E2E38)
+        ..color = idleBorder
         ..strokeWidth = glowBorderWidth;
     }
 
     if (isSelected) {
       _glowPaint
-        ..color = const Color(0xFF00FFCC).withValues(
+        ..color = (AppColors.isLight ? _cafeSelected : const Color(0xFF00FFCC)).withValues(
             alpha: isInstantPouringEnabled
                 ? 0.35
                 : 0.35 + 0.15 * math.sin(time * 5.0))
@@ -800,7 +854,7 @@ class TubeComponent extends PositionComponent {
   /// Closed lid on a completed tube: drops onto the mouth as it completes.
   void _renderCap(Canvas canvas) {
     final double t = Curves.easeOutBack.transform(_capProgress);
-    final Color base = tube.colors.first;
+    final Color base = AppColors.isLight ? _cafeCork : tube.colors.first;
     final Color dark = Color.lerp(base, const Color(0xFF000000), 0.45)!;
     final Color light = Color.lerp(base, const Color(0xFFFFFFFF), 0.45)!;
     final double alpha = _capProgress.clamp(0.0, 1.0);
@@ -853,6 +907,8 @@ class TubeComponent extends PositionComponent {
   }
 
   void _renderRim(Canvas canvas) {
+    _rimPaint.color =
+        AppColors.isLight ? const Color(0xFFFFFBF3) : const Color(0xFF1F1F28);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),
@@ -863,13 +919,15 @@ class TubeComponent extends PositionComponent {
 
     final rimBorderPaint = _rimBorderPaint
       ..color = isSelected
-          ? const Color(0xFF00FFCC)
+          ? (AppColors.isLight ? _cafeSelected : const Color(0xFF00FFCC))
           : isHintSource
               ? const Color(0xFFFFB300)
               : isHintTarget
                   ? const Color(0xFF4CAF50)
-                  : const Color(0xFF383845)
-      ..strokeWidth = isSelected || isHintSource || isHintTarget ? 1.5 : 1.0;
+                  : (AppColors.isLight ? _cafeGlassBorder : const Color(0xFF383845))
+      ..strokeWidth = isSelected || isHintSource || isHintTarget
+          ? 1.5
+          : (AppColors.isLight ? 1.6 : 1.0);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),

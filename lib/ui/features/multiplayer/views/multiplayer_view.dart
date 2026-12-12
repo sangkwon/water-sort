@@ -127,17 +127,17 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1C1C22),
+                        color: AppColors.themed(const Color(0xFF1C1C22)),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFF222222),
+                          color: AppColors.themed(const Color(0xFF222222)),
                           width: 1.0,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 18,
-                        color: Colors.white,
+                        color: AppColors.headingWhite,
                       ),
                     ),
                   ),
@@ -183,15 +183,15 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                             style: TextStyle(
                               fontFamily: AppColors.font,
                               fontSize: 14,
-                              color: isSelected ? Colors.black : Colors.white,
+                              color: isSelected ? Colors.black : AppColors.headingWhite,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           selected: isSelected,
                           selectedColor: AppColors.accent,
-                          backgroundColor: const Color(0xFF1C1C22),
+                          backgroundColor: AppColors.themed(const Color(0xFF1C1C22)),
                           side: BorderSide(
-                            color: isSelected ? AppColors.accent : const Color(0xFF333333),
+                            color: isSelected ? AppColors.accent : AppColors.themed(const Color(0xFF333333)),
                           ),
                           onSelected: (_) {
                             setState(() {
@@ -205,9 +205,9 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF18181E),
+                        color: AppColors.themed(const Color(0xFF18181E)),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF222222)),
+                        border: Border.all(color: AppColors.themed(const Color(0xFF222222))),
                       ),
                       child: Row(
                         children: [
@@ -238,7 +238,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.refresh_rounded, color: Colors.white70),
+                            icon: Icon(Icons.refresh_rounded, color: AppColors.subtext),
                             onPressed: _regenerateSeed,
                           ),
                           IconButton(
@@ -262,7 +262,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                       onPressed: () => _launchGame(_selectedDifficulty, _seed),
                     ),
                     const SizedBox(height: 28),
-                    Divider(color: const Color(0xFF262626)),
+                    Divider(color: AppColors.themed(const Color(0xFF262626))),
                     const SizedBox(height: 20),
                     Text(
                       l10n.joinRoom,
@@ -276,8 +276,8 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: _codeController,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.headingWhite,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.5,
@@ -291,21 +291,21 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                           letterSpacing: 1.0,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFF18181E),
+                        fillColor: AppColors.themed(const Color(0xFF18181E)),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF222222)),
+                          borderSide: BorderSide(color: AppColors.themed(const Color(0xFF222222))),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Color(0xFF222222)),
+                          borderSide: BorderSide(color: AppColors.themed(const Color(0xFF222222))),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: AppColors.accent),
                         ),
                         suffixIcon: IconButton(
-                          icon: const Icon(Icons.paste_rounded, color: Colors.white70),
+                          icon: Icon(Icons.paste_rounded, color: AppColors.subtext),
                           onPressed: () async {
                             final data = await Clipboard.getData(Clipboard.kTextPlain);
                             if (data?.text != null) {

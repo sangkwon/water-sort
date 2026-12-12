@@ -180,17 +180,17 @@ class CustomizationView extends ConsumerWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1A1A22),
+                        color: AppColors.themed(const Color(0xFF1A1A22)),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFF282834),
+                          color: AppColors.themed(const Color(0xFF282834)),
                           width: 1.0,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
                         size: 16,
-                        color: Colors.white,
+                        color: AppColors.headingWhite,
                       ),
                     ),
                   ),
@@ -294,7 +294,7 @@ class CustomizationView extends ConsumerWidget {
                                 border: Border.all(
                                   color: isSelected
                                       ? spec.accent
-                                      : const Color(0xFF383848),
+                                      : AppColors.themed(const Color(0xFF383848)),
                                   width: isSelected ? 2.5 : 1.2,
                                 ),
                               ),
@@ -342,10 +342,10 @@ class CustomizationView extends ConsumerWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E28),
+                              color: AppColors.themed(const Color(0xFF1E1E28)),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0xFF333342),
+                                color: AppColors.themed(const Color(0xFF333342)),
                                 width: 1.0,
                               ),
                             ),
@@ -391,10 +391,10 @@ class CustomizationView extends ConsumerWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1E1E28),
+                              color: AppColors.themed(const Color(0xFF1E1E28)),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0xFF333342),
+                                color: AppColors.themed(const Color(0xFF333342)),
                                 width: 1.0,
                               ),
                             ),
@@ -530,9 +530,9 @@ class CustomizationView extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFF121218),
+              color: AppColors.themed(const Color(0xFF121218)),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF242430)),
+              border: Border.all(color: AppColors.themed(const Color(0xFF242430))),
             ),
             child: Row(
               children: options.map((opt) {
@@ -622,10 +622,10 @@ class CustomizationView extends ConsumerWidget {
   }
 
   Widget _buildDivider() {
-    return const Divider(
+    return Divider(
       height: 1,
       thickness: 1,
-      color: Color(0xFF1F1F27),
+      color: AppColors.themed(Color(0xFF1F1F27)),
       indent: 68,
       endIndent: 16,
     );
@@ -662,12 +662,12 @@ class CustomizationView extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: (value && isEnabled)
                       ? iconColor.withValues(alpha: 0.16)
-                      : const Color(0xFF1F1F26),
+                      : AppColors.themed(const Color(0xFF1F1F26)),
                   borderRadius: BorderRadius.circular(11),
                   border: Border.all(
                     color: (value && isEnabled)
                         ? iconColor.withValues(alpha: 0.35)
-                        : const Color(0xFF2B2B36),
+                        : AppColors.themed(const Color(0xFF2B2B36)),
                     width: 1.0,
                   ),
                 ),
@@ -814,7 +814,7 @@ class CustomizationView extends ConsumerWidget {
                       border: Border.all(
                         color: isSelected
                             ? AppColors.accent
-                            : const Color(0xFF2C2C38),
+                            : AppColors.themed(const Color(0xFF2C2C38)),
                         width: isSelected ? 2.0 : 1.0,
                       ),
                       image: DecorationImage(
@@ -834,7 +834,7 @@ class CustomizationView extends ConsumerWidget {
               width: double.infinity,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF2C2C38)),
+                border: Border.all(color: AppColors.themed(const Color(0xFF2C2C38))),
                 image: DecorationImage(
                   image: bgImage,
                   fit: BoxFit.cover,
@@ -852,7 +852,7 @@ class CustomizationView extends ConsumerWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    side: const BorderSide(color: Color(0xFF333342)),
+                    side: BorderSide(color: AppColors.themed(const Color(0xFF333342))),
                   ),
                   onPressed: () async {
                     final picker = ImagePicker();
@@ -874,17 +874,17 @@ class CustomizationView extends ConsumerWidget {
                       }
                     }
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.photo_library_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: AppColors.headingWhite,
                   ),
                   label: Text(
                     hasBg ? l10n.changeImage : l10n.setBackgroundImage,
                     style: TextStyle(
                       fontFamily: AppColors.font,
                       fontSize: 14,
-                      color: Colors.white,
+                      color: AppColors.headingWhite,
                       letterSpacing: 0.8,
                     ),
                   ),
@@ -954,9 +954,9 @@ class CustomizationView extends ConsumerWidget {
           },
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFF16161C),
+              color: AppColors.themed(const Color(0xFF16161C)),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF262632), width: 1.0),
+              border: Border.all(color: AppColors.themed(const Color(0xFF262632)), width: 1.0),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1059,11 +1059,11 @@ class CustomizationView extends ConsumerWidget {
                 horizontal: 16,
                 vertical: 24,
               ),
-              backgroundColor: const Color(0xFF181818),
+              backgroundColor: AppColors.themed(const Color(0xFF181818)),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF2A2A34), width: 1.0),
+                side: BorderSide(color: AppColors.themed(const Color(0xFF2A2A34)), width: 1.0),
               ),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -1112,9 +1112,9 @@ class CustomizationView extends ConsumerWidget {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF101014),
+                        color: AppColors.themed(const Color(0xFF101014)),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF282834)),
+                        border: Border.all(color: AppColors.themed(const Color(0xFF282834))),
                       ),
                       child: Row(
                         children: [
@@ -1204,9 +1204,9 @@ class CustomizationView extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF101014),
+                        color: AppColors.themed(const Color(0xFF101014)),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFF282834)),
+                        border: Border.all(color: AppColors.themed(const Color(0xFF282834))),
                       ),
                       child: Row(
                         children: [
@@ -1222,7 +1222,7 @@ class CustomizationView extends ConsumerWidget {
                                 padding: const EdgeInsets.symmetric(vertical: 6),
                                 decoration: BoxDecoration(
                                   color: currentIconColor == Colors.white
-                                      ? const Color(0xFF22222E)
+                                      ? AppColors.themed(const Color(0xFF22222E))
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
@@ -1272,7 +1272,7 @@ class CustomizationView extends ConsumerWidget {
                                 padding: const EdgeInsets.symmetric(vertical: 6),
                                 decoration: BoxDecoration(
                                   color: currentIconColor == Colors.black
-                                      ? const Color(0xFF22222E)
+                                      ? AppColors.themed(const Color(0xFF22222E))
                                       : Colors.transparent,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
@@ -1427,7 +1427,7 @@ class CustomizationView extends ConsumerWidget {
                                 color:
                                     isSelected
                                         ? Colors.white
-                                        : const Color(0xFF333344),
+                                        : AppColors.themed(const Color(0xFF333344)),
                                 width: isSelected ? 2.5 : 1.0,
                               ),
                             ),
@@ -1513,8 +1513,8 @@ class CustomizationView extends ConsumerWidget {
                                             10,
                                           ),
                                         ),
-                                        side: const BorderSide(
-                                          color: Color(0xFF333340),
+                                        side: BorderSide(
+                                          color: AppColors.themed(Color(0xFF333340)),
                                         ),
                                       ),
                                       onPressed: () =>
@@ -1618,7 +1618,7 @@ class CustomizationView extends ConsumerWidget {
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
               activeTrackColor: AppColors.accent,
-              inactiveTrackColor: const Color(0xFF282834),
+              inactiveTrackColor: AppColors.themed(const Color(0xFF282834)),
               thumbColor: Colors.white,
             ),
             child: Slider(
@@ -1671,11 +1671,11 @@ class CustomizationView extends ConsumerWidget {
                 horizontal: 16,
                 vertical: 24,
               ),
-              backgroundColor: const Color(0xFF181818),
+              backgroundColor: AppColors.themed(const Color(0xFF181818)),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: Color(0xFF2A2A34), width: 1.0),
+                side: BorderSide(color: AppColors.themed(const Color(0xFF2A2A34)), width: 1.0),
               ),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -1712,10 +1712,10 @@ class CustomizationView extends ConsumerWidget {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.copy_rounded,
                             size: 18,
-                            color: Colors.white,
+                            color: AppColors.headingWhite,
                           ),
                           onPressed: () async {
                             await Clipboard.setData(
@@ -1734,10 +1734,10 @@ class CustomizationView extends ConsumerWidget {
                           },
                         ),
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.paste_rounded,
                             size: 18,
-                            color: Colors.white,
+                            color: AppColors.headingWhite,
                           ),
                           onPressed: () async {
                             final data = await Clipboard.getData(
@@ -1767,23 +1767,23 @@ class CustomizationView extends ConsumerWidget {
                       height: 180,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF101014),
+                        color: AppColors.themed(const Color(0xFF101014)),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color:
                               errorMessage != null
                                   ? Colors.redAccent
-                                  : const Color(0xFF282834),
+                                  : AppColors.themed(const Color(0xFF282834)),
                         ),
                       ),
                       child: TextField(
                         controller: textController,
                         maxLines: null,
                         expands: true,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'monospace',
                           fontSize: 12,
-                          color: Colors.white,
+                          color: AppColors.headingWhite,
                         ),
                         decoration: const InputDecoration(
                           border: InputBorder.none,
@@ -1818,7 +1818,7 @@ class CustomizationView extends ConsumerWidget {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            side: const BorderSide(color: Color(0xFF333340)),
+                            side: BorderSide(color: AppColors.themed(const Color(0xFF333340))),
                           ),
                           onPressed: () => Navigator.pop(dialogContext),
                           child: Text(
@@ -1965,9 +1965,9 @@ class _PremiumSwitch extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           color: value
               ? AppColors.accent.withValues(alpha: 0.18)
-              : const Color(0xFF1E1E24),
+              : AppColors.themed(const Color(0xFF1E1E24)),
           border: Border.all(
-            color: value ? AppColors.accent : const Color(0xFF33333C),
+            color: value ? AppColors.accent : AppColors.themed(const Color(0xFF33333C)),
             width: 1.5,
           ),
           boxShadow: [

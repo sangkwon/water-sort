@@ -55,9 +55,9 @@ void main() {
 
   testWidgets('shows the HUD for a fresh level', (tester) async {
     await openLevel(tester, easyLevel);
-    expect(find.text('LEVEL 1'), findsOneWidget);
-    expect(find.text('UNDO'), findsOneWidget);
-    expect(find.text('MOVES'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('Moves'), findsOneWidget);
     expect(find.byIcon(Icons.add_box_outlined), findsOneWidget);
     expect(gameState(tester).canUndo, isFalse);
   });
@@ -71,7 +71,7 @@ void main() {
     expect(gameState(tester).canUndo, isTrue);
     await settle(tester);
 
-    await tester.tap(find.text('UNDO'));
+    await tester.tap(find.text('Undo'));
     await tester.pump();
     expect(gameState(tester).level!.tubes, easyLevel.tubes);
     expect(gameState(tester).canUndo, isFalse);
@@ -96,18 +96,18 @@ void main() {
     await pour(tester, 1, 2);
     expect(gameState(tester).isComplete, isTrue);
     await settle(tester);
-    expect(find.text('LEVEL COMPLETE!'), findsOneWidget);
+    expect(find.text('Level Complete!'), findsOneWidget);
   });
 
   testWidgets('add tube asks first; NO keeps the board as is', (tester) async {
     await openLevel(tester, easyLevel);
     await tester.tap(find.byIcon(Icons.add_box_outlined));
     await settle(tester);
-    expect(find.text('ADD EMPTY TUBE?'), findsOneWidget);
+    expect(find.text('Add Empty Tube?'), findsOneWidget);
 
-    await tester.tap(find.text('NO'));
+    await tester.tap(find.text('No'));
     await settle(tester);
-    expect(find.text('ADD EMPTY TUBE?'), findsNothing);
+    expect(find.text('Add Empty Tube?'), findsNothing);
     expect(gameOf(tester).tubes, hasLength(3));
     expect(gameState(tester).canAddTube, isTrue);
   });
@@ -116,7 +116,7 @@ void main() {
     await openLevel(tester, easyLevel);
     await tester.tap(find.byIcon(Icons.add_box_outlined));
     await settle(tester);
-    await tester.tap(find.text('YES'));
+    await tester.tap(find.text('Yes'));
     await settle(tester);
     expect(gameOf(tester).tubes, hasLength(4));
     expect(gameState(tester).canAddTube, isFalse);
@@ -134,11 +134,11 @@ void main() {
     await pour(tester, 0, 2);
     expect(gameState(tester).isStuck, isTrue);
     await settle(tester);
-    expect(find.text('NO MOVES LEFT'), findsOneWidget);
+    expect(find.text('No Moves Left'), findsOneWidget);
 
-    await tester.tap(find.text('UNDO').last);
+    await tester.tap(find.text('Undo').last);
     await settle(tester);
-    expect(find.text('NO MOVES LEFT'), findsNothing);
+    expect(find.text('No Moves Left'), findsNothing);
     expect(gameState(tester).isStuck, isFalse);
   });
 }

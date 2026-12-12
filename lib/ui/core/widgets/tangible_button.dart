@@ -8,12 +8,20 @@ class TangibleButton extends StatefulWidget {
     required this.onPressed,
     this.isSecondary = false,
     this.height = 56,
+    this.icon,
+    this.fontSize,
   });
 
   final String text;
   final VoidCallback? onPressed;
   final bool isSecondary;
   final double height;
+
+  /// Optional leading icon (cafe theme shows it; dark packs too).
+  final IconData? icon;
+
+  /// Overrides the label size.
+  final double? fontSize;
 
   @override
   State<TangibleButton> createState() => _TangibleButtonState();
@@ -23,8 +31,116 @@ class _TangibleButtonState extends State<TangibleButton> {
   bool _isHovered = false;
   bool _isPressed = false;
 
+  Widget _label(Color color, double size) {
+    final text = Text(
+      AppColors.caps(widget.text),
+      style: TextStyle(
+        fontFamily: AppColors.font,
+        color: color,
+        fontSize: widget.fontSize ?? size,
+        fontWeight: AppColors.isLight ? FontWeight.w600 : FontWeight.w900,
+        letterSpacing: AppColors.isLight ? 0.3 : 1.5,
+      ),
+    );
+    if (widget.icon == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(widget.icon, color: color, size: (widget.fontSize ?? size) + 2),
+        const SizedBox(width: 8),
+        Flexible(child: text),
+      ],
+    );
+  }
+
+  /// Chunky, pill-shaped "jelly" button used by the cafe theme.
+  Widget _buildCafe(BuildContext context) {
+    final isInteractive = widget.onPressed != null;
+    final pressed = _isPressed && isInteractive;
+    const double lip = 4.0;
+
+    final Color fill = widget.isSecondary
+        ? AppColors.darkCard
+        : (isInteractive ? AppColors.accent : const Color(0xFFBFD9B2));
+    final Color lipColor = widget.isSecondary
+        ? AppColors.borderStrong
+        : (isInteractive ? AppColors.accentDark : const Color(0xFFA3C095));
+    final Color textColor =
+        widget.isSecondary ? AppColors.headingWhite : AppColors.onAccent;
+
+    return GestureDetector(
+      onTapDown: (_) {
+        if (isInteractive) setState(() => _isPressed = true);
+      },
+      onTapUp: (_) {
+        if (isInteractive) {
+          setState(() => _isPressed = false);
+          widget.onPressed!();
+        }
+      },
+      onTapCancel: () {
+        if (isInteractive) setState(() => _isPressed = false);
+      },
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: Stack(
+          children: [
+            // Lip / 3D base.
+            Positioned.fill(
+              top: lip,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: lipColor,
+                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF8A6A48).withValues(alpha: 0.18),
+                      offset: const Offset(0, 4),
+                      blurRadius: 8,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 80),
+              left: 0,
+              right: 0,
+              top: pressed ? lip : 0,
+              bottom: pressed ? 0 : lip,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(widget.height / 2),
+                  border: widget.isSecondary
+                      ? Border.all(color: AppColors.borderStrong, width: 1.5)
+                      : null,
+                  gradient: widget.isSecondary || !isInteractive
+                      ? null
+                      : LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color.lerp(fill, Colors.white, 0.18)!,
+                            fill,
+                          ],
+                        ),
+                ),
+                child: _label(textColor, 20),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (AppColors.isLight) return _buildCafe(context);
     final themeColor = widget.isSecondary
         ? const Color(0xFF808080)
         : AppColors.accent;
@@ -91,17 +207,7 @@ class _TangibleButtonState extends State<TangibleButton> {
             ],
           ),
           alignment: Alignment.center,
-          child: Text(
-            AppColors.caps(widget.text),
-            style: TextStyle(
-              fontFamily: AppColors.font,
-              color: textColor,
-              fontSize:
-                  18, // slightly larger font size for BebasNeue because it's narrower
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.5,
-            ),
-          ),
+          child: _label(textColor, 18),
         ),
       ),
     );

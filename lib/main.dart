@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/services/hive_service.dart';
 import 'package:watersort/l10n/app_localizations.dart';
+import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/theme/app_theme.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/views/home_view.dart';
@@ -15,9 +16,6 @@ void main() async {
   final hiveService = HiveService();
   await hiveService.init();
 
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-  ));
 
   runApp(
     ProviderScope(
@@ -37,6 +35,8 @@ class WaterSortApp extends ConsumerWidget {
     final localeCode = ref.watch(
       homeViewModelProvider.select((state) => state.localeCode),
     );
+    // Rebuild the MaterialApp theme when the theme pack changes.
+    ref.watch(homeViewModelProvider.select((state) => state.activeTheme));
 
     return MaterialApp(
       locale: localeCode != null ? Locale(localeCode) : null,
@@ -50,6 +50,16 @@ class WaterSortApp extends ConsumerWidget {
       theme: AppTheme.dark,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness:
+              AppColors.isLight ? Brightness.dark : Brightness.light,
+          statusBarBrightness:
+              AppColors.isLight ? Brightness.light : Brightness.dark,
+        ),
+        child: child!,
+      ),
       home: const HomeView(),
       debugShowCheckedModeBanner: false,
     );

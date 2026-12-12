@@ -5,7 +5,16 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get dark => ThemeData(
-    brightness: Brightness.dark,
+    brightness: AppColors.isLight ? Brightness.light : Brightness.dark,
+    colorScheme: AppColors.isLight
+        ? ColorScheme.light(
+            primary: AppColors.accent,
+            onPrimary: AppColors.onAccent,
+            secondary: AppColors.accent,
+            surface: AppColors.dialogBg,
+            onSurface: AppColors.headingWhite,
+          )
+        : null,
     scaffoldBackgroundColor: AppColors.bg, // Deep Off-Black (#121212)
     fontFamily: AppColors.font, // Set default fallback font family globally
     appBarTheme: AppBarTheme(
@@ -19,7 +28,7 @@ class AppTheme {
         color: AppColors.headingWhite, // Solid White (#FFFFFF)
         letterSpacing: 1.0,
       ),
-      iconTheme: IconThemeData(color: Colors.white),
+      iconTheme: IconThemeData(color: AppColors.headingWhite),
     ),
     dividerTheme: DividerThemeData(
       color: AppColors.gridLines, // Faint Charcoal (#222222)

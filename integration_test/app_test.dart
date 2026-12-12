@@ -40,10 +40,10 @@ void main() {
     ));
     await idle(tester, 1000);
 
-    await tester.tap(find.text('START GAME'));
+    await tester.tap(find.text('Start Game'));
     await idle(tester, 1000);
     await waitForGame(tester);
-    expect(find.text('LEVEL 1'), findsOneWidget);
+    expect(find.text('Level 1'), findsOneWidget);
 
     final start = gameState(tester).level!.tubes;
     final plan = LevelSolver.solveSync(start)!;
@@ -54,7 +54,7 @@ void main() {
     expect(gameState(tester).moveCount, 1);
     expect(gameState(tester).level!.tubes, isNot(start));
     await idle(tester);
-    await tester.tap(find.text('UNDO'));
+    await tester.tap(find.text('Undo'));
     await idle(tester, 500);
     expect(gameState(tester).level!.tubes, start);
     expect(gameState(tester).canUndo, isFalse);
@@ -62,8 +62,8 @@ void main() {
     // Add the one extra tube this level allows.
     await tester.tap(find.byIcon(Icons.add_box_outlined));
     await idle(tester, 800);
-    expect(find.text('ADD EMPTY TUBE?'), findsOneWidget);
-    await tester.tap(find.text('YES'));
+    expect(find.text('Add Empty Tube?'), findsOneWidget);
+    await tester.tap(find.text('Yes'));
     await idle(tester, 800);
     expect(gameOf(tester).tubes, hasLength(start.length + 1));
     expect(gameState(tester).canAddTube, isFalse);
@@ -77,7 +77,7 @@ void main() {
     expect(gameState(tester).isComplete, isTrue);
 
     await idle(tester, 4000);
-    expect(find.text('LEVEL COMPLETE!'), findsOneWidget);
+    expect(find.text('Level Complete!'), findsOneWidget);
 
     // Take the app down and make sure nothing (e.g. a sound player that was
     // never released) keeps scheduling frames.

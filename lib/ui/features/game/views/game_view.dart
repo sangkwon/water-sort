@@ -103,14 +103,31 @@ class _GameViewState extends ConsumerState<GameView> {
   Widget _buildAddTubeButton(GameViewModelState state) {
     final l10n = AppLocalizations.of(context)!;
     final enabled = state.canAddTube;
-    final color = enabled ? AppColors.accent : AppColors.subtext.withValues(alpha: 0.35);
+    final cafe = AppColors.isLight;
+    final color = cafe
+        ? (enabled ? Colors.white : AppColors.subtext.withValues(alpha: 0.6))
+        : (enabled ? AppColors.accent : AppColors.subtext.withValues(alpha: 0.35));
     final wait = state.extraTubeCharges < ExtraTubeCharges.max ? state.nextExtraTubeIn : null;
 
     return GestureDetector(
       onTap: _onAddTubePressed,
       behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
+      child: Container(
+        padding: cafe
+            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 7)
+            : const EdgeInsets.all(4.0),
+        decoration: cafe
+            ? BoxDecoration(
+                color: enabled ? AppColors.accent : AppColors.border,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: enabled ? AppColors.accentDark : AppColors.borderStrong,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              )
+            : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -124,8 +141,10 @@ class _GameViewState extends ConsumerState<GameView> {
                   size: const Size(7, 17),
                   painter: _ChargeBottlePainter(
                     available: i < state.extraTubeCharges,
-                    color: AppColors.accent,
-                    emptyColor: AppColors.subtext.withValues(alpha: 0.35),
+                    color: cafe ? Colors.white : AppColors.accent,
+                    emptyColor: cafe
+                        ? Colors.white.withValues(alpha: 0.35)
+                        : AppColors.subtext.withValues(alpha: 0.35),
                   ),
                 ),
               ),
@@ -137,7 +156,7 @@ class _GameViewState extends ConsumerState<GameView> {
                   fontFamily: AppColors.font,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.subtext,
+                  color: cafe ? color : AppColors.subtext,
                   letterSpacing: 0.6,
                 ),
               ),
@@ -278,10 +297,10 @@ class _GameViewState extends ConsumerState<GameView> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E1E24).withValues(alpha: 0.8),
+                  color: AppColors.themed(const Color(0xFF1E1E24)).withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: const Color(0xFF2E2E3A),
+                    color: AppColors.themed(const Color(0xFF2E2E3A)),
                     width: 1.2,
                   ),
                 ),
@@ -291,12 +310,12 @@ class _GameViewState extends ConsumerState<GameView> {
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(4.0),
                         child: Icon(
                           Icons.arrow_back_ios_new_rounded,
                           size: 18,
-                          color: Colors.white,
+                          color: AppColors.headingWhite,
                         ),
                       ),
                     ),
@@ -308,12 +327,12 @@ class _GameViewState extends ConsumerState<GameView> {
                     GestureDetector(
                       onTap: _showRestartConfirmationDialog,
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.all(4.0),
                         child: Icon(
                           Icons.refresh_rounded,
                           size: 20,
-                          color: Colors.white,
+                          color: AppColors.headingWhite,
                         ),
                       ),
                     ),
@@ -369,10 +388,10 @@ class _GameViewState extends ConsumerState<GameView> {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1E24).withValues(alpha: 0.8),
+          color: AppColors.themed(const Color(0xFF1E1E24)).withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: const Color(0xFF2E2E3A),
+            color: AppColors.themed(const Color(0xFF2E2E3A)),
             width: 1.2,
           ),
         ),
@@ -451,16 +470,16 @@ class _GameViewState extends ConsumerState<GameView> {
                   verticalOffset: 16,
                   showDuration: const Duration(seconds: 2),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  textStyle: const TextStyle(
-                    color: Colors.white,
+                  textStyle: TextStyle(
+                    color: AppColors.headingWhite,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2A2A38),
+                    color: AppColors.themed(const Color(0xFF2A2A38)),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: const Color(0xFF3E3E4E),
+                      color: AppColors.themed(const Color(0xFF3E3E4E)),
                       width: 1,
                     ),
                   ),
@@ -611,11 +630,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -633,7 +652,7 @@ class _GameViewState extends ConsumerState<GameView> {
                       Icons.star_rounded,
                       color: isFilled
                           ? AppColors.accent
-                          : const Color(0xFF333333),
+                          : AppColors.themed(const Color(0xFF333333)),
                       size: index == 1 ? 54 : 44,
                     ),
                   );
@@ -742,11 +761,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -837,11 +856,11 @@ class _GameViewState extends ConsumerState<GameView> {
       // the toolbar's undo/restart stay available.
       barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -940,11 +959,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -1030,11 +1049,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: true,
       builder: (_) => Dialog(
-        backgroundColor: const Color(0xFF181818),
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF222222), width: 1.0),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
