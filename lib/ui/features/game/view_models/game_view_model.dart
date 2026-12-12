@@ -17,6 +17,25 @@ class MoveSnapshot {
   final int moveCount;
 }
 
+/// A committed pour, emitted so the game view can animate it.
+/// The move is applied to the level immediately; the animation is visual only,
+/// so several pours can be in flight at the same time.
+@immutable
+class PourEvent {
+  const PourEvent({
+    required this.id,
+    required this.fromIndex,
+    required this.toIndex,
+    required this.color,
+    required this.count,
+  });
+  final int id;
+  final int fromIndex;
+  final int toIndex;
+  final Color color;
+  final int count;
+}
+
 @immutable
 class GameViewModelState {
   const GameViewModelState({
@@ -24,8 +43,7 @@ class GameViewModelState {
     this.isLoading = false,
     this.isComplete = false,
     this.selectedTubeIndex,
-    this.pouringFromIndex,
-    this.pouringToIndex,
+    this.lastPour,
     this.moveCount = 0,
     this.error,
     this.isRandomMode = false,
@@ -56,8 +74,7 @@ class GameViewModelState {
   final bool isLoading;
   final bool isComplete;
   final int? selectedTubeIndex;
-  final int? pouringFromIndex;
-  final int? pouringToIndex;
+  final PourEvent? lastPour;
   final int moveCount;
   final String? error;
   final bool isRandomMode;
@@ -83,7 +100,7 @@ class GameViewModelState {
   final bool isHolidayModeEnabled;
   final bool isSolving;
 
-  bool get canUndo => moveHistory.isNotEmpty && !isComplete && !isTimeOut && pouringFromIndex == null;
+  bool get canUndo => moveHistory.isNotEmpty && !isComplete && !isTimeOut;
 
 
   GameViewModelState copyWith({
@@ -91,8 +108,7 @@ class GameViewModelState {
     bool? isLoading,
     bool? isComplete,
     int? Function()? selectedTubeIndex,
-    int? Function()? pouringFromIndex,
-    int? Function()? pouringToIndex,
+    PourEvent? Function()? lastPour,
     int? moveCount,
     String? error,
     bool? isRandomMode,
@@ -124,10 +140,7 @@ class GameViewModelState {
       isComplete: isComplete ?? this.isComplete,
       selectedTubeIndex:
           selectedTubeIndex != null ? selectedTubeIndex() : this.selectedTubeIndex,
-      pouringFromIndex:
-          pouringFromIndex != null ? pouringFromIndex() : this.pouringFromIndex,
-      pouringToIndex:
-          pouringToIndex != null ? pouringToIndex() : this.pouringToIndex,
+      lastPour: lastPour != null ? lastPour() : this.lastPour,
       moveCount: moveCount ?? this.moveCount,
       error: error,
       isRandomMode: isRandomMode ?? this.isRandomMode,
@@ -493,7 +506,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   }
 
   void selectTube(int index) {
-    if (state.isComplete || state.isTimeOut || state.level == null || state.pouringFromIndex != null) return;
+    if (state.isComplete || state.isTimeOut || state.level == null) return;
 
     if (state.hintFromIndex != null || state.hintToIndex != null) {
       state = state.copyWith(
@@ -528,26 +541,18 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     }
   }
 
+  int _pourSeq = 0;
+
+  /// Applies the pour to the level immediately. Animation (if enabled) is
+  /// driven by the game view from [GameViewModelState.lastPour], so input stays
+  /// open and further pours can start while earlier ones are still animating.
   Future<void> _pourWater(int fromIndex, int toIndex) async {
     if (state.level == null) return;
-    HapticFeedback.mediumImpact();
-    state = state.copyWith(
-      pouringFromIndex: () => fromIndex,
-      pouringToIndex: () => toIndex,
-    );
-    if (state.isInstantPouringEnabled) {
-      await completePendingPour();
-    }
-  }
-
-  Future<void> completePendingPour() async {
-    if (state.pouringFromIndex == null || state.pouringToIndex == null || state.level == null) return;
-    final fromIndex = state.pouringFromIndex!;
-    final toIndex = state.pouringToIndex!;
 
     final fromTube = state.level!.tubes[fromIndex];
     final toTube = state.level!.tubes[toIndex];
-    final colorToMove = fromTube.topColor!;
+    final colorToMove = fromTube.topColor;
+    if (colorToMove == null) return;
 
     int countToMove = 0;
     for (int i = fromTube.colors.length - 1; i >= 0; i--) {
@@ -562,13 +567,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final pourCount = countToMove.clamp(0, availableSpace);
 
     if (pourCount == 0) {
-      state = state.copyWith(
-        selectedTubeIndex: () => null,
-        pouringFromIndex: () => null,
-        pouringToIndex: () => null,
-      );
+      state = state.copyWith(selectedTubeIndex: () => null);
       return;
     }
+
+    HapticFeedback.mediumImpact();
 
     final snapshot = MoveSnapshot(
       tubes: state.level!.tubes.map((t) => Tube(colors: List<Color>.from(t.colors), capacity: t.capacity)).toList(),
@@ -587,36 +590,41 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final newLevel = state.level!.copyWith(tubes: newTubes);
     final isComplete = newLevel.isComplete;
 
-      if (isComplete) {
-        _timer?.cancel();
-        HapticFeedback.heavyImpact();
-      }
+    if (isComplete) {
+      _timer?.cancel();
+      HapticFeedback.heavyImpact();
+    }
 
-      if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
-        final expectedMove = _cachedSolution!.first;
-        if (expectedMove.fromIndex == fromIndex && expectedMove.toIndex == toIndex) {
-          _cachedSolution!.removeAt(0);
-        } else {
-          _cachedSolution = null;
-        }
-      }
-
-      state = state.copyWith(
-        level: newLevel,
-        moveCount: state.moveCount + 1,
-        selectedTubeIndex: () => null,
-        pouringFromIndex: () => null,
-        pouringToIndex: () => null,
-        isComplete: isComplete,
-        moveHistory: [...state.moveHistory, snapshot],
-      );
-
-      _saveCurrentState();
-
-      if (isComplete) {
-        await completeLevel();
+    if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
+      final expectedMove = _cachedSolution!.first;
+      if (expectedMove.fromIndex == fromIndex && expectedMove.toIndex == toIndex) {
+        _cachedSolution!.removeAt(0);
+      } else {
+        _cachedSolution = null;
       }
     }
+
+    state = state.copyWith(
+      level: newLevel,
+      moveCount: state.moveCount + 1,
+      selectedTubeIndex: () => null,
+      lastPour: () => PourEvent(
+        id: ++_pourSeq,
+        fromIndex: fromIndex,
+        toIndex: toIndex,
+        color: colorToMove,
+        count: pourCount,
+      ),
+      isComplete: isComplete,
+      moveHistory: [...state.moveHistory, snapshot],
+    );
+
+    _saveCurrentState();
+
+    if (isComplete) {
+      await completeLevel();
+    }
+  }
 
     Future<void> completeLevel() async {
       if (state.level == null || !state.isComplete || state.isProgressSaved) return;
