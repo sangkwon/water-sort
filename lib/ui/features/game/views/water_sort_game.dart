@@ -618,6 +618,13 @@ class TubeComponent extends PositionComponent {
   }
 
   bool _wasSelected = false;
+
+  /// 0..1 progress of the "closed lid" shown on a completed tube.
+  double _capProgress = 0.0;
+
+  bool get _showsCap =>
+      tube.isSolved && !tube.isEmpty && incomingPours.isEmpty && outgoingPours.isEmpty;
+
   double sloshDisplacement = 0.0;
   double sloshVelocity = 0.0;
   ui.Picture? _frostPicture;
@@ -648,6 +655,12 @@ class TubeComponent extends PositionComponent {
     final double clampedDt = dt.clamp(0.0, 0.033);
     super.update(clampedDt);
     time += clampedDt;
+
+    if (_showsCap) {
+      _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
+    } else {
+      _capProgress = 0.0;
+    }
 
     if (isInstantPouringEnabled) {
       sloshVelocity = 0.0;
@@ -745,6 +758,11 @@ class TubeComponent extends PositionComponent {
       _borderPaint
         ..color = const Color(0xFF4CAF50)
         ..strokeWidth = glowBorderWidth;
+    } else if (_capProgress > 0) {
+      // Completed tube: tint the outline with its color.
+      _borderPaint
+        ..color = Color.lerp(const Color(0xFF2E2E38), tube.colors.first, _capProgress)!
+        ..strokeWidth = 2.4;
     } else {
       _borderPaint
         ..color = const Color(0xFF2E2E38)
@@ -770,6 +788,71 @@ class TubeComponent extends PositionComponent {
 
     canvas.drawRRect(outerRRect, _borderPaint);
 
+    if (_capProgress > 0) {
+      _renderCap(canvas);
+    } else {
+      _renderRim(canvas);
+    }
+
+    _renderHintArrow(canvas);
+  }
+
+  /// Closed lid on a completed tube: drops onto the mouth as it completes.
+  void _renderCap(Canvas canvas) {
+    final double t = Curves.easeOutBack.transform(_capProgress);
+    final Color base = tube.colors.first;
+    final Color dark = Color.lerp(base, const Color(0xFF000000), 0.45)!;
+    final Color light = Color.lerp(base, const Color(0xFFFFFFFF), 0.45)!;
+    final double alpha = _capProgress.clamp(0.0, 1.0);
+    final double drop = (1.0 - t) * -16.0;
+    const double capH = 11.0;
+    final double plugW = size.x - 6.0;
+
+    canvas.save();
+    canvas.translate(0, drop);
+
+    // Plug sitting inside the mouth.
+    final plug = RRect.fromRectAndRadius(
+      Rect.fromLTWH((size.x - plugW) / 2, 0, plugW, 6.0),
+      const Radius.circular(1.5),
+    );
+    canvas.drawRRect(plug, Paint()..color = dark.withValues(alpha: alpha));
+
+    // Lid on top of the rim.
+    final lid = RRect.fromRectAndRadius(
+      Rect.fromLTRB(-3.5, -capH + 1.0, size.x + 3.5, 2.5),
+      const Radius.circular(4.0),
+    );
+    canvas.drawRRect(
+      lid,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, -capH + 1.0),
+          const Offset(0, 2.5),
+          [light.withValues(alpha: alpha), base.withValues(alpha: alpha), dark.withValues(alpha: alpha)],
+          [0.0, 0.45, 1.0],
+        ),
+    );
+    canvas.drawRRect(
+      lid,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = dark.withValues(alpha: alpha),
+    );
+    // Shine.
+    canvas.drawLine(
+      Offset(1.0, -capH + 4.0),
+      Offset(size.x * 0.45, -capH + 4.0),
+      Paint()
+        ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.55 * alpha)
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.restore();
+  }
+
+  void _renderRim(Canvas canvas) {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),
@@ -794,7 +877,9 @@ class TubeComponent extends PositionComponent {
       ),
       rimBorderPaint,
     );
+  }
 
+  void _renderHintArrow(Canvas canvas) {
     if (isHintSource) {
       final pulse = math.sin(time * 6.0);
       final arrowPaint = Paint()
