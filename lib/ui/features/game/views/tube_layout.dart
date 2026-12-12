@@ -10,6 +10,7 @@ class TubeLayout {
     required this.spacingX,
     required this.spacingY,
     required this.startY,
+    this.gridColumns,
   });
 
   final List<int> rowCounts;
@@ -18,8 +19,25 @@ class TubeLayout {
   final double spacingX;
   final double spacingY;
   final double startY;
+  /// Width of the grid in tubes, when it is wider than any row (a slot is
+  /// kept free for an empty tube). Use [columns].
+  final int? gridColumns;
 
-  int get columns => rowCounts.reduce(math.max);
+  int get columns => gridColumns ?? rowCounts.reduce(math.max);
+
+  /// Left edge of every row: the grid is centred and rows are left-aligned.
+  double startX(double boardWidth) =>
+      (boardWidth - (columns * tubeWidth + (columns - 1) * spacingX)) / 2;
+
+  TubeLayout withRows(List<int> rows, int columns) => TubeLayout(
+        rowCounts: rows,
+        tubeWidth: tubeWidth,
+        tubeHeight: tubeHeight,
+        spacingX: spacingX,
+        spacingY: spacingY,
+        startY: startY,
+        gridColumns: columns,
+      );
 }
 
 /// Tubes are drawn a little smaller than the largest size that fits, so the
@@ -29,10 +47,19 @@ const double kTubeScale = 0.9;
 /// Lays out [tubeCount] tubes in a [width] x [height] board.
 ///
 /// [extraTubes] is how many of them are empty tubes the player added during
-/// the level (they are the last ones). Those must not reshuffle the board
-/// (issue #29): the level's own tubes are laid out as usual, the column count
-/// is kept, and the added tubes fill the last row's free slots or start a new
-/// row. Tubes only get smaller when a new row needs the room.
+/// the level (they are the last ones). Adding one must not reshuffle the
+/// board (issues #29, #32).
+///
+/// [reservedSlots] is how many empty tubes the player may add in a level.
+/// The level's own tubes are laid out as if those tubes were already there,
+/// so an added tube drops into a slot kept free for it (#32): 10 tubes are
+/// laid out as 4+4+3 slots and drawn 4+4+2. A reservation is skipped when it
+/// would cost the board a row (4 tubes stay in one row instead of 3+2).
+///
+/// Added tubes beyond the reserved slots keep the column count and fill the
+/// last row's free slots or start a new row; only then do tubes shrink.
+///
+/// Rows are drawn left-aligned inside a centred grid that is [columns] wide.
 TubeLayout computeTubeLayout({
   required double width,
   required double height,
@@ -42,66 +69,82 @@ TubeLayout computeTubeLayout({
   required String tubeSize,
   required bool isLight,
   int extraTubes = 0,
+  int reservedSlots = 0,
 }) {
   final int extra = extraTubes.clamp(0, math.max(0, tubeCount - 1));
-  if (extra > 0) {
-    final base = computeTubeLayout(
-      width: width,
-      height: height,
-      tubeCount: tubeCount - extra,
-      capacity: capacity,
-      colorCount: colorCount,
-      tubeSize: tubeSize,
-      isLight: isLight,
-    );
-    final cols = base.columns;
-    final rows = [...base.rowCounts];
-    for (int i = 0; i < extra; i++) {
-      if (rows.last < cols) {
-        rows[rows.length - 1]++;
-      } else {
-        rows.add(1);
-      }
+  final int own = tubeCount - extra;
+
+  TubeLayout fit(List<List<int>> candidates) => _fit(
+        candidates: candidates,
+        width: width,
+        height: height,
+        capacity: capacity,
+        colorCount: colorCount,
+        tubeSize: tubeSize,
+        isLight: isLight,
+      );
+
+  final base = fit([for (final r in _candidateRowCounts(own, capacity)) _evenRows(own, r)]);
+
+  // Slots for the level's own tubes plus the reserved ones, in as many rows
+  // as the level needs on its own.
+  List<int> slots = base.rowCounts;
+  TubeLayout layout = base;
+  final int reserve = math.max(0, reservedSlots);
+  if (reserve > 0) {
+    final rows = base.rowCounts.length;
+    // One row holds at most 4 tubes; past that the reservation would need a
+    // second row, so skip it. Larger boards keep their row count.
+    if (rows > 1 || _candidateRowCounts(own + reserve, capacity).first == 1) {
+      slots = _evenRows(own + reserve, rows);
+      layout = fit([slots]);
     }
-    return _fit(
-      candidates: [rows],
-      width: width,
-      height: height,
-      capacity: capacity,
-      colorCount: colorCount,
-      tubeSize: tubeSize,
-      isLight: isLight,
-    );
   }
 
-  final List<int> candidateRows = [];
-  if (tubeCount <= 4) {
-    candidateRows.add(1);
-  } else if (tubeCount <= 8) {
-    candidateRows.addAll([2, capacity >= 6 ? 3 : 2]);
-  } else if (tubeCount <= 12) {
-    candidateRows.addAll([2, 3]);
-  } else if (tubeCount <= 16) {
-    candidateRows.addAll([3, 4]);
-  } else {
-    candidateRows.addAll([4, 5]);
+  // Fill the slots in order; tubes past them top up the last row to the grid
+  // width, then start new rows of the same width.
+  final cols = slots.reduce(math.max);
+  final rowCounts = <int>[];
+  int left = tubeCount;
+  for (final s in slots) {
+    if (left <= 0) break;
+    final n = math.min(s, left);
+    rowCounts.add(n);
+    left -= n;
+  }
+  if (left > 0 && rowCounts.isNotEmpty) {
+    final n = math.min(cols - rowCounts.last, left);
+    rowCounts[rowCounts.length - 1] += n;
+    left -= n;
+  }
+  while (left > 0) {
+    final n = math.min(cols, left);
+    rowCounts.add(n);
+    left -= n;
   }
 
-  List<int> evenRows(int r) {
-    final base = tubeCount ~/ r;
-    final rem = tubeCount % r;
-    return List.generate(r, (i) => base + (i < rem ? 1 : 0));
+  if (rowCounts.length > slots.length) {
+    // A new row is needed: refit with the full grid so it still fits.
+    final grid = [...slots, ...List.filled(rowCounts.length - slots.length, cols)];
+    final fitted = fit([grid]);
+    return fitted.withRows(rowCounts, cols);
   }
+  return layout.withRows(rowCounts, cols);
+}
 
-  return _fit(
-    candidates: [for (final r in candidateRows) evenRows(r)],
-    width: width,
-    height: height,
-    capacity: capacity,
-    colorCount: colorCount,
-    tubeSize: tubeSize,
-    isLight: isLight,
-  );
+List<int> _candidateRowCounts(int tubeCount, int capacity) {
+  if (tubeCount <= 4) return [1];
+  if (tubeCount <= 8) return [2, capacity >= 6 ? 3 : 2];
+  if (tubeCount <= 12) return [2, 3];
+  if (tubeCount <= 16) return [3, 4];
+  return [4, 5];
+}
+
+/// [tubeCount] tubes in [rows] rows; leftovers go to the top rows.
+List<int> _evenRows(int tubeCount, int rows) {
+  final base = tubeCount ~/ rows;
+  final rem = tubeCount % rows;
+  return List.generate(rows, (i) => base + (i < rem ? 1 : 0));
 }
 
 TubeLayout _fit({
