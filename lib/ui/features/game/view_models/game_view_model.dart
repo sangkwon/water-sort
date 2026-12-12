@@ -38,6 +38,15 @@ class PourEvent {
   final int count;
 }
 
+/// A tap that was refused (e.g. on a completed, capped tube), emitted so the
+/// game view can play the error feedback.
+@immutable
+class BlockedTapEvent {
+  const BlockedTapEvent({required this.id, required this.tubeIndex});
+  final int id;
+  final int tubeIndex;
+}
+
 @immutable
 class GameViewModelState {
   const GameViewModelState({
@@ -46,6 +55,7 @@ class GameViewModelState {
     this.isComplete = false,
     this.selectedTubeIndex,
     this.lastPour,
+    this.lastBlockedTap,
     this.isStuck = false,
     this.extraTubesAdded = 0,
     this.extraTubeCharges = ExtraTubeCharges.max,
@@ -81,6 +91,7 @@ class GameViewModelState {
   final bool isComplete;
   final int? selectedTubeIndex;
   final PourEvent? lastPour;
+  final BlockedTapEvent? lastBlockedTap;
 
   /// No useful move is left (see [isLevelStuck]).
   final bool isStuck;
@@ -134,6 +145,7 @@ class GameViewModelState {
     bool? isComplete,
     int? Function()? selectedTubeIndex,
     PourEvent? Function()? lastPour,
+    BlockedTapEvent? Function()? lastBlockedTap,
     bool? isStuck,
     int? extraTubesAdded,
     int? extraTubeCharges,
@@ -170,6 +182,7 @@ class GameViewModelState {
       selectedTubeIndex:
           selectedTubeIndex != null ? selectedTubeIndex() : this.selectedTubeIndex,
       lastPour: lastPour != null ? lastPour() : this.lastPour,
+      lastBlockedTap: lastBlockedTap != null ? lastBlockedTap() : this.lastBlockedTap,
       isStuck: isStuck ?? this.isStuck,
       extraTubesAdded: extraTubesAdded ?? this.extraTubesAdded,
       extraTubeCharges: extraTubeCharges ?? this.extraTubeCharges,
@@ -557,8 +570,22 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     return toTube.canReceive(colorToMove);
   }
 
+  int _blockedTapSeq = 0;
+
   void selectTube(int index) {
     if (state.isComplete || state.isTimeOut || state.level == null) return;
+    if (index < 0 || index >= state.level!.tubes.length) return;
+
+    // A completed (capped) tube can't be picked up or poured into: refuse the
+    // tap with error feedback and leave the current selection as it is.
+    final tapped = state.level!.tubes[index];
+    if (tapped.isSolved && !tapped.isEmpty) {
+      HapticFeedback.heavyImpact();
+      state = state.copyWith(
+        lastBlockedTap: () => BlockedTapEvent(id: ++_blockedTapSeq, tubeIndex: index),
+      );
+      return;
+    }
 
     if (state.hintFromIndex != null || state.hintToIndex != null) {
       state = state.copyWith(
