@@ -319,12 +319,15 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       final double maxSpacingX = maxCols <= 3 ? 24.0 : 18.0;
       final double spacingY = (r >= 4 || containerHeight < 600) ? 8.0 : 12.0;
 
+      // Few columns: let tubes grow so small levels don't float in empty space.
+      final double widthBoost = maxCols <= 3 ? 1.6 : (maxCols == 4 ? 1.3 : 1.0);
+
       final maxWFromWidth = (availW - (maxCols - 1) * minSpacingX) / maxCols;
       final maxHFromHeight = (availH - (r - 1) * spacingY) / r;
 
       for (double ar = targetAspectRatio; ar >= minAspectRatio; ar -= 0.05) {
         double w = math.min(maxWFromWidth, maxHFromHeight / ar);
-        w = w.clamp(18.0, maxAllowedWidth);
+        w = w.clamp(18.0, maxAllowedWidth * widthBoost);
         double h = (w * ar).clamp(18.0 * ar, maxHFromHeight);
         w = h / ar;
 
