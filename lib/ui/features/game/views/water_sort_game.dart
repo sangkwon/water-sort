@@ -714,6 +714,12 @@ class TubeComponent extends PositionComponent {
     final double bottomRadius = size.x / 2;
     const double topRadius = 6.0;
     final double borderWidth = AppColors.isLight ? 2.4 : 1.8;
+    // Cafe theme draws the tube as a 3D glass cylinder (#53).
+    final bool glass3d = AppColors.isLight;
+    // Liquid sits inside the glass wall, so the wall thickness shows.
+    final double innerInset = glass3d ? 3.6 : borderWidth;
+
+    if (glass3d) _renderShelfShadow(canvas);
 
     final RRect outerRRect = RRect.fromRectAndCorners(
       Rect.fromLTWH(0, 0, size.x, size.y),
@@ -722,19 +728,32 @@ class TubeComponent extends PositionComponent {
       topLeft: const Radius.circular(topRadius),
       topRight: const Radius.circular(topRadius),
     );
-    _tubeBgPaint.color = AppColors.isLight
-        ? const Color(0xFFFFFFFF).withValues(alpha: 0.55)
-        : const Color(0xFF16161C).withValues(alpha: 0.85);
+    if (glass3d) {
+      // Glass cylinder: edges darker than the middle.
+      _tubeBgPaint.shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(size.x, 0),
+        const [Color(0x99E9DCC8), Color(0x66FFFFFF), Color(0x80FFFFFF), Color(0xA0E2D2BA)],
+        const [0.0, 0.3, 0.7, 1.0],
+      );
+    } else {
+      _tubeBgPaint
+        ..shader = null
+        ..color = AppColors.isLight
+            ? const Color(0xFFFFFFFF).withValues(alpha: 0.55)
+            : const Color(0xFF16161C).withValues(alpha: 0.85);
+    }
     canvas.drawRRect(outerRRect, _tubeBgPaint);
 
+    final RRect innerRRect = RRect.fromRectAndCorners(
+      Rect.fromLTWH(innerInset, innerInset, size.x - innerInset * 2, size.y - innerInset * 2),
+      bottomLeft: Radius.circular(bottomRadius - innerInset),
+      bottomRight: Radius.circular(bottomRadius - innerInset),
+      topLeft: Radius.circular(math.max(0.0, topRadius - innerInset)),
+      topRight: Radius.circular(math.max(0.0, topRadius - innerInset)),
+    );
     canvas.save();
-    canvas.clipRRect(RRect.fromRectAndCorners(
-      Rect.fromLTWH(borderWidth, borderWidth, size.x - borderWidth * 2, size.y - borderWidth * 2),
-      bottomLeft: Radius.circular(bottomRadius - borderWidth),
-      bottomRight: Radius.circular(bottomRadius - borderWidth),
-      topLeft: Radius.circular(topRadius - borderWidth),
-      topRight: Radius.circular(topRadius - borderWidth),
-    ));
+    canvas.clipRRect(innerRRect);
 
     _renderLiquid(canvas);
     if (_frostProgress <= 0.0) {
@@ -746,7 +765,7 @@ class TubeComponent extends PositionComponent {
       canvas.restore();
     }
     _renderBubbles(canvas);
-    _renderHighlights(canvas);
+    if (!glass3d) _renderHighlights(canvas);
 
     if (_frostProgress >= 1.0) {
       _renderIceFrostOverlay(canvas);
@@ -757,6 +776,8 @@ class TubeComponent extends PositionComponent {
     }
 
     canvas.restore();
+
+    if (glass3d) _renderGlass3d(canvas, outerRRect, innerRRect);
 
     final glowBorderWidth = isSelected || isHintSource || isHintTarget ? 2.8 : borderWidth;
     final Color idleBorder = AppColors.isLight ? _cafeGlassBorder : const Color(0xFF2E2E38);
@@ -814,9 +835,9 @@ class TubeComponent extends PositionComponent {
     canvas.drawRRect(outerRRect, _borderPaint);
 
     if (_capProgress > 0) {
-      _renderCap(canvas);
+      glass3d ? _renderCork3d(canvas) : _renderCap(canvas);
     } else {
-      _renderRim(canvas);
+      glass3d ? _renderRim3d(canvas) : _renderRim(canvas);
     }
 
     _renderHintArrow(canvas);
@@ -993,7 +1014,7 @@ class TubeComponent extends PositionComponent {
       path.lineTo(size.x, rightY);
 
       if (i == maxSegmentsToDraw - 1) {
-        if (isInstantPouringEnabled) {
+        if (isInstantPouringEnabled || AppColors.isLight) {
           for (double x = size.x; x >= 0; x -= 2) {
             final double t = x / size.x;
             final double targetBaseY = leftY + (rightY - leftY) * t;
@@ -1028,7 +1049,260 @@ class TubeComponent extends PositionComponent {
         ).createShader(Rect.fromLTRB(0, topY, size.x, bottomY));
 
       canvas.drawPath(path, paint);
+
+      if (AppColors.isLight && i == maxSegmentsToDraw - 1) {
+        _renderLiquidSurface(canvas, color, leftY, rightY);
+      }
     }
+  }
+
+  /// Top of the liquid seen from slightly above: an ellipse, tilted with the
+  /// slosh, so the liquid reads as a cylinder (Cafe theme).
+  void _renderLiquidSurface(Canvas canvas, Color color, double leftY, double rightY) {
+    final double w = size.x;
+    final double h = math.min(w * 0.3, 11.0);
+    final double cy = (leftY + rightY) / 2;
+    canvas.save();
+    canvas.translate(w / 2, cy);
+    canvas.rotate(math.atan2(rightY - leftY, w));
+    final Rect oval = Rect.fromCenter(center: Offset.zero, width: w, height: h);
+    final Color top = Color.alphaBlend(Colors.white.withValues(alpha: 0.30), color);
+    final Color far = Color.alphaBlend(Colors.black.withValues(alpha: 0.08), color);
+    canvas.drawOval(
+      oval,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, -h / 2),
+          Offset(0, h / 2),
+          [far, top],
+        ),
+    );
+    canvas.drawOval(
+      oval.deflate(0.6),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = Colors.white.withValues(alpha: 0.35),
+    );
+    canvas.restore();
+  }
+
+  /// Soft contact shadow on the shelf; stays on the shelf when the tube lifts.
+  void _renderShelfShadow(Canvas canvas) {
+    final double dx = originalPosition.x - position.x;
+    final double dy = originalPosition.y - position.y;
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(size.x / 2 + dx, size.y - 1.0 + dy),
+        width: size.x * 1.15,
+        height: 7.0,
+      ),
+      Paint()
+        ..color = const Color(0x40704A28)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+  }
+
+  /// Glass wall, reflections and bottom shine on top of the liquid.
+  void _renderGlass3d(Canvas canvas, RRect outer, RRect inner) {
+    canvas.save();
+    canvas.clipRRect(outer);
+
+    // Inner face of the wall.
+    canvas.drawRRect(
+      inner,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = Colors.white.withValues(alpha: 0.55),
+    );
+
+    final double w = size.x;
+    final double bottomRadius = w / 2;
+
+    // Main highlight streak on the left.
+    final double sx = w * 0.17;
+    final double sw = math.max(3.0, w * 0.11);
+    final Rect streak = Rect.fromLTRB(sx, 9.0, sx + sw, size.y - bottomRadius * 0.75);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(streak, Radius.circular(sw / 2)),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          streak.topCenter,
+          streak.bottomCenter,
+          [
+            Colors.white.withValues(alpha: 0.85),
+            Colors.white.withValues(alpha: 0.55),
+            Colors.white.withValues(alpha: 0.0),
+          ],
+          const [0.0, 0.7, 1.0],
+        ),
+    );
+    // Small dot under the streak.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(sx, size.y - bottomRadius * 0.62, sw, sw * 1.4),
+        Radius.circular(sw / 2),
+      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.45),
+    );
+
+    // Thin reflection on the right.
+    final Rect right = Rect.fromLTRB(w * 0.78, 12.0, w * 0.78 + 1.8, size.y - bottomRadius);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(right, const Radius.circular(1.0)),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          right.topCenter,
+          right.bottomCenter,
+          [Colors.white.withValues(alpha: 0.6), Colors.white.withValues(alpha: 0.0)],
+        ),
+    );
+
+    // Shine along the round bottom.
+    final Rect bowl = Rect.fromLTWH(w * 0.2, size.y - w * 0.8, w * 0.6, w * 0.65);
+    canvas.drawArc(
+      bowl,
+      math.pi * 0.62,
+      math.pi * 0.42,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.55),
+    );
+    canvas.restore();
+  }
+
+  Color get _rimBorderColor => isSelected
+      ? _cafeSelected
+      : isHintSource
+          ? const Color(0xFFFFB300)
+          : isHintTarget
+              ? const Color(0xFF4CAF50)
+              : _cafeGlassBorder;
+
+  /// Mouth of the tube as a flat glass ring seen from above (Cafe theme).
+  void _renderRim3d(Canvas canvas) {
+    final double w = size.x;
+    final Rect lip = Rect.fromCenter(center: Offset(w / 2, 0), width: w + 6.0, height: math.min(10.0, w * 0.3));
+    final Rect hole = lip.deflate(3.0);
+    canvas.drawOval(lip, Paint()..color = const Color(0xFFFFFBF3));
+    // The opening: darker at the back where we look into the tube.
+    canvas.drawOval(
+      hole,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          hole.topCenter,
+          hole.bottomCenter,
+          const [Color(0x55A07850), Color(0x15A07850)],
+        ),
+    );
+    canvas.drawOval(
+      hole,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.9
+        ..color = _cafeGlassBorder.withValues(alpha: 0.7),
+    );
+    canvas.drawOval(
+      lip,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = isSelected || isHintSource || isHintTarget ? 1.6 : 1.4
+        ..color = _rimBorderColor,
+    );
+    // Shine on the front of the lip.
+    canvas.drawArc(
+      lip.deflate(0.8),
+      math.pi * 0.62,
+      math.pi * 0.28,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.9),
+    );
+  }
+
+  /// Cylindrical cork that drops into a completed tube (Cafe theme).
+  void _renderCork3d(Canvas canvas) {
+    final double t = Curves.easeOutBack.transform(_capProgress);
+    final double alpha = _capProgress.clamp(0.0, 1.0);
+    final double drop = (1.0 - t) * -16.0;
+    final double w = size.x;
+    final double corkW = w + 2.0;
+    final double ovalH = math.min(8.0, corkW * 0.26);
+    const double top = -14.0;
+    const double bottom = 3.0;
+    final double left = (w - corkW) / 2;
+    final double right = left + corkW;
+
+    const Color base = _cafeCork;
+    final Color dark = Color.lerp(base, const Color(0xFF000000), 0.35)!;
+    final Color light = Color.lerp(base, const Color(0xFFFFFFFF), 0.35)!;
+    Color a(Color c) => c.withValues(alpha: alpha);
+
+    canvas.save();
+    canvas.translate(0, drop);
+
+    // Side of the cork.
+    final Path side = Path()
+      ..moveTo(left, top)
+      ..lineTo(left, bottom)
+      ..arcTo(Rect.fromLTRB(left, bottom - ovalH / 2, right, bottom + ovalH / 2), math.pi, -math.pi, false)
+      ..lineTo(right, top)
+      ..close();
+    canvas.drawPath(
+      side,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(left, 0),
+          Offset(right, 0),
+          [a(dark), a(light), a(base), a(dark)],
+          const [0.0, 0.3, 0.65, 1.0],
+        ),
+    );
+    canvas.drawPath(
+      side,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = a(dark),
+    );
+
+    // Cork grain.
+    final random = math.Random(bubbleSeed + 7);
+    final Paint speck = Paint()..color = a(dark.withValues(alpha: 0.45));
+    for (int i = 0; i < 6; i++) {
+      canvas.drawCircle(
+        Offset(left + 2 + random.nextDouble() * (corkW - 4), top + 3 + random.nextDouble() * (bottom - top - 3)),
+        0.5 + random.nextDouble() * 0.5,
+        speck,
+      );
+    }
+
+    // Top face.
+    final Rect face = Rect.fromLTRB(left, top - ovalH / 2, right, top + ovalH / 2);
+    canvas.drawOval(
+      face,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          face.topLeft,
+          face.bottomRight,
+          [a(Color.lerp(light, const Color(0xFFFFFFFF), 0.2)!), a(base)],
+        ),
+    );
+    canvas.drawOval(
+      face,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = a(dark),
+    );
+    canvas.restore();
   }
 
   void _renderIcons(Canvas canvas) {
