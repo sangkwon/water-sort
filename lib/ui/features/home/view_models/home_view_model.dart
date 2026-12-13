@@ -143,6 +143,9 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     super.dispose();
   }
 
+  /// The unfinished game saved last, if any (#36).
+  Map<dynamic, dynamic>? savedGame() => _progressRepository.getSavedLevelState();
+
   Future<void> loadProgress() async {
     state = state.copyWith(isLoading: true);
     try {

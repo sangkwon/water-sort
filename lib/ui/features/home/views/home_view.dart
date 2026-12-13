@@ -377,10 +377,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                               await Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => GameView(
-                                    levelNumber:
-                                        state.progress?.currentLevel ?? 1,
-                                  ),
+                                  builder: (context) => _continueView(state),
                                 ),
                               );
                               ref
@@ -442,14 +439,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
   Future<void> _openGame(HomeViewModelState state) async {
     await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => GameView(
-          levelNumber: state.progress?.currentLevel ?? 1,
-        ),
-      ),
+      MaterialPageRoute(builder: (context) => _continueView(state)),
     );
     ref.read(homeViewModelProvider.notifier).loadProgress();
   }
+
+  /// Continue resumes whichever game was left unfinished last (#36).
+  GameView _continueView(HomeViewModelState state) => GameView.continueFrom(
+    ref.read(homeViewModelProvider.notifier).savedGame(),
+    currentLevel: state.progress?.currentLevel ?? 1,
+  );
 
   void _push(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));

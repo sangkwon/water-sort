@@ -33,6 +33,31 @@ class GameView extends ConsumerStatefulWidget {
   final int? randomCapacity;
   final int? randomSeed;
 
+  /// The game "Continue" should open: the unfinished game saved last
+  /// (a selected level or a random puzzle), or [currentLevel] if none (#36).
+  static GameView continueFrom(
+    Map<dynamic, dynamic>? saved, {
+    required int currentLevel,
+  }) {
+    if (saved != null && saved['tubes'] is List) {
+      if (saved['isRandomMode'] == true && saved['randomDifficulty'] is String) {
+        return GameView(
+          levelNumber: saved['levelNumber'] as int? ?? 0,
+          isRandom: true,
+          randomDifficulty: saved['randomDifficulty'] as String,
+          randomColorCount: saved['randomColorCount'] as int?,
+          randomCapacity: saved['randomCapacity'] as int?,
+          randomSeed: saved['randomSeed'] as int?,
+        );
+      }
+      final level = saved['levelNumber'];
+      if (saved['isRandomMode'] == false && level is int && level >= 1) {
+        return GameView(levelNumber: level);
+      }
+    }
+    return GameView(levelNumber: currentLevel);
+  }
+
   @override
   ConsumerState<GameView> createState() => _GameViewState();
 }

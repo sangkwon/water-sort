@@ -95,4 +95,74 @@ void main() {
     expect(repo.getExtraTubeCharges(DateTime.now()).charges, ExtraTubeCharges.max);
     expect(find.text('Extra tubes refilled to 5.'), findsOneWidget);
   });
+  /// An unfinished game as GameViewModel saves it.
+  Map<String, dynamic> savedGame({
+    required int levelNumber,
+    bool isRandom = false,
+    int moveCount = 3,
+  }) {
+    List<Map<String, dynamic>> tubes() => [
+          {'colors': [0xFFFF0000, 0xFF0000FF], 'capacity': 2},
+          {'colors': [0xFF0000FF, 0xFFFF0000], 'capacity': 2},
+          {'colors': <int>[], 'capacity': 2},
+        ];
+    return {
+      'levelNumber': levelNumber,
+      'isRandomMode': isRandom,
+      'randomDifficulty': isRandom ? 'Hard' : null,
+      'randomSeed': isRandom ? 4242 : null,
+      'randomColorCount': isRandom ? 2 : null,
+      'randomCapacity': isRandom ? 2 : null,
+      'moveCount': moveCount,
+      'timeLeft': null,
+      'optimalMoves': 4,
+      'extraTubesAdded': 0,
+      'tubes': tubes(),
+      'moveHistory': <Map<String, dynamic>>[],
+    };
+  }
+
+  Future<void> tapContinue(WidgetTester tester) async {
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(GameView), findsOneWidget);
+    await waitForGame(tester);
+  }
+
+  testWidgets('Continue resumes an unfinished level chosen in Select Level (#36)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 6));
+    await repo.saveActiveLevelState(savedGame(levelNumber: 2, moveCount: 5));
+    await pumpApp(tester);
+    await tapContinue(tester);
+    final state = gameState(tester);
+    expect(state.isRandomMode, isFalse);
+    expect(state.level!.levelNumber, 2);
+    expect(state.moveCount, 5);
+  });
+
+  testWidgets('Continue resumes an unfinished random puzzle (#36)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 6));
+    await repo.saveActiveLevelState(savedGame(levelNumber: -1, isRandom: true, moveCount: 7));
+    await pumpApp(tester);
+    await tapContinue(tester);
+    final state = gameState(tester);
+    expect(state.isRandomMode, isTrue);
+    expect(state.randomDifficulty, 'Hard');
+    expect(state.randomSeed, 4242);
+    expect(state.moveCount, 7);
+    expect(state.level!.tubes.length, 3);
+  });
+
+  testWidgets('Continue opens the current level when nothing is saved', (tester) async {
+    await hive.repository().saveProgress(const UserProgress(currentLevel: 6));
+    await pumpApp(tester);
+    await tapContinue(tester);
+    final state = gameState(tester);
+    expect(state.isRandomMode, isFalse);
+    expect(state.level!.levelNumber, 6);
+    expect(state.moveCount, 0);
+  });
 }
