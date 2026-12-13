@@ -5,6 +5,17 @@ plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services") apply false
+    id("com.google.firebase.crashlytics") apply false
+}
+
+// Firebase config is not committed (public repo). Without it the app builds
+// and runs without Crashlytics/Analytics.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+} else {
+    logger.warn("android/app/google-services.json not found: building without Firebase.")
 }
 
 val keystoreProperties = Properties()
