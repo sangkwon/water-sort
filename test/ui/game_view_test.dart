@@ -19,10 +19,12 @@ const easyLevel = GameLevel(levelNumber: 1, optimalMoves: 3, tubes: [
   Tube(colors: []),
 ]);
 
+/// Solvable, but pouring 3 -> 2 (blue into the empty tube) leaves no move.
 const almostStuckLevel = GameLevel(levelNumber: 1, optimalMoves: 3, tubes: [
-  Tube(colors: [g, r], capacity: 2),
-  Tube(colors: [g, b], capacity: 2),
-  Tube(colors: [r], capacity: 2),
+  Tube(colors: [r, g], capacity: 2),
+  Tube(colors: [b, g], capacity: 2),
+  Tube(colors: [], capacity: 2),
+  Tube(colors: [r, b], capacity: 2),
 ]);
 
 void main() {
@@ -131,7 +133,8 @@ void main() {
 
   testWidgets('getting stuck shows the no-moves dialog', (tester) async {
     await openLevel(tester, almostStuckLevel);
-    await pour(tester, 0, 2);
+    expect(gameState(tester).isStuck, isFalse);
+    await pour(tester, 3, 2);
     expect(gameState(tester).isStuck, isTrue);
     await settle(tester);
     expect(find.text('No Moves Left'), findsOneWidget);
