@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/services/hive_service.dart';
+import 'package:watersort/data/services/telemetry_service.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/theme/app_theme.dart';
@@ -12,6 +13,7 @@ import 'package:watersort/ui/features/home/views/home_view.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await TelemetryService.init();
 
   final hiveService = HiveService();
   await hiveService.init();

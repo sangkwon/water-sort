@@ -49,3 +49,6 @@ app.*.map.json
 # Signing
 *.jks
 key.properties
+
+# Firebase config (kept out of the public repo; CI writes it from a secret)
+android/app/google-services.json
