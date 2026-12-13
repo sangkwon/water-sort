@@ -240,11 +240,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get restart => '다시 시작';
 
   @override
-  String get noMovesLeft => '더 옮길 수 없어요';
+  String get noMovesLeft => '더 이상 풀 수 없어요';
 
   @override
   String get noMovesLeftDesc =>
-      '쓸⁠모 있⁠는 이⁠동⁠이 없⁠어⁠요. 마⁠지⁠막 이⁠동⁠을 되⁠돌⁠리⁠거⁠나 레⁠벨⁠을 다⁠시 시⁠작⁠하⁠세⁠요.';
+      '이⁠대⁠로⁠는 레⁠벨⁠을 끝⁠낼 수 없⁠어⁠요. 마⁠지⁠막 이⁠동⁠을 되⁠돌⁠리⁠거⁠나 레⁠벨⁠을 다⁠시 시⁠작⁠하⁠세⁠요.';
 
   @override
   String get addTube => '병 추가';

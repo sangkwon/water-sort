@@ -532,13 +532,13 @@ abstract class AppLocalizations {
   /// No description provided for @noMovesLeft.
   ///
   /// In en, this message translates to:
-  /// **'No Moves Left'**
+  /// **'Can\'t Be Solved'**
   String get noMovesLeft;
 
   /// No description provided for @noMovesLeftDesc.
   ///
   /// In en, this message translates to:
-  /// **'There are no useful moves left. Undo your last move or restart the level.'**
+  /// **'The level can no longer be completed from here. Undo your last move or restart the level.'**
   String get noMovesLeftDesc;
 
   /// No description provided for @addTube.
