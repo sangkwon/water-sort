@@ -2,8 +2,10 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Crashlytics and Analytics upload reports. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- No ads: drop the advertising ID permission that firebase_analytics adds. -->
+    <!-- No ads: drop the advertising ID permissions that firebase_analytics adds. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove"/>
     <application
         android:label="Water Sort"
         android:name="${applicationName}"
