@@ -25,14 +25,16 @@ const easyLevel = GameLevel(
 
 const b = Color(0xFF0000FF);
 
-/// One valid pour (0 -> 2) left, after which nothing useful remains.
+/// Solvable, but pouring 3 -> 2 (blue into the empty tube) leaves no move.
+/// One more empty tube makes it solvable again.
 const almostStuckLevel = GameLevel(
   levelNumber: 1,
   optimalMoves: 3,
   tubes: [
-    Tube(colors: [g, r], capacity: 2),
-    Tube(colors: [g, b], capacity: 2),
-    Tube(colors: [r], capacity: 2),
+    Tube(colors: [r, g], capacity: 2),
+    Tube(colors: [b, g], capacity: 2),
+    Tube(colors: [], capacity: 2),
+    Tube(colors: [r, b], capacity: 2),
   ],
 );
 
@@ -239,7 +241,8 @@ void main() {
     setUp(() async {
       generator.level = almostStuckLevel;
       await vm.loadLevel(1);
-      pour(0, 2);
+      expect(vm.state.isStuck, isFalse);
+      pour(3, 2);
     });
 
     test('flags the board once no useful move is left', () {

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
+import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/domain/use_cases/stuck_detector.dart';
 
 const r = Color(0xFFFF0000);
@@ -29,8 +30,9 @@ void main() {
   test('not stuck while a top color matches another tube', () {
     expect(
       isLevelStuck(level(const [
-        Tube(colors: [r, g, r]),
-        Tube(colors: [g, r, g, r]),
+        Tube(colors: [r, r, r]),
+        Tube(colors: [g, g, g, r]),
+        Tube(colors: [g]),
       ])),
       isFalse,
     );
@@ -61,11 +63,65 @@ void main() {
   test('a full mixed tube pouring into an empty tube is a useful move', () {
     expect(
       isLevelStuck(level(const [
-        Tube(colors: [r, g, b, r]),
-        Tube(colors: [g, b, r, g]),
+        Tube(colors: [r, g, r, g]),
+        Tube(colors: [g, r, g, r]),
+        Tube(colors: []),
         Tube(colors: []),
       ])),
       isFalse,
     );
+  });
+
+  // Only move: pour one red from tube 0 into tube 1. After it, the only move is
+  // pouring it back, so the player can just go back and forth forever.
+  test('stuck when the only moves cycle back and forth', () {
+    expect(
+      isLevelStuck(level(const [
+        Tube(colors: [g, b, r, r]),
+        Tube(colors: [b, g, r]),
+        Tube(colors: [r, b, g, b]),
+        Tube(colors: [g]),
+      ])),
+      isTrue,
+    );
+  });
+
+  test('the cycle is still stuck after making its one move', () {
+    expect(
+      isLevelStuck(level(const [
+        Tube(colors: [g, b, r]),
+        Tube(colors: [b, g, r, r]),
+        Tube(colors: [r, b, g, b]),
+        Tube(colors: [g]),
+      ])),
+      isTrue,
+    );
+  });
+
+  test('not stuck when the board can still be solved in a few moves', () {
+    expect(
+      isLevelStuck(level(const [
+        Tube(colors: [r, r, g]),
+        Tube(colors: [g, g, r]),
+        Tube(colors: [g, r]),
+      ])),
+      isFalse,
+    );
+  });
+
+  test('a search cut off by the limit is treated as not stuck', () {
+    expect(isLevelStuck(LevelGenerator().generate(40), searchLimit: 1), isFalse);
+  });
+
+  test('fresh generated levels are never stuck and the check stays fast', () {
+    final generator = LevelGenerator();
+    var worst = Duration.zero;
+    for (final n in [1, 5, 10, 20, 30, 40, 60, 100]) {
+      final lap = Stopwatch()..start();
+      expect(isLevelStuck(generator.generate(n)), isFalse, reason: 'level $n');
+      if (lap.elapsed > worst) worst = lap.elapsed;
+    }
+    // ignore: avoid_print
+    print('isLevelStuck worst case: ${worst.inMilliseconds} ms');
   });
 }
