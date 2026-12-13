@@ -595,6 +595,12 @@ class TubeComponent extends PositionComponent {
   bool get _showsCap =>
       tube.isSolved && !tube.isEmpty && incomingPours.isEmpty && outgoingPours.isEmpty;
 
+  /// 0..1 progress of the "frozen" look (Frost Solved Tubes setting). It
+  /// starts only once the liquid has landed and the lid has closed, so the
+  /// tube visibly fills first and then freezes.
+  double _frostProgress = 0.0;
+  static const double _frostDuration = 0.5;
+
   double sloshDisplacement = 0.0;
   double sloshVelocity = 0.0;
 
@@ -641,6 +647,16 @@ class TubeComponent extends PositionComponent {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
     } else {
       _capProgress = 0.0;
+    }
+
+    if (isBlurSolvedTubesEnabled && _showsCap) {
+      if (isInstantPouringEnabled) {
+        _frostProgress = 1.0;
+      } else if (_capProgress >= 1.0) {
+        _frostProgress = math.min(1.0, _frostProgress + clampedDt / _frostDuration);
+      }
+    } else {
+      _frostProgress = 0.0;
     }
 
     if (_shakeTime > 0) {
@@ -721,12 +737,23 @@ class TubeComponent extends PositionComponent {
     ));
 
     _renderLiquid(canvas);
-    _renderIcons(canvas);
+    if (_frostProgress <= 0.0) {
+      _renderIcons(canvas);
+    } else if (_frostProgress < 1.0) {
+      // Icons fade out as the tube freezes.
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, 1.0 - _frostProgress));
+      _renderIcons(canvas);
+      canvas.restore();
+    }
     _renderBubbles(canvas);
     _renderHighlights(canvas);
 
-    if (isBlurSolvedTubesEnabled && tube.isSolved) {
+    if (_frostProgress >= 1.0) {
       _renderIceFrostOverlay(canvas);
+    } else if (_frostProgress > 0.0) {
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, _frostProgress));
+      _renderIceFrostOverlay(canvas);
+      canvas.restore();
     }
 
     canvas.restore();
@@ -922,9 +949,10 @@ class TubeComponent extends PositionComponent {
 
     for (int i = 0; i < maxSegmentsToDraw; i++) {
       Color color = visibleColors[i];
-      if (isBlurSolvedTubesEnabled && tube.isSolved) {
+      if (_frostProgress > 0.0) {
         // Subtle frosted icy tint keeping underlying liquid colors vibrant
-        color = Color.alphaBlend(const Color(0x38E0F7FA), color);
+        color = Color.alphaBlend(
+            const Color(0x38E0F7FA).withValues(alpha: (0x38 / 255) * _frostProgress), color);
       } else if (isSuperHardModeEnabled && visibleColors.isNotEmpty) {
         final Color topColor = visibleColors.last;
         int firstDifferentIndex = -1;
@@ -1012,7 +1040,6 @@ class TubeComponent extends PositionComponent {
     final List<Color> visibleColors = allColors.sublist(0, totalIcons);
 
     for (int i = 0; i < totalIcons; i++) {
-      if (isBlurSolvedTubesEnabled && tube.isSolved) continue;
 
       bool isWhite = false;
       if (isSuperHardModeEnabled && visibleColors.isNotEmpty) {
