@@ -52,8 +52,7 @@ android {
     }
 
     signingConfigs {
-        // Upstream release keystore is only available in CI. Without key.properties
-        // (local builds), fall back to the debug key so builds don't fail.
+        // Upload keystore: created by CI from secrets, see build.yml.
         if (keystorePropertiesFile.exists()) {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
@@ -66,11 +65,15 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // CI(.github/workflows/build.yml) writes key.properties from secrets
+            // and must never fall back to the debug key. Local release builds
+            // (test phone installs) keep using the debug key, with a warning.
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
+            } else if (System.getenv("CI") == "true") {
+                throw GradleException("android/key.properties not found: refusing to sign a CI release build with the debug key.")
             } else {
+                logger.warn("android/key.properties not found: release build is signed with the DEBUG key (not for Play upload).")
                 signingConfigs.getByName("debug")
             }
         }

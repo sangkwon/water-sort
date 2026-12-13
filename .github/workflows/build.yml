@@ -1,15 +1,17 @@
-name: Build and Release
+name: Build Release
 
+# 수동 실행 전용. 실행한 커밋에 날짜 버전 태그(vYYYY.MM.DD.N)를 붙이고
+# 서명된 release APK/AAB를 빌드해 draft Release에 올린다.
+# draft는 저장소 쓰기 권한이 있는 사람만 볼 수 있고, 공개는 Release 화면에서 직접 한다.
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version tag (e.g. v1.0.0)'
-        required: true
-        default: 'V1.0.0'
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-release
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -18,6 +20,25 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute version
+        id: version
+        run: |
+          DATE=$(TZ=Asia/Seoul date +%Y.%m.%d)
+          N=$(( $(git tag --list "v${DATE}.*" | wc -l) + 1 ))
+          if [ "$N" -gt 99 ]; then
+            echo "::error::Too many builds today ($N)"; exit 1
+          fi
+          NAME="${DATE}.${N}"
+          # versionCode = YYMMDDNN. split-per-abi APK는 x10 + ABI 코드를 쓰므로
+          # Play 상한(2,100,000,000) 안에 들어간다.
+          CODE=$(( 10#$(TZ=Asia/Seoul date +%y%m%d) * 100 + N ))
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=v$NAME" >> "$GITHUB_OUTPUT"
+          echo "Version: $NAME ($CODE)"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -29,6 +50,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          flutter-version: '3.50.3'
           cache: true
 
       - name: Get Dependencies
@@ -38,32 +60,67 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
-          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
-          else
-            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 not set: building without Firebase"
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON_BASE64 secret is not set"; exit 1
           fi
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
 
       - name: Setup Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
-          echo "storePassword=${{ secrets.STORE_PASSWORD }}" > android/key.properties
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/key.properties
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/key.properties
-          echo "storeFile=upload-keystore.jks" >> android/key.properties
+          for v in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
+            if [ -z "${!v}" ]; then
+              echo "::error::$v secret is not set"; exit 1
+            fi
+          done
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
 
       - name: Build Android Artifacts
+        env:
+          BUILD_ARGS: --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
         run: |
-          flutter build apk --release
-          flutter build apk --release --split-per-abi
-          flutter build appbundle --release
+          flutter build apk $BUILD_ARGS
+          flutter build apk $BUILD_ARGS --split-per-abi
+          flutter build appbundle $BUILD_ARGS
+          cd build/app/outputs
+          V=${{ steps.version.outputs.name }}
+          mkdir -p ../dist
+          for f in flutter-apk/app-*release.apk; do
+            b=$(basename "$f" .apk)
+            cp "$f" "../dist/watersort-${V}-${b#app-}.apk"
+          done
+          cp bundle/release/app-release.aab "../dist/watersort-${V}-release.aab"
+          ls -l ../dist
 
-      - name: Upload Artifacts to GitHub Release
+      - name: Verify signing
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          CERT=$("$APKSIGNER" verify --print-certs "build/app/dist/watersort-${{ steps.version.outputs.name }}-release.apk" | grep 'certificate DN')
+          echo "$CERT"
+          if echo "$CERT" | grep -q 'CN=Android Debug'; then
+            echo "::error::APK is signed with the debug key"; exit 1
+          fi
+
+      - name: Push tag
+        run: |
+          git tag "${{ steps.version.outputs.tag }}"
+          git push origin "${{ steps.version.outputs.tag }}"
+
+      - name: Create draft Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.version }}
-          name: ${{ inputs.version }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.name }}
+          draft: true
           generate_release_notes: true
-          files: |
-            build/app/outputs/flutter-apk/*.apk
-            build/app/outputs/bundle/release/*.aab
+          files: build/app/dist/*
