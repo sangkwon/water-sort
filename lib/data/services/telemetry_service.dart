@@ -13,8 +13,10 @@ import 'package:flutter/foundation.dart';
 class TelemetryService {
   TelemetryService._();
 
-  /// Build with `--dart-define=CRASH_TEST=true` to send a test error on launch.
-  static const bool _crashTest = bool.fromEnvironment('CRASH_TEST');
+  /// Test builds only: `--dart-define=CRASH_TEST=dart` records a non-fatal
+  /// and throws an uncaught Dart error; `CRASH_TEST=native` crashes the app
+  /// natively. Reports are sent on the next launch.
+  static const String _crashTest = String.fromEnvironment('CRASH_TEST');
 
   static Future<void> init() async {
     try {
@@ -35,7 +37,9 @@ class TelemetryService {
       return true;
     };
 
-    if (_crashTest) {
+    if (_crashTest == 'native') {
+      Timer(const Duration(seconds: 3), FirebaseCrashlytics.instance.crash);
+    } else if (_crashTest.isNotEmpty) {
       await FirebaseCrashlytics.instance.recordError(
         Exception('Crashlytics test (non-fatal)'),
         StackTrace.current,
