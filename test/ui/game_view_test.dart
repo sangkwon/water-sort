@@ -137,11 +137,11 @@ void main() {
     await pour(tester, 3, 2);
     expect(gameState(tester).isStuck, isTrue);
     await settle(tester);
-    expect(find.text('No Moves Left'), findsOneWidget);
+    expect(find.text("Can't Be Solved"), findsOneWidget);
 
     await tester.tap(find.text('Undo').last);
     await settle(tester);
-    expect(find.text('No Moves Left'), findsNothing);
+    expect(find.text("Can't Be Solved"), findsNothing);
     expect(gameState(tester).isStuck, isFalse);
   });
 }

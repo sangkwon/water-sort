@@ -245,11 +245,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restart => 'Neustart';
 
   @override
-  String get noMovesLeft => 'Keine Züge mehr';
+  String get noMovesLeft => 'Nicht mehr lösbar';
 
   @override
   String get noMovesLeftDesc =>
-      'Es gibt keine sinnvollen Züge mehr. Mache den letzten Zug rückgängig oder starte das Level neu.';
+      'Von hier aus lässt sich das Level nicht mehr lösen. Mache den letzten Zug rückgängig oder starte das Level neu.';
 
   @override
   String get addTube => '+ Glas';
