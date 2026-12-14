@@ -185,7 +185,13 @@ TubeLayout _fit({
       break;
     case 'adaptive':
     default:
-      if (capacity >= 6 || colorCount >= 10) {
+      if (capacity >= 6) {
+        // Six cells: let the tube grow wider (and so taller) when there is
+        // room, so each cell stays tall enough to tap (issue #56).
+        targetAspectRatio = 4.4;
+        minAspectRatio = 3.6;
+        maxAllowedWidth = 50.0;
+      } else if (colorCount >= 10) {
         targetAspectRatio = 4.4;
         minAspectRatio = 3.6;
         maxAllowedWidth = 44.0;
