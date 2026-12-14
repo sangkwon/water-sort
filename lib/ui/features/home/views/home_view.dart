@@ -426,6 +426,17 @@ class _HomeViewState extends ConsumerState<HomeView> {
       _continueTarget(state).isSaved ||
       (state.progress != null && state.progress!.currentLevel > 1);
 
+  /// Opens a page that may start or save a game, then refreshes the home
+  /// state so the Continue badge matches the saved game (#59).
+  Future<void> _pushAndRefresh(Widget page) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => page),
+    );
+    if (!mounted) return;
+    ref.read(homeViewModelProvider.notifier).loadProgress();
+  }
+
   void _push(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
@@ -573,12 +584,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   isSecondary: true,
                   onPressed: () {
                     Navigator.pop(sheetContext);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LevelSelectView(),
-                      ),
-                    );
+                    _pushAndRefresh(const LevelSelectView());
                   },
                 ),
                 const SizedBox(height: 12),
@@ -596,12 +602,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   isSecondary: true,
                   onPressed: () {
                     Navigator.pop(sheetContext);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const MultiplayerView(),
-                      ),
-                    );
+                    _pushAndRefresh(const MultiplayerView());
                   },
                 ),
               ],
@@ -702,15 +703,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         text: l10n.playPuzzle,
                         onPressed: () {
                           Navigator.pop(context);
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => GameView(
-                                levelNumber: 0,
-                                isRandom: true,
-                                randomDifficulty: selectedDifficulty,
-                                randomCapacity: selectedCapacity,
-                              ),
+                          _pushAndRefresh(
+                            GameView(
+                              levelNumber: 0,
+                              isRandom: true,
+                              randomDifficulty: selectedDifficulty,
+                              randomCapacity: selectedCapacity,
                             ),
                           );
                         },

@@ -203,4 +203,29 @@ void main() {
     expect(find.text('Level 2'), findsOneWidget);
     expect(find.text('Level 6'), findsNothing);
   });
+
+  testWidgets('the badge refreshes after a random puzzle from Game Modes (#59)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 6));
+    await repo.saveActiveLevelState(savedGame(levelNumber: 2));
+    await pumpApp(tester);
+    expect(badgeText('2'), findsOneWidget);
+
+    await tester.tap(find.text('Game Modes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Random Puzzle'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play Puzzle'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(GameView), findsOneWidget);
+    await waitForGame(tester);
+
+    // The random game is the unfinished one now.
+    await repo.saveActiveLevelState(savedGame(levelNumber: -1, isRandom: true));
+    Navigator.of(tester.element(find.byType(GameView))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(badgeText('RANDOM'), findsOneWidget);
+  });
 }
