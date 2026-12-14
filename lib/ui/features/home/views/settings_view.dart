@@ -314,17 +314,6 @@ class SettingsView extends ConsumerWidget {
                   _buildCardGroup(
                     children: [
                       _buildSettingRow(
-                        icon: Icons.timer_rounded,
-                        iconColor: const Color(0xFF38BDF8),
-                        title: l10n.settingTimerTitle,
-                        description: l10n.settingTimerDesc,
-                        value: state.isTimerEnabled,
-                        onTap: () => ref
-                            .read(homeViewModelProvider.notifier)
-                            .toggleTimer(),
-                      ),
-                      _buildDivider(),
-                      _buildSettingRow(
                         icon: Icons.lightbulb_rounded,
                         iconColor: const Color(0xFFFFB300),
                         title: l10n.settingHintHelperTitle,

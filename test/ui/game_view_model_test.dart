@@ -326,31 +326,20 @@ void main() {
     expect(vm2.state.extraTubesAdded, 1);
   });
 
-  group('timer (#23)', () {
-    test('is off by default', () async {
-      expect(repo.isTimerEnabled(), isFalse);
-      await vm.loadLevel(5);
-      expect(vm.state.timeLeft, isNull);
-    });
+  test('a save from before the timer was removed still continues (#39)', () async {
+    await vm.loadLevel(5);
+    pour(0, 2);
+    await settle();
+    final saved = Map<dynamic, dynamic>.from(repo.getSavedLevelState()!);
+    expect(saved.containsKey('timeLeft'), isFalse);
+    saved['timeLeft'] = 42;
+    await repo.saveActiveLevelState(saved);
 
-    test('counts down from level 4 when turned on', () async {
-      await repo.setTimerEnabled(true);
-      await vm.loadLevel(5);
-      expect(vm.state.timeLeft, isNotNull);
-    });
-
-    test('a saved level does not restart it once turned off', () async {
-      await repo.setTimerEnabled(true);
-      await vm.loadLevel(5);
-      pour(0, 2);
-      await settle();
-      await repo.setTimerEnabled(false);
-
-      final vm2 = GameViewModel(progressRepository: repo, levelGenerator: generator);
-      addTearDown(vm2.dispose);
-      await vm2.loadLevel(5);
-      expect(vm2.state.moveCount, 1);
-      expect(vm2.state.timeLeft, isNull);
-    });
+    final vm2 = GameViewModel(progressRepository: repo, levelGenerator: generator);
+    addTearDown(vm2.dispose);
+    await vm2.loadLevel(5);
+    expect(vm2.state.error, isNull);
+    expect(vm2.state.moveCount, 1);
+    expect(vm2.state.canUndo, isTrue);
   });
 }

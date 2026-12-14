@@ -222,12 +222,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get buyMeACoffeeWithEmoji => '커피 한 잔 사주기 ☕';
 
   @override
-  String get timesUp => '시간 종료!';
-
-  @override
-  String get timesUpDesc => '시⁠간 안⁠에 물 색⁠깔⁠을 다 정⁠리⁠하⁠지 못⁠했⁠어⁠요.';
-
-  @override
   String get tryAgain => '다시 도전';
 
   @override
@@ -326,13 +320,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sectionGameplayRules => '게임 플레이와 규칙';
-
-  @override
-  String get settingTimerTitle => '게임 타이머';
-
-  @override
-  String get settingTimerDesc =>
-      '레⁠벨⁠에 제⁠한 시⁠간⁠을 걸⁠어 도⁠전⁠해 보⁠세⁠요. 끄⁠면 느⁠긋⁠하⁠게 즐⁠길 수 있⁠어⁠요.';
 
   @override
   String get settingHintHelperTitle => '힌트 도우미';
