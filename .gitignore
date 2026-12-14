@@ -52,3 +52,5 @@ key.properties
 
 # Firebase config (kept out of the public repo; CI writes it from a secret)
 android/app/google-services.json
+# Widget Preview related
+.widget_preview/
