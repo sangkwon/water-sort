@@ -219,9 +219,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get home => '홈';
 
   @override
-  String get buyMeACoffeeWithEmoji => '커피 한 잔 사주기 ☕';
-
-  @override
   String get timesUp => '시간 종료!';
 
   @override
@@ -401,12 +398,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get actionReportBugsDesc =>
       'GitHub에⁠서 버⁠그⁠를 신⁠고⁠하⁠거⁠나 새 기⁠능⁠을 제⁠안⁠하⁠세⁠요.';
-
-  @override
-  String get actionBuyCoffeeTitle => '커피 한 잔 사주기';
-
-  @override
-  String get actionBuyCoffeeDesc => '개⁠인 개⁠발⁠과 앞⁠으⁠로⁠의 업⁠데⁠이⁠트⁠를 응⁠원⁠해 주⁠세⁠요.';
 
   @override
   String get actionResetExtraTubesTitle => '추가 빈 병 리셋하기';
@@ -627,12 +618,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get localeKo => '한국어';
-
-  @override
-  String get followTwitter => 'Twitter에서 팔로우하기';
-
-  @override
-  String get followMastodon => 'Mastodon에서 팔로우하기';
 
   @override
   String get themeChristmas => '크리스마스';

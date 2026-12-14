@@ -222,9 +222,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get home => 'Hauptmenü';
 
   @override
-  String get buyMeACoffeeWithEmoji => 'Gib mir einen Kaffee aus ☕';
-
-  @override
   String get timesUp => 'Die Zeit ist um!';
 
   @override
@@ -408,13 +405,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get actionReportBugsDesc =>
       'Öffne GitHub, um Fehlerberichte einzureichen oder neue Funktionen vorzuschlagen.';
-
-  @override
-  String get actionBuyCoffeeTitle => 'Gib mir einen Kaffee aus';
-
-  @override
-  String get actionBuyCoffeeDesc =>
-      'Unterstütze die unabhängige Entwicklung und zukünftige Spiel-Updates.';
 
   @override
   String get actionResetExtraTubesTitle => 'Zusätzliche Gläser zurücksetzen';
@@ -644,12 +634,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get localeKo => '한국어';
-
-  @override
-  String get followTwitter => 'Folge mir auf Twitter';
-
-  @override
-  String get followMastodon => 'Folge mir auf Mastodon';
 
   @override
   String get themeChristmas => 'Weihnachten';
