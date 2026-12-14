@@ -512,7 +512,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.actionReportBugsTitle,
                         description: l10n.actionReportBugsDesc,
                         onTap: () => _launchExternalUrl(
-                          'https://github.com/sidhant947/water-sort',
+                          'https://github.com/sangkwon/water-sort/issues',
                         ),
                         trailing: Icon(
                           Icons.open_in_new_rounded,
