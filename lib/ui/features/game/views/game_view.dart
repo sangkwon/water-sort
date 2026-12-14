@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/l10n/app_localizations.dart';
@@ -777,24 +776,6 @@ class _GameViewState extends ConsumerState<GameView> {
                       if (!mounted) return;
                       Navigator.pop(context);
                       Navigator.pop(context);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  TangibleButton(
-                    text: l10n.buyMeACoffeeWithEmoji,
-                    isSecondary: true,
-                    height: 50,
-                    onPressed: () async {
-                      final Uri url = Uri.parse('https://ko-fi.com/sidhant947');
-                      try {
-                        if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-                          await launchUrl(url, mode: LaunchMode.platformDefault);
-                        }
-                      } catch (_) {
-                        try {
-                          await launchUrl(url, mode: LaunchMode.platformDefault);
-                        } catch (_) {}
-                      }
                     },
                   ),
                 ],

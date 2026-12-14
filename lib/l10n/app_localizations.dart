@@ -487,12 +487,6 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
-  /// No description provided for @buyMeACoffeeWithEmoji.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Me a Coffee ☕'**
-  String get buyMeACoffeeWithEmoji;
-
   /// No description provided for @timesUp.
   ///
   /// In en, this message translates to:
@@ -810,18 +804,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open GitHub to submit bug reports or propose new features.'**
   String get actionReportBugsDesc;
-
-  /// No description provided for @actionBuyCoffeeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy Me a Coffee'**
-  String get actionBuyCoffeeTitle;
-
-  /// No description provided for @actionBuyCoffeeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Support independent development and future game updates.'**
-  String get actionBuyCoffeeDesc;
 
   /// No description provided for @actionResetExtraTubesTitle.
   ///
@@ -1248,18 +1230,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'한국어'**
   String get localeKo;
-
-  /// No description provided for @followTwitter.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow Me on Twitter'**
-  String get followTwitter;
-
-  /// No description provided for @followMastodon.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow Me on Mastodon'**
-  String get followMastodon;
 
   /// No description provided for @themeChristmas.
   ///

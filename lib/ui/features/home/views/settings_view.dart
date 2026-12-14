@@ -512,7 +512,7 @@ class SettingsView extends ConsumerWidget {
                         title: l10n.actionReportBugsTitle,
                         description: l10n.actionReportBugsDesc,
                         onTap: () => _launchExternalUrl(
-                          'https://github.com/sidhant947/water-sort',
+                          'https://github.com/sangkwon/water-sort/issues',
                         ),
                         trailing: Icon(
                           Icons.open_in_new_rounded,
@@ -547,13 +547,6 @@ class SettingsView extends ConsumerWidget {
                         ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 12),
-                  _buildSocialButton(
-                    icon: Icons.tag_rounded,
-                    iconColor: const Color(0xFF818CF8),
-                    text: l10n.followMastodon,
-                    url: 'https://mastodon.social/@sidhant947',
                   ),
                   const SizedBox(height: 24),
                 ],
@@ -760,64 +753,6 @@ class SettingsView extends ConsumerWidget {
                   color: AppColors.themed(Color(0xFF7E7E90)),
                   size: 14,
                 ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSocialButton({
-    required IconData icon,
-    required Color iconColor,
-    required String text,
-    required String url,
-  }) {
-    return InkWell(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        _launchExternalUrl(url);
-      },
-      borderRadius: BorderRadius.circular(12),
-      splashColor: iconColor.withValues(alpha: 0.12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.themed(const Color(0xFF262634)), width: 1.0),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(9),
-                border: Border.all(
-                  color: iconColor.withValues(alpha: 0.35),
-                  width: 1.0,
-                ),
-              ),
-              child: Icon(icon, color: iconColor, size: 16),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.open_in_new_rounded,
-              color: AppColors.themed(Color(0xFF7E7E90)),
-              size: 15,
-            ),
           ],
         ),
       ),
