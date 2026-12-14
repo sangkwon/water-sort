@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/ui/features/game/views/tube_layout.dart';
 
 TubeLayout _layout(int tubes,
@@ -106,5 +107,27 @@ void main() {
       final gridW = l.columns * l.tubeWidth + (l.columns - 1) * l.spacingX;
       expect(l.startX(411) * 2 + gridW, closeTo(411, 0.001));
     });
+  });
+
+  test('every level keeps cells tall enough to tap (#56)', () {
+    // Board of a 411dp-wide phone with a short game area.
+    final generator = LevelGenerator();
+    for (var n = 1; n <= 60; n++) {
+      final level = generator.generate(n);
+      final cap = level.tubes.first.capacity;
+      final l = computeTubeLayout(
+        width: 411,
+        height: 560,
+        tubeCount: level.tubes.length,
+        capacity: cap,
+        colorCount: level.colorCount,
+        tubeSize: 'adaptive',
+        isLight: true,
+        reservedSlots: 1,
+      );
+      // The liquid fills the tube minus 12px at the top (TubeComponent).
+      final cell = (l.tubeHeight - 12) / cap;
+      expect(cell, greaterThanOrEqualTo(30), reason: 'level $n');
+    }
   });
 }

@@ -63,6 +63,28 @@ void main() {
         expect(level.isComplete, isFalse, reason: 'level $n starts unsolved');
       }
     });
+
+    test('colours stay under the cap for the tube capacity (#56)', () {
+      for (var n = 1; n <= 100; n++) {
+        final level = generator.generate(n);
+        final cap = level.tubes.first.capacity;
+        expect(level.colorCount,
+            lessThanOrEqualTo(LevelGenerator.maxColorsForCapacity[cap]!),
+            reason: 'level $n');
+      }
+    });
+
+    test('a capped level has one empty tube fewer (#56)', () {
+      // Level 33 wants 13 colours (the cap): 3 empty tubes, as before.
+      expect(generator.generate(33).colorCount, 13);
+      expect(generator.generate(33).tubes.length, 16);
+      // Level 34 wants 14 and is capped to 13 with 2 empty tubes.
+      expect(generator.generate(34).colorCount, 13);
+      expect(generator.generate(34).tubes.length, 15);
+      // Level 40 (6 cells) wants 16 and gets 9 with 2 empty tubes.
+      expect(generator.generate(40).colorCount, 9);
+      expect(generator.generate(40).tubes.length, 11);
+    });
   });
 
   group('LevelSolver', () {

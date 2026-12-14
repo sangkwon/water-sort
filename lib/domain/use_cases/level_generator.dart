@@ -10,11 +10,25 @@ class LevelGenerator {
   static const int _baseColors = 3;
   static const int _maxColors = 16;
 
+  /// Most colours a level may have for its tube capacity, so a tube's cells
+  /// stay tall enough to tap and tell apart on a phone (issue #56). Fixed
+  /// numbers, not the screen size, so a level is the same on every device.
+  static const Map<int, int> maxColorsForCapacity = {4: 13, 5: 10, 6: 9};
+
+  /// Empty tubes in a level whose colours were capped.
+  static const int _cappedVacant = 2;
+
   GameLevel generate(int levelNumber) {
     final random = Random(levelNumber);
-    final colorCount = _getColorCount(levelNumber);
-    final tubeCount = _getTubeCount(levelNumber);
     final capacity = _getCapacity(levelNumber);
+    final wantedColors = _getColorCount(levelNumber);
+    final colorCount = _capColors(wantedColors, capacity);
+    // A level that lost colours to the cap gets one empty tube fewer, so it
+    // stays harder than the levels before it (issue #56).
+    final vacant = colorCount < wantedColors
+        ? min(_cappedVacant, _getVacantCount(colorCount))
+        : _getVacantCount(colorCount);
+    final tubeCount = colorCount + vacant;
 
     final colors = _pickColors(colorCount, random);
 
@@ -87,10 +101,8 @@ class LevelGenerator {
     return 3;
   }
 
-  int _getTubeCount(int level) {
-    final colorCount = _getColorCount(level);
-    return colorCount + _getVacantCount(colorCount);
-  }
+  static int _capColors(int colorCount, int capacity) =>
+      min(colorCount, maxColorsForCapacity[capacity] ?? colorCount);
 
   List<Color> _pickColors(int count, Random random) {
     final indices = List.generate(AppColors.waterColors.length, (i) => i)
