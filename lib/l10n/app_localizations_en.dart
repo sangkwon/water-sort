@@ -167,12 +167,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invalid room code. Please check and try again.';
 
   @override
-  String get levelSolvable => 'Level is solvable';
-
-  @override
-  String get levelNotSolvable => 'Level is not solvable';
-
-  @override
   String get random => 'Random';
 
   @override
@@ -188,9 +182,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moves => 'Moves';
-
-  @override
-  String get check => 'Check';
 
   @override
   String get hint => 'Hint';
@@ -233,13 +224,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restart => 'Restart';
-
-  @override
-  String get noMovesLeft => 'Can\'t Be Solved';
-
-  @override
-  String get noMovesLeftDesc =>
-      'The level can no longer be completed from here. Undo your last move or restart the level.';
 
   @override
   String get addTube => 'Add Tube';
@@ -330,11 +314,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show a hint button during gameplay to highlight the next optimal move.';
 
   @override
-  String get settingCheckButtonTitle => 'Check Button';
+  String get settingSolvabilityIndicatorTitle => 'Solvability Indicator';
 
   @override
-  String get settingCheckButtonDesc =>
-      'Replace the hint button with a check button that tells if the level is solvable via tooltip without giving hints.';
+  String get settingSolvabilityIndicatorDesc =>
+      'Color the hint button green when the level can be solved and red when stuck.';
 
   @override
   String get settingSuperHardTitle => 'Super Hard Difficulty';

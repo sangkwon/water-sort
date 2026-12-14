@@ -73,7 +73,7 @@ class GameViewModelState {
     this.isBlurSolvedTubesEnabled = false,
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
-    this.isCheckButtonEnabled = false,
+    this.isSolvabilityIndicatorEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
     this.tubeSize = 'medium',
@@ -121,7 +121,7 @@ class GameViewModelState {
   final bool isBlurSolvedTubesEnabled;
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
-  final bool isCheckButtonEnabled;
+  final bool isSolvabilityIndicatorEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
   final String tubeSize;
@@ -158,7 +158,7 @@ class GameViewModelState {
     bool? isBlurSolvedTubesEnabled,
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
-    bool? isCheckButtonEnabled,
+    bool? isSolvabilityIndicatorEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
     String? tubeSize,
@@ -193,7 +193,8 @@ class GameViewModelState {
       isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled ?? this.isBlurSolvedTubesEnabled,
       isInstantPouringEnabled: isInstantPouringEnabled ?? this.isInstantPouringEnabled,
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
-      isCheckButtonEnabled: isCheckButtonEnabled ?? this.isCheckButtonEnabled,
+      isSolvabilityIndicatorEnabled:
+          isSolvabilityIndicatorEnabled ?? this.isSolvabilityIndicatorEnabled,
       isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled: isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
       tubeSize: tubeSize ?? this.tubeSize,
@@ -265,7 +266,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
         final isInstantPouring = _progressRepository.isInstantPouringEnabled();
         final isHintHelper = _progressRepository.isHintHelperEnabled();
-        final isCheckButton = isHintHelper && _progressRepository.isCheckButtonEnabled();
+        final isSolvabilityIndicator =
+            isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
         final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
         final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
         final tubeSize = _progressRepository.getTubeSize();
@@ -276,13 +278,13 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           level: level,
           moveCount: savedMap['moveCount'] as int,
           moveHistory: savedHistory,
-          isStuck: isLevelStuck(level),
+          isStuck: (isHintHelper && isSolvabilityIndicator) ? isLevelStuck(level) : false,
           extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
-          isCheckButtonEnabled: isCheckButton,
+          isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
           tubeSize: tubeSize,
@@ -297,7 +299,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
       final isInstantPouring = _progressRepository.isInstantPouringEnabled();
       final isHintHelper = _progressRepository.isHintHelperEnabled();
-      final isCheckButton = isHintHelper && _progressRepository.isCheckButtonEnabled();
+      final isSolvabilityIndicator =
+          isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
       final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
       final tubeSize = _progressRepository.getTubeSize();
@@ -310,7 +313,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isBlurSolvedTubesEnabled: isBlurSolved,
         isInstantPouringEnabled: isInstantPouring,
         isHintHelperEnabled: isHintHelper,
-        isCheckButtonEnabled: isCheckButton,
+        isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
         isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
         isSoundEffectsEnabled: isSoundEffects,
         tubeSize: tubeSize,
@@ -345,7 +348,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
     final isInstantPouring = _progressRepository.isInstantPouringEnabled();
     final isHintHelper = _progressRepository.isHintHelperEnabled();
-    final isCheckButton = isHintHelper && _progressRepository.isCheckButtonEnabled();
+    final isSolvabilityIndicator =
+        isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
     final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
     final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
     final tubeSize = _progressRepository.getTubeSize();
@@ -362,7 +366,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       isBlurSolvedTubesEnabled: isBlurSolved,
       isInstantPouringEnabled: isInstantPouring,
       isHintHelperEnabled: isHintHelper,
-      isCheckButtonEnabled: isCheckButton,
+      isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
       isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
       isSoundEffectsEnabled: isSoundEffects,
       tubeSize: tubeSize,
@@ -418,13 +422,13 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           randomCapacity: savedCapacity,
           moveCount: savedMap['moveCount'] as int,
           moveHistory: savedHistory,
-          isStuck: isLevelStuck(level),
+          isStuck: (isHintHelper && isSolvabilityIndicator) ? isLevelStuck(level) : false,
           extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
           isSuperHardModeEnabled: isSuperHard,
           isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
-          isCheckButtonEnabled: isCheckButton,
+          isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
           tubeSize: tubeSize,
@@ -628,7 +632,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         count: pourCount,
       ),
       isComplete: isComplete,
-      isStuck: isLevelStuck(newLevel),
+      isStuck: _shouldDetectStuck ? isLevelStuck(newLevel) : false,
       moveHistory: [...state.moveHistory, snapshot],
     );
 
@@ -688,7 +692,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
             : state.moveCount,
         selectedTubeIndex: () => null,
         isComplete: false,
-        isStuck: isLevelStuck(restoredLevel),
+        isStuck: _shouldDetectStuck ? isLevelStuck(restoredLevel) : false,
         moveHistory: newHistory,
         hintFromIndex: () => null,
         hintToIndex: () => null,
@@ -737,7 +741,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       selectedTubeIndex: () => null,
       hintFromIndex: () => null,
       hintToIndex: () => null,
-      isStuck: isLevelStuck(newLevel),
+      isStuck: _shouldDetectStuck ? isLevelStuck(newLevel) : false,
       extraTubesAdded: state.extraTubesAdded + 1,
       extraTubeCharges: spent.charges,
       nextExtraTubeIn: () => spent.timeToNext(now),
@@ -822,39 +826,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     }
   }
 
-  Future<bool> checkSolvability() async {
-    if (state.level == null || state.isSolving) return false;
-    if (state.isComplete) return true;
-    final currentGen = ++_solveGeneration;
-    state = state.copyWith(isSolving: true);
-
-    try {
-      if (_cachedSolution == null || _cachedSolution!.isEmpty) {
-        _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
-      }
-
-      if (currentGen != _solveGeneration) return false;
-
-      if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
-        final firstMove = _cachedSolution!.first;
-        if (!isValidPour(firstMove.fromIndex, firstMove.toIndex)) {
-          _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
-        }
-      }
-
-      if (currentGen != _solveGeneration) return false;
-
-      final isSolvable = _cachedSolution != null &&
-          (_cachedSolution!.isNotEmpty ||
-              state.level!.tubes.every((t) => t.isEmpty || t.isSolved));
-
-      state = state.copyWith(isSolving: false);
-      return isSolvable;
-    } catch (_) {
-      if (currentGen == _solveGeneration) {
-        state = state.copyWith(isSolving: false);
-      }
-      return false;
-    }
-  }
+  bool get _shouldDetectStuck =>
+      state.isHintHelperEnabled && state.isSolvabilityIndicatorEnabled;
 }

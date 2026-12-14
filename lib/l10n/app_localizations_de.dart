@@ -167,12 +167,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ungültiger Raum-Code. Bitte überprüfen und erneut versuchen.';
 
   @override
-  String get levelSolvable => 'Level ist lösbar';
-
-  @override
-  String get levelNotSolvable => 'Level ist nicht lösbar';
-
-  @override
   String get random => 'Zufall';
 
   @override
@@ -188,9 +182,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moves => 'Züge';
-
-  @override
-  String get check => 'Prüfen';
 
   @override
   String get hint => 'Hinweis';
@@ -233,13 +224,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get restart => 'Neustart';
-
-  @override
-  String get noMovesLeft => 'Nicht mehr lösbar';
-
-  @override
-  String get noMovesLeftDesc =>
-      'Von hier aus lässt sich das Level nicht mehr lösen. Mache den letzten Zug rückgängig oder starte das Level neu.';
 
   @override
   String get addTube => '+ Glas';
@@ -330,11 +314,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeige während des Spiels eine Hinweis-Schaltfläche an, um den nächsten optimalen Zug hervorzuheben.';
 
   @override
-  String get settingCheckButtonTitle => 'Prüfen-Schaltfläche';
+  String get settingSolvabilityIndicatorTitle => 'Lösbarkeitsanzeige';
 
   @override
-  String get settingCheckButtonDesc =>
-      'Ersetze die Hinweis-Schaltfläche durch eine Prüfen-Schaltfläche, die per Tooltip anzeigt, ob das Level lösbar ist, ohne direkte Hinweise zu geben.';
+  String get settingSolvabilityIndicatorDesc =>
+      'Färbt die Hinweis-Schaltfläche grün, wenn das Level lösbar ist, und rot, wenn kein Zug mehr hilft.';
 
   @override
   String get settingSuperHardTitle => 'Super-schwerer Schwierigkeitsgrad';

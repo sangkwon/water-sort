@@ -63,8 +63,6 @@ class GameView extends ConsumerStatefulWidget {
 
 class _GameViewState extends ConsumerState<GameView> {
   WaterSortGame? _game;
-  final GlobalKey<TooltipState> _solvabilityTooltipKey = GlobalKey<TooltipState>();
-  String? _solvabilityTooltipMessage;
   Timer? _chargeTicker;
 
   @override
@@ -216,7 +214,6 @@ class _GameViewState extends ConsumerState<GameView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    _solvabilityTooltipMessage ??= l10n.levelSolvable;
 
     ref.watch(
       gameViewModelProvider.select(
@@ -225,11 +222,12 @@ class _GameViewState extends ConsumerState<GameView> {
           s.isLoading,
           s.error,
           s.isComplete,
+          s.isStuck,
           s.moveCount,
           s.selectedTubeIndex,
           s.isSolving,
           s.isHintHelperEnabled,
-          s.isCheckButtonEnabled,
+          s.isSolvabilityIndicatorEnabled,
           s.hintFromIndex,
           s.hintToIndex,
           s.customBackgroundImagePath,
@@ -285,15 +283,6 @@ class _GameViewState extends ConsumerState<GameView> {
         } else {
           _showCompleteDialog();
         }
-      }
-      if (next.isStuck && !(prev?.isStuck ?? false) && !next.isComplete) {
-        // Let the pour that caused it finish so the board reads clearly first.
-        _waitForPoursToFinish().then((_) {
-          if (!mounted) return;
-          final current = ref.read(gameViewModelProvider);
-          if (!current.isStuck || current.isComplete) return;
-          _showStuckDialog();
-        });
       }
     });
 
@@ -431,7 +420,7 @@ class _GameViewState extends ConsumerState<GameView> {
           ),
         ),
         // Bigger text (cafe theme's 1.15x on top of the device font size),
-        // more move digits or the hint/check button can make the row wider
+        // more move digits or the hint button can make the row wider
         // than the screen. Lay it out at full width as usual, and only when
         // its content is wider than that scale the whole bar down to fit.
         child: LayoutBuilder(
@@ -505,146 +494,83 @@ class _GameViewState extends ConsumerState<GameView> {
               ],
             ),
             if (state.isHintHelperEnabled)
-              if (state.isCheckButtonEnabled)
-                Tooltip(
-                  key: _solvabilityTooltipKey,
-                  message: _solvabilityTooltipMessage ?? l10n.levelSolvable,
-                  triggerMode: TooltipTriggerMode.manual,
-                  preferBelow: false,
-                  verticalOffset: 16,
-                  showDuration: const Duration(seconds: 2),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  textStyle: TextStyle(
-                    color: AppColors.headingWhite,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.themed(const Color(0xFF2A2A38)),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.themed(const Color(0xFF3E3E4E)),
-                      width: 1,
-                    ),
-                  ),
-                  child: GestureDetector(
-                    onTap: state.isSolving
-                        ? null
-                        : () async {
-                            final isSolvable = await ref
-                                .read(gameViewModelProvider.notifier)
-                                .checkSolvability();
-                            if (!mounted) return;
-                            setState(() {
-                              _solvabilityTooltipMessage = isSolvable
-                                  ? l10n.levelSolvable
-                                  : l10n.levelNotSolvable;
-                            });
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (mounted) {
-                                _solvabilityTooltipKey.currentState
-                                    ?.ensureTooltipVisible();
-                              }
-                            });
-                          },
-                    behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.all(4.0),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (state.isSolving)
-                            const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFF00E676),
-                              ),
-                            )
-                          else
-                            const Icon(
-                              Icons.check_circle_outline_rounded,
-                              size: 18,
-                              color: Color(0xFF00E676),
-                            ),
-                          const SizedBox(width: 6),
-                          Text(
-                            l10n.check,
-                            style: TextStyle(
-                              fontFamily: AppColors.font,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF00E676),
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-              else
-                GestureDetector(
-                  onTap: state.isSolving
-                      ? null
-                      : () async {
-                          final success = await ref
-                                .read(gameViewModelProvider.notifier)
-                                .showHint();
-                          if (!mounted) return;
-                          if (!success) {
-                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  l10n.noSolutionPossible,
-                                ),
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                        },
-                  behavior: HitTestBehavior.opaque,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (state.isSolving)
-                          const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFFFFB300),
-                            ),
-                          )
-                        else
-                          const Icon(
-                            Icons.lightbulb_rounded,
-                            size: 18,
-                            color: Color(0xFFFFB300),
-                          ),
-                        const SizedBox(width: 6),
-                        Text(
-                          l10n.hint,
-                          style: TextStyle(
-                            fontFamily: AppColors.font,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFFFB300),
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              _buildHintButton(state, l10n),
           ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Color _hintButtonColor(GameViewModelState state) {
+    if (!state.isSolvabilityIndicatorEnabled) {
+      return const Color(0xFFFFB300);
+    }
+    if (state.isStuck) {
+      return AppColors.isLight
+          ? const Color(0xFFDC2626)
+          : const Color(0xFFFF5252);
+    }
+    return AppColors.isLight
+        ? const Color(0xFF16A34A)
+        : const Color(0xFF00E676);
+  }
+
+  Widget _buildHintButton(GameViewModelState state, AppLocalizations l10n) {
+    final hintColor = _hintButtonColor(state);
+    return GestureDetector(
+      onTap: state.isSolving
+          ? null
+          : () async {
+              final success = await ref
+                  .read(gameViewModelProvider.notifier)
+                  .showHint();
+              if (!mounted) return;
+              if (!success) {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.noSolutionPossible),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+              }
+            },
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (state.isSolving)
+              SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: hintColor,
+                ),
+              )
+            else
+              Icon(
+                Icons.lightbulb_rounded,
+                size: 18,
+                color: hintColor,
+              ),
+            const SizedBox(width: 6),
+            Text(
+              l10n.hint,
+              style: TextStyle(
+                fontFamily: AppColors.font,
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                color: hintColor,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -781,113 +707,6 @@ class _GameViewState extends ConsumerState<GameView> {
         ),
       ),
     );
-  }
-
-  bool _isStuckDialogOpen = false;
-
-  void _showStuckDialog() {
-    if (_isStuckDialogOpen) return;
-    _isStuckDialogOpen = true;
-    final l10n = AppLocalizations.of(context)!;
-    HapticFeedback.mediumImpact();
-
-    showDialog(
-      context: context,
-      // Tapping outside closes it so the player can look at the board;
-      // the toolbar's undo/restart stay available.
-      barrierDismissible: true,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.orange.withValues(alpha: 0.3),
-                    width: 1.0,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.block_rounded,
-                  color: Colors.orange,
-                  size: 56,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                l10n.noMovesLeft,
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.noMovesLeftDesc,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.subtext,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 28),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TangibleButton(
-                    text: l10n.undo,
-                    height: 50,
-                    onPressed: () {
-                      Navigator.pop(dialogContext);
-                      ref.read(gameViewModelProvider.notifier).undoMove();
-                    },
-                  ),
-                  if (ref.read(gameViewModelProvider).canAddTube) ...[
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: '${l10n.addEmptyTube} (${ref.read(gameViewModelProvider).extraTubeCharges})',
-                      isSecondary: true,
-                      height: 50,
-                      onPressed: () {
-                        Navigator.pop(dialogContext);
-                        ref.read(gameViewModelProvider.notifier).addEmptyTube();
-                      },
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  TangibleButton(
-                    text: l10n.restart,
-                    isSecondary: true,
-                    height: 50,
-                    onPressed: () {
-                      Navigator.pop(dialogContext);
-                      ref.read(gameViewModelProvider.notifier).resetLevel();
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ).whenComplete(() => _isStuckDialogOpen = false);
   }
 
   // Asks before spending a charge so a stray tap on the toolbar button

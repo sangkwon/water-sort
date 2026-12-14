@@ -328,12 +328,12 @@ class SettingsView extends ConsumerWidget {
                         _buildSettingRow(
                           icon: Icons.check_circle_outline_rounded,
                           iconColor: const Color(0xFF10B981),
-                          title: l10n.settingCheckButtonTitle,
-                          description: l10n.settingCheckButtonDesc,
-                          value: state.isCheckButtonEnabled,
+                          title: l10n.settingSolvabilityIndicatorTitle,
+                          description: l10n.settingSolvabilityIndicatorDesc,
+                          value: state.isSolvabilityIndicatorEnabled,
                           onTap: () => ref
                               .read(homeViewModelProvider.notifier)
-                              .toggleCheckButton(),
+                              .toggleSolvabilityIndicator(),
                         ),
                       ],
                       _buildDivider(),

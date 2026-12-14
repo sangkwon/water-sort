@@ -165,12 +165,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get invalidRoomCode => '잘⁠못⁠된 방 코⁠드⁠입⁠니⁠다. 확⁠인 후 다⁠시 시⁠도⁠하⁠세⁠요.';
 
   @override
-  String get levelSolvable => '풀 수 있는 레벨이에요';
-
-  @override
-  String get levelNotSolvable => '풀 수 없는 레벨이에요';
-
-  @override
   String get random => '랜덤';
 
   @override
@@ -186,9 +180,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get moves => '이동';
-
-  @override
-  String get check => '확인';
 
   @override
   String get hint => '힌트';
@@ -229,13 +220,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get restart => '다시 시작';
-
-  @override
-  String get noMovesLeft => '더 이상 풀 수 없어요';
-
-  @override
-  String get noMovesLeftDesc =>
-      '이⁠대⁠로⁠는 레⁠벨⁠을 끝⁠낼 수 없⁠어⁠요. 마⁠지⁠막 이⁠동⁠을 되⁠돌⁠리⁠거⁠나 레⁠벨⁠을 다⁠시 시⁠작⁠하⁠세⁠요.';
 
   @override
   String get addTube => '병 추가';
@@ -326,11 +310,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '게⁠임 중 힌⁠트 버⁠튼⁠을 보⁠여 주⁠고 다⁠음 최⁠선⁠의 수⁠를 강⁠조⁠합⁠니⁠다.';
 
   @override
-  String get settingCheckButtonTitle => '확인 버튼';
+  String get settingSolvabilityIndicatorTitle => '풀이 가능 여부 표시';
 
   @override
-  String get settingCheckButtonDesc =>
-      '힌⁠트 버⁠튼 대⁠신 확⁠인 버⁠튼⁠을 보⁠여 줍⁠니⁠다. 힌⁠트 없⁠이 레⁠벨⁠을 풀 수 있⁠는⁠지⁠만 알⁠려 줘⁠요.';
+  String get settingSolvabilityIndicatorDesc =>
+      '힌⁠트 버⁠튼 색⁠으⁠로 풀 수 있⁠는⁠지 알⁠려 줍⁠니⁠다. 풀 수 있⁠으⁠면 녹⁠색, 막⁠히⁠면 붉⁠은⁠색⁠으⁠로 바⁠뀝⁠니⁠다.';
 
   @override
   String get settingSuperHardTitle => '초고난도';
