@@ -11,6 +11,36 @@ import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 
+/// What the Continue button will open: the saved unfinished game if there is
+/// one, otherwise the player's current level (#59).
+class ContinueTarget {
+  const ContinueTarget({required this.level, this.isRandom = false, this.isSaved = false});
+
+  /// Mirrors [GameView.continueFrom] so the badge matches what opens.
+  factory ContinueTarget.from(Map<dynamic, dynamic>? saved, int currentLevel) {
+    if (saved != null && saved['tubes'] is List) {
+      if (saved['isRandomMode'] == true && saved['randomDifficulty'] is String) {
+        return ContinueTarget(
+          level: saved['levelNumber'] as int? ?? 0,
+          isRandom: true,
+          isSaved: true,
+        );
+      }
+      final level = saved['levelNumber'];
+      if (saved['isRandomMode'] == false && level is int && level >= 1) {
+        return ContinueTarget(level: level, isSaved: true);
+      }
+    }
+    return ContinueTarget(level: currentLevel);
+  }
+
+  final int level;
+  final bool isRandom;
+
+  /// True when an unfinished game is saved (Continue resumes it).
+  final bool isSaved;
+}
+
 class HomeViewModelState {
   const HomeViewModelState({
     this.progress,
@@ -34,6 +64,7 @@ class HomeViewModelState {
     this.customWaterColors = AppColors.defaultWaterColors,
     this.customWaterIconColors = const [],
     this.localeCode,
+    this.continueTarget,
   });
 
   final UserProgress? progress;
@@ -57,6 +88,7 @@ class HomeViewModelState {
   final List<Color> customWaterColors;
   final List<Color> customWaterIconColors;
   final String? localeCode;
+  final ContinueTarget? continueTarget;
 
   HomeViewModelState copyWith({
     UserProgress? progress,
@@ -80,6 +112,7 @@ class HomeViewModelState {
     List<Color>? customWaterColors,
     List<Color>? customWaterIconColors,
     String? Function()? localeCode,
+    ContinueTarget? continueTarget,
   }) {
     return HomeViewModelState(
       progress: progress ?? this.progress,
@@ -112,6 +145,7 @@ class HomeViewModelState {
       customWaterIconColors:
           customWaterIconColors ?? this.customWaterIconColors,
       localeCode: localeCode != null ? localeCode() : this.localeCode,
+      continueTarget: continueTarget ?? this.continueTarget,
     );
   }
 }
@@ -126,6 +160,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       state = state.copyWith(
         progress: progress,
         levelStars: levelStars,
+        continueTarget: _continueTarget(progress),
       );
     });
   }
@@ -141,6 +176,9 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
 
   /// The unfinished game saved last, if any (#36).
   Map<dynamic, dynamic>? savedGame() => _progressRepository.getSavedLevelState();
+
+  ContinueTarget _continueTarget(UserProgress? progress) =>
+      ContinueTarget.from(savedGame(), progress?.currentLevel ?? 1);
 
   Future<void> loadProgress() async {
     state = state.copyWith(isLoading: true);
@@ -196,6 +234,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         customWaterColors: waterColors,
         customWaterIconColors: waterIconColors,
         localeCode: () => localeCode,
+        continueTarget: _continueTarget(progress),
         isLoading: false,
       );
     } catch (e) {
