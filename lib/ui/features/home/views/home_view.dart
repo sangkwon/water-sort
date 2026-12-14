@@ -317,7 +317,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           ],
                         ),
                         child: Text(
-                          l10n.homeLevelPill(state.progress!.currentLevel),
+                          _continueTarget(state).isRandom
+                              ? l10n.randomPuzzle
+                              : l10n.homeLevelPill(_continueTarget(state).level),
                           style: TextStyle(
                             fontFamily: AppColors.font,
                             fontSize: 16,
@@ -332,11 +334,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       const Spacer(flex: 5),
                     ],
                     TangibleButton(
-                      text:
-                          state.progress == null ||
-                              state.progress!.currentLevel <= 1
-                          ? l10n.startGame
-                          : l10n.continueGame,
+                      text: _hasGameToContinue(state)
+                          ? l10n.continueGame
+                          : l10n.startGame,
                       onPressed: state.isLoading
                           ? null
                           : () async {
@@ -416,6 +416,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
     currentLevel: state.progress?.currentLevel ?? 1,
   );
 
+  /// The game Continue opens: the saved unfinished game, else the current
+  /// level (#59).
+  ContinueTarget _continueTarget(HomeViewModelState state) =>
+      state.continueTarget ??
+      ContinueTarget(level: state.progress?.currentLevel ?? 1);
+
+  bool _hasGameToContinue(HomeViewModelState state) =>
+      _continueTarget(state).isSaved ||
+      (state.progress != null && state.progress!.currentLevel > 1);
+
   void _push(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
@@ -454,9 +464,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
         children: [
           TangibleButton(
             key: const Key('home_play_button'),
-            text: state.progress == null || state.progress!.currentLevel <= 1
-                ? l10n.startGame
-                : l10n.continueGame,
+            text: _hasGameToContinue(state)
+                ? l10n.continueGame
+                : l10n.startGame,
             height: 72,
             fontSize: 28,
             onPressed: state.isLoading ? null : () => _openGame(state),
@@ -465,7 +475,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
             Positioned(
               right: -8,
               top: -14,
-              child: IgnorePointer(child: CafeLevelBadge(level: level)),
+              child: IgnorePointer(
+                child: _continueTarget(state).isRandom
+                    ? const CafeLevelBadge.random()
+                    : CafeLevelBadge(level: _continueTarget(state).level),
+              ),
             ),
         ],
       ),
@@ -1228,11 +1242,15 @@ class CafeLogo extends StatelessWidget {
   }
 }
 
-/// Orange scalloped badge showing the current level on the PLAY button.
+/// Orange scalloped badge on the PLAY button showing what Continue opens:
+/// the saved game's level, or a shuffle icon for a saved random puzzle (#59).
 class CafeLevelBadge extends StatelessWidget {
-  const CafeLevelBadge({super.key, required this.level});
+  const CafeLevelBadge({super.key, required this.level}) : isRandom = false;
+
+  const CafeLevelBadge.random({super.key}) : level = 0, isRandom = true;
 
   final int level;
+  final bool isRandom;
 
   @override
   Widget build(BuildContext context) {
@@ -1257,9 +1275,9 @@ class CafeLevelBadge extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'LEVEL',
-            style: TextStyle(
+          Text(
+            isRandom ? 'RANDOM' : 'LEVEL',
+            style: const TextStyle(
               fontFamily: 'Fredoka',
               fontSize: 10,
               height: 1.0,
@@ -1267,16 +1285,22 @@ class CafeLevelBadge extends StatelessWidget {
               color: Colors.white,
             ),
           ),
-          Text(
-            '$level',
-            style: const TextStyle(
-              fontFamily: 'Fredoka',
-              fontSize: 22,
-              height: 1.05,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
+          if (isRandom)
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(Icons.shuffle_rounded, size: 22, color: Colors.white),
+            )
+          else
+            Text(
+              '$level',
+              style: const TextStyle(
+                fontFamily: 'Fredoka',
+                fontSize: 22,
+                height: 1.05,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
-          ),
         ],
       ),
     );

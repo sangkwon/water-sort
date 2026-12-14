@@ -165,4 +165,42 @@ void main() {
     expect(state.level!.levelNumber, 6);
     expect(state.moveCount, 0);
   });
+
+  Finder badgeText(String text) =>
+      find.descendant(of: find.byType(CafeLevelBadge), matching: find.text(text));
+
+  testWidgets('the badge shows the saved game level, not the highest (#59)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 6));
+    await repo.saveActiveLevelState(savedGame(levelNumber: 2));
+    await pumpApp(tester);
+    expect(badgeText('2'), findsOneWidget);
+    expect(badgeText('6'), findsNothing);
+  });
+
+  testWidgets('the badge marks a saved random puzzle (#59)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 6));
+    await repo.saveActiveLevelState(savedGame(levelNumber: -1, isRandom: true));
+    await pumpApp(tester);
+    expect(badgeText('RANDOM'), findsOneWidget);
+    expect(badgeText('6'), findsNothing);
+  });
+
+  testWidgets('a saved level 1 game shows Continue (#59)', (tester) async {
+    await hive.repository().saveActiveLevelState(savedGame(levelNumber: 1));
+    await pumpApp(tester);
+    expect(find.text('Continue'), findsOneWidget);
+    expect(badgeText('1'), findsOneWidget);
+  });
+
+  testWidgets('dark themes show the saved game in the level pill (#59)', (tester) async {
+    final repo = hive.repository();
+    await repo.setThemePack('midnight');
+    await repo.saveProgress(const UserProgress(currentLevel: 6));
+    await repo.saveActiveLevelState(savedGame(levelNumber: 2));
+    await pumpApp(tester);
+    expect(find.text('Level 2'), findsOneWidget);
+    expect(find.text('Level 6'), findsNothing);
+  });
 }
