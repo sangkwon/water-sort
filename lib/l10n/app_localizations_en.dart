@@ -222,12 +222,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get home => 'Home';
 
   @override
-  String get timesUp => 'Time\'s Up!';
-
-  @override
-  String get timesUpDesc => 'You ran out of time to sort the water colors.';
-
-  @override
   String get tryAgain => 'Try Again';
 
   @override
@@ -327,13 +321,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionGameplayRules => 'Gameplay & Rules';
-
-  @override
-  String get settingTimerTitle => 'Gameplay Timer';
-
-  @override
-  String get settingTimerDesc =>
-      'Add countdown timer to levels for an extra challenge, or keep it off to play relaxed.';
 
   @override
   String get settingHintHelperTitle => 'Hint Helper';

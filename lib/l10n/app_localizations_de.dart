@@ -222,13 +222,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get home => 'Hauptmenü';
 
   @override
-  String get timesUp => 'Die Zeit ist um!';
-
-  @override
-  String get timesUpDesc =>
-      'Dir ist die Zeit zum Sortieren der Wasserfarben ausgegangen.';
-
-  @override
   String get tryAgain => 'Erneut versuchen';
 
   @override
@@ -328,13 +321,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sectionGameplayRules => 'Spieleinstellungen';
-
-  @override
-  String get settingTimerTitle => 'Gameplay-Timer';
-
-  @override
-  String get settingTimerDesc =>
-      'Füge Levels einen Countdown-Timer für eine zusätzliche Herausforderung hinzu oder lasse ihn ausgeschaltet, um entspannt zu spielen.';
 
   @override
   String get settingHintHelperTitle => 'Hinweis-Helfer';

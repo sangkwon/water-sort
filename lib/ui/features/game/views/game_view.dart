@@ -114,7 +114,7 @@ class _GameViewState extends ConsumerState<GameView> {
   void _showAddTubeUnavailable() {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.read(gameViewModelProvider);
-    if (state.isComplete || state.isTimeOut || state.level == null) return;
+    if (state.isComplete || state.level == null) return;
     final message = state.isExtraTubeLimitReached
         ? l10n.extraTubeLimitReached(ExtraTubeCharges.perLevelLimit)
         : l10n.noTubeCharges(_formatWait(l10n, state.nextExtraTubeIn));
@@ -225,7 +225,6 @@ class _GameViewState extends ConsumerState<GameView> {
           s.isLoading,
           s.error,
           s.isComplete,
-          s.isTimeOut,
           s.moveCount,
           s.selectedTubeIndex,
           s.isSolving,
@@ -287,15 +286,12 @@ class _GameViewState extends ConsumerState<GameView> {
           _showCompleteDialog();
         }
       }
-      if (next.isTimeOut && !(prev?.isTimeOut ?? false)) {
-        _showTimeOutDialog();
-      }
-      if (next.isStuck && !(prev?.isStuck ?? false) && !next.isComplete && !next.isTimeOut) {
+      if (next.isStuck && !(prev?.isStuck ?? false) && !next.isComplete) {
         // Let the pour that caused it finish so the board reads clearly first.
         _waitForPoursToFinish().then((_) {
           if (!mounted) return;
           final current = ref.read(gameViewModelProvider);
-          if (!current.isStuck || current.isComplete || current.isTimeOut) return;
+          if (!current.isStuck || current.isComplete) return;
           _showStuckDialog();
         });
       }
@@ -360,7 +356,7 @@ class _GameViewState extends ConsumerState<GameView> {
                     ),
                     Expanded(
                       child: Center(
-                        child: _HudTimerPill(levelNumber: widget.levelNumber),
+                        child: _HudTitle(levelNumber: widget.levelNumber),
                       ),
                     ),
                     GestureDetector(
@@ -787,94 +783,6 @@ class _GameViewState extends ConsumerState<GameView> {
     );
   }
 
-  void _showTimeOutDialog() {
-    final l10n = AppLocalizations.of(context)!;
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.red.withValues(alpha: 0.3),
-                    width: 1.0,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.timer_off_rounded,
-                  color: Colors.red,
-                  size: 56,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                l10n.timesUp,
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.timesUpDesc,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.subtext,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 28),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TangibleButton(
-                    text: l10n.tryAgain,
-                    height: 50,
-                    onPressed: () {
-                      Navigator.pop(context);
-                      ref.read(gameViewModelProvider.notifier).resetLevel();
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  TangibleButton(
-                    text: l10n.home,
-                    isSecondary: true,
-                    height: 50,
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.pop(context);
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   bool _isStuckDialogOpen = false;
 
   void _showStuckDialog() {
@@ -1052,8 +960,8 @@ class _GameViewState extends ConsumerState<GameView> {
                     height: 50,
                     onPressed: () {
                       Navigator.pop(dialogContext);
-                      // State may have changed while the dialog was open
-                      // (e.g. timer ran out); fall back to the usual notice.
+                      // State may have changed while the dialog was open;
+                      // fall back to the usual notice.
                       if (!ref.read(gameViewModelProvider.notifier).addEmptyTube()) {
                         _showAddTubeUnavailable();
                       }
@@ -1164,97 +1072,29 @@ class _GameViewState extends ConsumerState<GameView> {
   }
 }
 
-class _HudTimerPill extends ConsumerStatefulWidget {
-  const _HudTimerPill({required this.levelNumber});
+class _HudTitle extends ConsumerWidget {
+  const _HudTitle({required this.levelNumber});
 
   final int levelNumber;
 
   @override
-  ConsumerState<_HudTimerPill> createState() => _HudTimerPillState();
-}
-
-class _HudTimerPillState extends ConsumerState<_HudTimerPill> {
-  Timer? _hudSwitchTimer;
-  bool _showTimerInHud = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _hudSwitchTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (mounted) {
-        setState(() {
-          _showTimerInHud = !_showTimerInHud;
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _hudSwitchTimer?.cancel();
-    super.dispose();
-  }
-
-  String _formatTime(int totalSeconds) {
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final (timeLeft, isRandomMode) = ref.watch(
-      gameViewModelProvider.select((s) => (s.timeLeft, s.isRandomMode)),
-    );
+    final isRandomMode = ref.watch(gameViewModelProvider.select((s) => s.isRandomMode));
 
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      child: (timeLeft != null && (isRandomMode || _showTimerInHud))
-          ? Row(
-              key: const ValueKey('timer'),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: (timeLeft <= 15 ? Colors.redAccent : AppColors.accent)
-                        .withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.timer_rounded,
-                    size: 14,
-                    color: timeLeft <= 15 ? Colors.redAccent : AppColors.accent,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  _formatTime(timeLeft),
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    color: timeLeft <= 15 ? Colors.redAccent : AppColors.headingWhite,
-                  ),
-                ),
-              ],
-            )
-          : Text(
-              key: const ValueKey('level'),
-              isRandomMode ? l10n.random : l10n.levelTitle(widget.levelNumber),
-              style: TextStyle(
-                fontFamily: AppColors.font,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: !isRandomMode && widget.levelNumber % 10 == 0
-                    ? (AppColors.isLight ? const Color(0xFFE0533D) : Colors.redAccent)
-                    : !isRandomMode && widget.levelNumber % 5 == 0
-                        ? (AppColors.isLight ? const Color(0xFFD98200) : Colors.amber)
-                        : AppColors.headingWhite,
-                letterSpacing: 0.8,
-              ),
-            ),
+    return Text(
+      isRandomMode ? l10n.random : l10n.levelTitle(levelNumber),
+      style: TextStyle(
+        fontFamily: AppColors.font,
+        fontSize: 16,
+        fontWeight: FontWeight.w900,
+        color: !isRandomMode && levelNumber % 10 == 0
+            ? (AppColors.isLight ? const Color(0xFFE0533D) : Colors.redAccent)
+            : !isRandomMode && levelNumber % 5 == 0
+                ? (AppColors.isLight ? const Color(0xFFD98200) : Colors.amber)
+                : AppColors.headingWhite,
+        letterSpacing: 0.8,
+      ),
     );
   }
 }

@@ -17,7 +17,6 @@ class HomeViewModelState {
     this.activeProfile,
     this.profiles = const [],
     this.isLoading = false,
-    this.isTimerEnabled = false,
     this.isSuperHardModeEnabled = false,
     this.isBlurSolvedTubesEnabled = false,
     this.isInstantPouringEnabled = false,
@@ -41,7 +40,6 @@ class HomeViewModelState {
   final UserProfile? activeProfile;
   final List<UserProfile> profiles;
   final bool isLoading;
-  final bool isTimerEnabled;
   final bool isSuperHardModeEnabled;
   final bool isBlurSolvedTubesEnabled;
   final bool isInstantPouringEnabled;
@@ -65,7 +63,6 @@ class HomeViewModelState {
     UserProfile? Function()? activeProfile,
     List<UserProfile>? profiles,
     bool? isLoading,
-    bool? isTimerEnabled,
     bool? isSuperHardModeEnabled,
     bool? isBlurSolvedTubesEnabled,
     bool? isInstantPouringEnabled,
@@ -89,7 +86,6 @@ class HomeViewModelState {
       activeProfile: activeProfile != null ? activeProfile() : this.activeProfile,
       profiles: profiles ?? this.profiles,
       isLoading: isLoading ?? this.isLoading,
-      isTimerEnabled: isTimerEnabled ?? this.isTimerEnabled,
       isSuperHardModeEnabled:
           isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
       isBlurSolvedTubesEnabled:
@@ -152,7 +148,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final progress = await _progressRepository.getProgress();
       final activeProfile = await _progressRepository.getActiveProfile();
       final profiles = await _progressRepository.getProfiles();
-      final isTimerEnabled = _progressRepository.isTimerEnabled();
       final isSuperHardModeEnabled = _progressRepository.isSuperHardModeEnabled();
       final isBlurSolvedTubesEnabled = _progressRepository.isBlurSolvedTubesEnabled();
       final isInstantPouringEnabled = _progressRepository.isInstantPouringEnabled();
@@ -184,7 +179,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         progress: progress,
         activeProfile: () => activeProfile,
         profiles: profiles,
-        isTimerEnabled: isTimerEnabled,
         isSuperHardModeEnabled: isSuperHardModeEnabled,
         isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled,
         isInstantPouringEnabled: isInstantPouringEnabled,
@@ -250,12 +244,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
   Future<void> markHolidayGreetingShown() async {
     await _progressRepository.setHolidayGreetingShown();
     state = state.copyWith(shouldShowHolidayGreeting: false);
-  }
-
-  Future<void> toggleTimer() async {
-    final newValue = !state.isTimerEnabled;
-    await _progressRepository.setTimerEnabled(newValue);
-    state = state.copyWith(isTimerEnabled: newValue);
   }
 
   Future<void> toggleSuperHardMode() async {

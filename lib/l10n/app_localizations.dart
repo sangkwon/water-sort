@@ -487,18 +487,6 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get home;
 
-  /// No description provided for @timesUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Time\'s Up!'**
-  String get timesUp;
-
-  /// No description provided for @timesUpDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'You ran out of time to sort the water colors.'**
-  String get timesUpDesc;
-
   /// No description provided for @tryAgain.
   ///
   /// In en, this message translates to:
@@ -666,18 +654,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gameplay & Rules'**
   String get sectionGameplayRules;
-
-  /// No description provided for @settingTimerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Gameplay Timer'**
-  String get settingTimerTitle;
-
-  /// No description provided for @settingTimerDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Add countdown timer to levels for an extra challenge, or keep it off to play relaxed.'**
-  String get settingTimerDesc;
 
   /// No description provided for @settingHintHelperTitle.
   ///

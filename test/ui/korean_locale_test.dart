@@ -39,7 +39,7 @@ void main() {
             as Map<String, dynamic>;
     final bare = RegExp('[\\uac00-\\ud7a3]{2}');
     for (final key in [
-      'settingTimerDesc',
+      'settingHintHelperDesc',
       'restartLevel',
       'restartLevelDesc',
     ]) {

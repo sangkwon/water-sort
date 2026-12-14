@@ -68,8 +68,6 @@ class GameViewModelState {
     this.randomColorCount,
     this.randomCapacity,
     this.moveHistory = const [],
-    this.timeLeft,
-    this.isTimeOut = false,
     this.isProgressSaved = false,
     this.isSuperHardModeEnabled = false,
     this.isBlurSolvedTubesEnabled = false,
@@ -108,7 +106,6 @@ class GameViewModelState {
   bool get canAddTube =>
       level != null &&
       !isComplete &&
-      !isTimeOut &&
       !isExtraTubeLimitReached &&
       extraTubeCharges > 0;
   final int moveCount;
@@ -119,8 +116,6 @@ class GameViewModelState {
   final int? randomColorCount;
   final int? randomCapacity;
   final List<MoveSnapshot> moveHistory;
-  final int? timeLeft;
-  final bool isTimeOut;
   final bool isProgressSaved;
   final bool isSuperHardModeEnabled;
   final bool isBlurSolvedTubesEnabled;
@@ -136,7 +131,7 @@ class GameViewModelState {
   final bool isHolidayModeEnabled;
   final bool isSolving;
 
-  bool get canUndo => moveHistory.isNotEmpty && !isComplete && !isTimeOut;
+  bool get canUndo => moveHistory.isNotEmpty && !isComplete;
 
 
   GameViewModelState copyWith({
@@ -158,8 +153,6 @@ class GameViewModelState {
     int? randomColorCount,
     int? randomCapacity,
     List<MoveSnapshot>? moveHistory,
-    int? Function()? timeLeft,
-    bool? isTimeOut,
     bool? isProgressSaved,
     bool? isSuperHardModeEnabled,
     bool? isBlurSolvedTubesEnabled,
@@ -195,8 +188,6 @@ class GameViewModelState {
       randomColorCount: randomColorCount ?? this.randomColorCount,
       randomCapacity: randomCapacity ?? this.randomCapacity,
       moveHistory: moveHistory ?? this.moveHistory,
-      timeLeft: timeLeft != null ? timeLeft() : this.timeLeft,
-      isTimeOut: isTimeOut ?? this.isTimeOut,
       isProgressSaved: isProgressSaved ?? this.isProgressSaved,
       isSuperHardModeEnabled: isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
       isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled ?? this.isBlurSolvedTubesEnabled,
@@ -228,52 +219,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   final ProgressRepository _progressRepository;
   final LevelGenerator _levelGenerator;
 
-  Timer? _timer;
-
-  bool _shouldHaveTimer({required bool isRandom, required int levelNumber, required String difficulty}) {
-    if (!_progressRepository.isTimerEnabled()) {
-      return false;
-    }
-    if (isRandom) {
-      return difficulty != 'Easy';
-    } else {
-      return levelNumber >= 4;
-    }
-  }
-
-  int _calculateTimerDuration(int colorCount) {
-    return ((30 + (colorCount * 15)) * 1.5).round();
-  }
-
-  void _startTimer(int seconds) {
-    _timer?.cancel();
-    state = state.copyWith(timeLeft: () => seconds, isTimeOut: false);
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (state.timeLeft == null || state.timeLeft! <= 0) {
-        timer.cancel();
-        return;
-      }
-      final newTime = state.timeLeft! - 1;
-      if (newTime == 0) {
-        timer.cancel();
-        state = state.copyWith(
-          timeLeft: () => 0,
-          isTimeOut: true,
-        );
-        HapticFeedback.heavyImpact();
-      } else {
-        state = state.copyWith(timeLeft: () => newTime);
-      }
-    });
-  }
-
   Future<void> loadLevel(int levelNumber) async {
     await _loadLevel(levelNumber);
     refreshExtraTubeCharges();
   }
 
   Future<void> _loadLevel(int levelNumber) async {
-    _timer?.cancel();
     state = const GameViewModelState(isLoading: true);
 
     try {
@@ -338,11 +289,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           customBackgroundImagePath: customBgPath,
           isHolidayModeEnabled: isHolidayMode,
         );
-
-        if (savedMap['timeLeft'] != null &&
-            _progressRepository.isTimerEnabled()) {
-          _startTimer(savedMap['timeLeft'] as int);
-        }
         return;
       }
 
@@ -373,10 +319,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       );
 
       _progressRepository.clearActiveLevelState();
-
-      if (_shouldHaveTimer(isRandom: false, levelNumber: levelNumber, difficulty: '')) {
-        _startTimer(_calculateTimerDuration(level.colorCount));
-      }
     } catch (e) {
       state = state.copyWith(isLoading: false, error: 'Failed to load level: $e');
     }
@@ -398,7 +340,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     int? capacity,
     int? seed,
   }) async {
-    _timer?.cancel();
     final int levelSeed = seed ?? DateTime.now().millisecondsSinceEpoch;
     final isSuperHard = _progressRepository.isSuperHardModeEnabled();
     final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
@@ -490,11 +431,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           customBackgroundImagePath: customBgPath,
           isHolidayModeEnabled: isHolidayMode,
         );
-
-        if (savedMap['timeLeft'] != null &&
-            _progressRepository.isTimerEnabled()) {
-          _startTimer(savedMap['timeLeft'] as int);
-        }
         return;
       }
 
@@ -545,10 +481,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       );
 
       _progressRepository.clearActiveLevelState();
-
-      if (_shouldHaveTimer(isRandom: true, levelNumber: -1, difficulty: difficulty)) {
-        _startTimer(_calculateTimerDuration(level.colorCount));
-      }
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -575,7 +507,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   int _blockedTapSeq = 0;
 
   void selectTube(int index) {
-    if (state.isComplete || state.isTimeOut || state.level == null) return;
+    if (state.isComplete || state.level == null) return;
     if (index < 0 || index >= state.level!.tubes.length) return;
 
     // A completed (capped) tube can't be picked up or poured into: refuse the
@@ -672,7 +604,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final isComplete = newLevel.isComplete;
 
     if (isComplete) {
-      _timer?.cancel();
       HapticFeedback.heavyImpact();
     }
 
@@ -829,7 +760,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'randomColorCount': state.randomColorCount,
       'randomCapacity': state.randomCapacity,
       'moveCount': state.moveCount,
-      'timeLeft': state.timeLeft,
       'optimalMoves': level.optimalMoves,
       'extraTubesAdded': state.extraTubesAdded,
       'tubes': level.tubes.map((t) => {
@@ -851,7 +781,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   List<WaterSortMove>? _cachedSolution;
 
   Future<bool> showHint() async {
-    if (state.level == null || state.isComplete || state.isTimeOut || state.isSolving) return false;
+    if (state.level == null || state.isComplete || state.isSolving) return false;
     final currentGen = ++_solveGeneration;
     state = state.copyWith(isSolving: true);
 
@@ -893,7 +823,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   }
 
   Future<bool> checkSolvability() async {
-    if (state.level == null || state.isTimeOut || state.isSolving) return false;
+    if (state.level == null || state.isSolving) return false;
     if (state.isComplete) return true;
     final currentGen = ++_solveGeneration;
     state = state.copyWith(isSolving: true);
@@ -926,11 +856,5 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       }
       return false;
     }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
   }
 }

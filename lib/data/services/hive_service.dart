@@ -116,18 +116,6 @@ class HiveService {
     await _settingsBox.put('${profileId}_extra_tube_anchor', anchorMs);
   }
 
-  bool isTimerEnabled() {
-    final profileId = _getActiveProfileIdSync();
-    final val = _settingsBox.get('${profileId}_timer_enabled');
-    // Off unless the player turned it on (#23).
-    return val == true;
-  }
-
-  Future<void> setTimerEnabled(bool enabled) async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('${profileId}_timer_enabled', enabled);
-  }
-
   bool isSuperHardModeEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_super_hard_mode');
@@ -384,7 +372,6 @@ class HiveService {
         },
         'stars': stars,
         'settings': {
-          'timer_enabled': _settingsBox.get('${profile.id}_timer_enabled'),
           'super_hard_mode': _settingsBox.get('${profile.id}_super_hard_mode'),
           'blur_solved_tubes': _settingsBox.get('${profile.id}_blur_solved_tubes'),
           'instant_pouring': _settingsBox.get('${profile.id}_instant_pouring'),
