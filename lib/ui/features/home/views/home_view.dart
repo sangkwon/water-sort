@@ -10,7 +10,6 @@ import 'package:watersort/ui/features/how_to_play/views/how_to_play_view.dart';
 import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/features/home/views/customization_view.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
@@ -47,19 +46,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return l10n.diffExtreme;
       default:
         return value;
-    }
-  }
-
-  Future<void> _launchKofi() async {
-    final Uri url = Uri.parse('https://ko-fi.com/sidhant947');
-    try {
-      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-        await launchUrl(url, mode: LaunchMode.platformDefault);
-      }
-    } catch (_) {
-      try {
-        await launchUrl(url, mode: LaunchMode.platformDefault);
-      } catch (_) {}
     }
   }
 
@@ -241,26 +227,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           )
                         else
                           const SizedBox.shrink(),
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: _launchKofi,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.favorite_rounded,
-                                  size: 32,
-                                  color: Colors.redAccent,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                     const Spacer(flex: 3),
