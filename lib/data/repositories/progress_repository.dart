@@ -100,12 +100,12 @@ class ProgressRepository {
     await _hiveService.setHintHelperEnabled(enabled);
   }
 
-  bool isCheckButtonEnabled() {
-    return _hiveService.isCheckButtonEnabled();
+  bool isSolvabilityIndicatorEnabled() {
+    return _hiveService.isSolvabilityIndicatorEnabled();
   }
 
-  Future<void> setCheckButtonEnabled(bool enabled) async {
-    await _hiveService.setCheckButtonEnabled(enabled);
+  Future<void> setSolvabilityIndicatorEnabled(bool enabled) async {
+    await _hiveService.setSolvabilityIndicatorEnabled(enabled);
   }
 
   bool isUndoDecrementsMovesEnabled() {

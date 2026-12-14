@@ -391,18 +391,6 @@ abstract class AppLocalizations {
   /// **'Invalid room code. Please check and try again.'**
   String get invalidRoomCode;
 
-  /// No description provided for @levelSolvable.
-  ///
-  /// In en, this message translates to:
-  /// **'Level is solvable'**
-  String get levelSolvable;
-
-  /// No description provided for @levelNotSolvable.
-  ///
-  /// In en, this message translates to:
-  /// **'Level is not solvable'**
-  String get levelNotSolvable;
-
   /// No description provided for @random.
   ///
   /// In en, this message translates to:
@@ -432,12 +420,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moves'**
   String get moves;
-
-  /// No description provided for @check.
-  ///
-  /// In en, this message translates to:
-  /// **'Check'**
-  String get check;
 
   /// No description provided for @hint.
   ///
@@ -510,18 +492,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart'**
   String get restart;
-
-  /// No description provided for @noMovesLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Can\'t Be Solved'**
-  String get noMovesLeft;
-
-  /// No description provided for @noMovesLeftDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The level can no longer be completed from here. Undo your last move or restart the level.'**
-  String get noMovesLeftDesc;
 
   /// No description provided for @addTube.
   ///
@@ -667,17 +637,17 @@ abstract class AppLocalizations {
   /// **'Show a hint button during gameplay to highlight the next optimal move.'**
   String get settingHintHelperDesc;
 
-  /// No description provided for @settingCheckButtonTitle.
+  /// No description provided for @settingSolvabilityIndicatorTitle.
   ///
   /// In en, this message translates to:
-  /// **'Check Button'**
-  String get settingCheckButtonTitle;
+  /// **'Solvability Indicator'**
+  String get settingSolvabilityIndicatorTitle;
 
-  /// No description provided for @settingCheckButtonDesc.
+  /// No description provided for @settingSolvabilityIndicatorDesc.
   ///
   /// In en, this message translates to:
-  /// **'Replace the hint button with a check button that tells if the level is solvable via tooltip without giving hints.'**
-  String get settingCheckButtonDesc;
+  /// **'Color the hint button green when the level can be solved and red when stuck.'**
+  String get settingSolvabilityIndicatorDesc;
 
   /// No description provided for @settingSuperHardTitle.
   ///

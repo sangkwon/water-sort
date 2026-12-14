@@ -238,34 +238,59 @@ void main() {
   });
 
   group('stuck detection', () {
-    setUp(() async {
+    test('does not detect stuck when Hint Helper is off', () async {
       generator.level = almostStuckLevel;
       await vm.loadLevel(1);
-      expect(vm.state.isStuck, isFalse);
       pour(3, 2);
-    });
-
-    test('flags the board once no useful move is left', () {
-      expect(vm.state.isStuck, isTrue);
-      expect(vm.state.isComplete, isFalse);
-    });
-
-    test('undo clears it', () {
-      vm.undoMove();
       expect(vm.state.isStuck, isFalse);
-    });
 
-    test('adding an empty tube clears it', () {
-      expect(vm.addEmptyTube(), isTrue);
-      expect(vm.state.isStuck, isFalse);
-    });
-
-    test('is restored as stuck when the level is reopened', () async {
       await settle();
       final vm2 = GameViewModel(progressRepository: repo, levelGenerator: generator);
       addTearDown(vm2.dispose);
       await vm2.loadLevel(1);
-      expect(vm2.state.isStuck, isTrue);
+      expect(vm2.state.isStuck, isFalse);
+    });
+
+    test('does not detect stuck when Solvability Indicator is off', () async {
+      await repo.setHintHelperEnabled(true);
+      generator.level = almostStuckLevel;
+      await vm.loadLevel(1);
+      pour(3, 2);
+      expect(vm.state.isStuck, isFalse);
+    });
+
+    group('when Hint Helper and Solvability Indicator are on', () {
+      setUp(() async {
+        await repo.setHintHelperEnabled(true);
+        await repo.setSolvabilityIndicatorEnabled(true);
+        generator.level = almostStuckLevel;
+        await vm.loadLevel(1);
+        expect(vm.state.isStuck, isFalse);
+        pour(3, 2);
+      });
+
+      test('flags the board once no useful move is left', () {
+        expect(vm.state.isStuck, isTrue);
+        expect(vm.state.isComplete, isFalse);
+      });
+
+      test('undo clears it', () {
+        vm.undoMove();
+        expect(vm.state.isStuck, isFalse);
+      });
+
+      test('adding an empty tube clears it', () {
+        expect(vm.addEmptyTube(), isTrue);
+        expect(vm.state.isStuck, isFalse);
+      });
+
+      test('is restored as stuck when the level is reopened', () async {
+        await settle();
+        final vm2 = GameViewModel(progressRepository: repo, levelGenerator: generator);
+        addTearDown(vm2.dispose);
+        await vm2.loadLevel(1);
+        expect(vm2.state.isStuck, isTrue);
+      });
     });
   });
 

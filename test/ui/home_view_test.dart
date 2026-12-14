@@ -228,4 +228,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(badgeText('RANDOM'), findsOneWidget);
   });
+
+  testWidgets('Solvability Indicator setting only shows while Hint Helper is enabled', (tester) async {
+    final repo = hive.repository();
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hint Helper'), findsOneWidget);
+    expect(find.text('Solvability Indicator'), findsNothing);
+
+    await tester.tap(find.text('Hint Helper'));
+    await tester.pumpAndSettle();
+    expect(repo.isHintHelperEnabled(), isTrue);
+    expect(find.text('Solvability Indicator'), findsOneWidget);
+
+    await tester.tap(find.text('Solvability Indicator'));
+    await tester.pumpAndSettle();
+    expect(repo.isSolvabilityIndicatorEnabled(), isTrue);
+
+    await tester.tap(find.text('Hint Helper'));
+    await tester.pumpAndSettle();
+    expect(repo.isHintHelperEnabled(), isFalse);
+    expect(repo.isSolvabilityIndicatorEnabled(), isFalse);
+    expect(find.text('Solvability Indicator'), findsNothing);
+  });
 }

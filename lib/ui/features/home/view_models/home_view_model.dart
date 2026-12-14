@@ -51,7 +51,7 @@ class HomeViewModelState {
     this.isBlurSolvedTubesEnabled = false,
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
-    this.isCheckButtonEnabled = false,
+    this.isSolvabilityIndicatorEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
     this.tubeSize = 'medium',
@@ -75,7 +75,7 @@ class HomeViewModelState {
   final bool isBlurSolvedTubesEnabled;
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
-  final bool isCheckButtonEnabled;
+  final bool isSolvabilityIndicatorEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
   final String tubeSize;
@@ -99,7 +99,7 @@ class HomeViewModelState {
     bool? isBlurSolvedTubesEnabled,
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
-    bool? isCheckButtonEnabled,
+    bool? isSolvabilityIndicatorEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
     String? tubeSize,
@@ -126,7 +126,8 @@ class HomeViewModelState {
       isInstantPouringEnabled:
           isInstantPouringEnabled ?? this.isInstantPouringEnabled,
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
-      isCheckButtonEnabled: isCheckButtonEnabled ?? this.isCheckButtonEnabled,
+      isSolvabilityIndicatorEnabled:
+          isSolvabilityIndicatorEnabled ?? this.isSolvabilityIndicatorEnabled,
       isUndoDecrementsMovesEnabled:
           isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled:
@@ -190,7 +191,8 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final isBlurSolvedTubesEnabled = _progressRepository.isBlurSolvedTubesEnabled();
       final isInstantPouringEnabled = _progressRepository.isInstantPouringEnabled();
       final isHintHelperEnabled = _progressRepository.isHintHelperEnabled();
-      final isCheckButtonEnabled = isHintHelperEnabled && _progressRepository.isCheckButtonEnabled();
+      final isSolvabilityIndicatorEnabled =
+          isHintHelperEnabled && _progressRepository.isSolvabilityIndicatorEnabled();
       final isUndoDecrementsMovesEnabled = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffectsEnabled = _progressRepository.isSoundEffectsEnabled();
       final tubeSize = _progressRepository.getTubeSize();
@@ -221,7 +223,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled,
         isInstantPouringEnabled: isInstantPouringEnabled,
         isHintHelperEnabled: isHintHelperEnabled,
-        isCheckButtonEnabled: isCheckButtonEnabled,
+        isSolvabilityIndicatorEnabled: isSolvabilityIndicatorEnabled,
         isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled,
         isSoundEffectsEnabled: isSoundEffectsEnabled,
         tubeSize: tubeSize,
@@ -306,17 +308,17 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
   Future<void> toggleHintHelper() async {
     final newValue = !state.isHintHelperEnabled;
     await _progressRepository.setHintHelperEnabled(newValue);
-    await _progressRepository.setCheckButtonEnabled(false);
+    await _progressRepository.setSolvabilityIndicatorEnabled(false);
     state = state.copyWith(
       isHintHelperEnabled: newValue,
-      isCheckButtonEnabled: false,
+      isSolvabilityIndicatorEnabled: false,
     );
   }
 
-  Future<void> toggleCheckButton() async {
-    final newValue = !state.isCheckButtonEnabled;
-    await _progressRepository.setCheckButtonEnabled(newValue);
-    state = state.copyWith(isCheckButtonEnabled: newValue);
+  Future<void> toggleSolvabilityIndicator() async {
+    final newValue = !state.isSolvabilityIndicatorEnabled;
+    await _progressRepository.setSolvabilityIndicatorEnabled(newValue);
+    state = state.copyWith(isSolvabilityIndicatorEnabled: newValue);
   }
 
   Future<void> toggleUndoDecrementsMoves() async {

@@ -160,15 +160,15 @@ class HiveService {
     await _settingsBox.put('${profileId}_hint_helper', enabled);
   }
 
-  bool isCheckButtonEnabled() {
+  bool isSolvabilityIndicatorEnabled() {
     final profileId = _getActiveProfileIdSync();
-    final val = _settingsBox.get('${profileId}_check_button_enabled');
+    final val = _settingsBox.get('${profileId}_solvability_indicator');
     return val == true;
   }
 
-  Future<void> setCheckButtonEnabled(bool enabled) async {
+  Future<void> setSolvabilityIndicatorEnabled(bool enabled) async {
     final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('${profileId}_check_button_enabled', enabled);
+    await _settingsBox.put('${profileId}_solvability_indicator', enabled);
   }
 
   bool isUndoDecrementsMovesEnabled() {
@@ -376,7 +376,7 @@ class HiveService {
           'blur_solved_tubes': _settingsBox.get('${profile.id}_blur_solved_tubes'),
           'instant_pouring': _settingsBox.get('${profile.id}_instant_pouring'),
           'hint_helper': _settingsBox.get('${profile.id}_hint_helper'),
-          'check_button_enabled': _settingsBox.get('${profile.id}_check_button_enabled'),
+          'solvability_indicator': _settingsBox.get('${profile.id}_solvability_indicator'),
           'undo_decrements_moves': _settingsBox.get('${profile.id}_undo_decrements_moves'),
           'sound_effects': _settingsBox.get('${profile.id}_sound_effects'),
           'tube_size': _settingsBox.get('${profile.id}_tube_size'),

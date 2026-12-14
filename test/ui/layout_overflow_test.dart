@@ -125,7 +125,7 @@ void main() {
         ),
       );
       await repo.setHintHelperEnabled(true);
-      await repo.setCheckButtonEnabled(true);
+      await repo.setSolvabilityIndicatorEnabled(true);
       await pumpApp(tester, width, scale);
 
       await tester.tap(find.text('Start Game'));
