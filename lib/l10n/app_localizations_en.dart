@@ -377,6 +377,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open GitHub to submit bug reports or propose new features.';
 
   @override
+  String get actionPrivacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get actionPrivacyPolicyDesc =>
+      'See how the app handles your data. Nothing is collected.';
+
+  @override
   String get actionResetExtraTubesTitle => 'Reset Extra Tubes';
 
   @override

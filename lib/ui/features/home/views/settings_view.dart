@@ -9,6 +9,13 @@ import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/providers.dart';
 
+/// Privacy policy page, hosted on commit101.com.
+/// Korean section is at the top; other locales jump to the English section.
+String privacyPolicyUrl(Locale locale) {
+  const base = 'https://commit101.com/watersort/privacy';
+  return locale.languageCode == 'ko' ? base : '$base#english';
+}
+
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
 
@@ -502,6 +509,21 @@ class SettingsView extends ConsumerWidget {
                         description: l10n.actionReportBugsDesc,
                         onTap: () => _launchExternalUrl(
                           'https://github.com/sangkwon/water-sort/issues',
+                        ),
+                        trailing: Icon(
+                          Icons.open_in_new_rounded,
+                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          size: 16,
+                        ),
+                      ),
+                      _buildDivider(),
+                      _buildActionRow(
+                        icon: Icons.privacy_tip_rounded,
+                        iconColor: const Color(0xFF10B981),
+                        title: l10n.actionPrivacyPolicyTitle,
+                        description: l10n.actionPrivacyPolicyDesc,
+                        onTap: () => _launchExternalUrl(
+                          privacyPolicyUrl(Localizations.localeOf(context)),
                         ),
                         trailing: Icon(
                           Icons.open_in_new_rounded,

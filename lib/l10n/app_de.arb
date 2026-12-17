@@ -156,6 +156,8 @@
   "sectionSupportAbout": "Support & Info",
   "actionReportBugsTitle": "Fehler melden / Vorschläge",
   "actionReportBugsDesc": "Öffne GitHub, um Fehlerberichte einzureichen oder neue Funktionen vorzuschlagen.",
+  "actionPrivacyPolicyTitle": "Datenschutzerklärung",
+  "actionPrivacyPolicyDesc": "So geht die App mit deinen Daten um. Es wird nichts erfasst.",
   "actionResetExtraTubesTitle": "Zusätzliche Gläser zurücksetzen",
   "actionResetExtraTubesDesc": "Füllt die zusätzlichen leeren Gläser auf das Maximum (5) auf.",
   "extraTubesResetSuccess": "Zusätzliche Gläser auf 5 aufgefüllt.",
