@@ -384,6 +384,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'So geht die App mit deinen Daten um. Es wird nichts erfasst.';
 
   @override
+  String get actionLicensesTitle => 'Lizenzen';
+
+  @override
+  String get actionLicensesDesc =>
+      'Dieses Spiel ist freie Software unter der GPL-3.0. Urheberrecht, Quellcode und Lizenzen ansehen.';
+
+  @override
   String get actionResetExtraTubesTitle => 'Zusätzliche Gläser zurücksetzen';
 
   @override
@@ -643,4 +650,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeGiftMe => 'Geschenk';
+
+  @override
+  String licenseNoticeMessage(String sourceUrl, String licenseUrl) {
+    return 'Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der GNU General Public License Version 3, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder verändern.\n\nDieses Programm wird in der Hoffnung verbreitet, dass es nützlich ist, jedoch OHNE JEDE GEWÄHRLEISTUNG – sogar ohne die implizite Gewährleistung der MARKTREIFE oder der EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Details findest du in der GNU General Public License.\n\nQuellcode: $sourceUrl\nLizenz: $licenseUrl';
+  }
 }

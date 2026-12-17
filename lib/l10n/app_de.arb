@@ -158,6 +158,8 @@
   "actionReportBugsDesc": "Öffne GitHub, um Fehlerberichte einzureichen oder neue Funktionen vorzuschlagen.",
   "actionPrivacyPolicyTitle": "Datenschutzerklärung",
   "actionPrivacyPolicyDesc": "So geht die App mit deinen Daten um. Es wird nichts erfasst.",
+  "actionLicensesTitle": "Lizenzen",
+  "actionLicensesDesc": "Dieses Spiel ist freie Software unter der GPL-3.0. Urheberrecht, Quellcode und Lizenzen ansehen.",
   "actionResetExtraTubesTitle": "Zusätzliche Gläser zurücksetzen",
   "actionResetExtraTubesDesc": "Füllt die zusätzlichen leeren Gläser auf das Maximum (5) auf.",
   "extraTubesResetSuccess": "Zusätzliche Gläser auf 5 aufgefüllt.",
@@ -255,5 +257,6 @@
   "holidayDialogMessage": "Ich wünsche dir eine schöne Weihnachtszeit! Probiere unser neues festliches Feiertagsthema mit Winterszenen und Schneefall aus.",
   "holidayDialogTryBtn": "Feiertagsmodus testen",
   "holidayDialogLaterBtn": "Vielleicht später",
-  "homeGiftMe": "Geschenk"
+  "homeGiftMe": "Geschenk",
+  "licenseNoticeMessage": "Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der GNU General Public License Version 3, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder verändern.\n\nDieses Programm wird in der Hoffnung verbreitet, dass es nützlich ist, jedoch OHNE JEDE GEWÄHRLEISTUNG – sogar ohne die implizite Gewährleistung der MARKTREIFE oder der EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Details findest du in der GNU General Public License.\n\nQuellcode: {sourceUrl}\nLizenz: {licenseUrl}"
 }
