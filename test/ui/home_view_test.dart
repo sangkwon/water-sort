@@ -97,8 +97,7 @@ void main() {
     expect(find.text('Extra tubes refilled to 5.'), findsOneWidget);
   });
 
-  testWidgets('Licenses in settings shows the GPL notice and the app license', (tester) async {
-    registerAppLicense();
+  testWidgets('Licenses in settings shows the GPL notice', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.text('Settings'));
@@ -116,7 +115,6 @@ void main() {
     expect(text, contains('WITHOUT ANY WARRANTY'));
     expect(text, contains(appSourceUrl));
     expect(text, contains(gplLicenseUrl));
-    expect(find.text('Water Sort'), findsWidgets);
   });
   /// An unfinished game as GameViewModel saves it.
   Map<String, dynamic> savedGame({

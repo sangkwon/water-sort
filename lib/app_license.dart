@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 
@@ -7,23 +5,14 @@ import 'package:watersort/l10n/app_localizations.dart';
 ///
 /// The app is a fork of sidhant947/water-sort, so both copyright holders
 /// are listed. Keep these lines in English: they are legal names.
+/// The full GPL text (root LICENSE) is added to the license list by Flutter
+/// itself, under the pubspec name "watersort".
 const appSourceUrl = 'https://github.com/sangkwon/water-sort';
 const gplLicenseUrl = 'https://www.gnu.org/licenses/gpl-3.0.html';
 const appCopyrightLines = [
   'Copyright (C) 2026 sidhant947 (original author)',
   'Copyright (C) 2026 Commit101 Labs',
 ];
-
-const _appLicensePackage = 'Water Sort';
-
-/// Adds the app's own GPL-3.0 text (bundled LICENSE file) to the license
-/// list shown by [showLicensePage], next to the package licenses.
-void registerAppLicense() {
-  LicenseRegistry.addLicense(() async* {
-    final text = await rootBundle.loadString('LICENSE');
-    yield LicenseEntryWithLineBreaks(const [_appLicensePackage], text);
-  });
-}
 
 String appLegalese(AppLocalizations l10n) =>
     '${appCopyrightLines.join('\n')}\n\n'
