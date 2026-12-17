@@ -9,10 +9,10 @@ import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/providers.dart';
 
-/// Privacy policy page (docs/privacy-policy.md, served by GitHub Pages).
+/// Privacy policy page, hosted on commit101.com.
 /// Korean section is at the top; other locales jump to the English section.
 String privacyPolicyUrl(Locale locale) {
-  const base = 'https://sangkwon.github.io/water-sort/privacy-policy/';
+  const base = 'https://commit101.com/watersort/privacy';
   return locale.languageCode == 'ko' ? base : '$base#english';
 }
 

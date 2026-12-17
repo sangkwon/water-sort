@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
 
 void main() {
-  const base = 'https://sangkwon.github.io/water-sort/privacy-policy/';
+  const base = 'https://commit101.com/watersort/privacy';
 
   test('Korean opens the Korean section at the top', () {
     expect(privacyPolicyUrl(const Locale('ko')), base);
