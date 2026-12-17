@@ -51,13 +51,7 @@ class WaterSortApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              AppColors.isLight ? Brightness.dark : Brightness.light,
-          statusBarBrightness:
-              AppColors.isLight ? Brightness.light : Brightness.dark,
-        ),
+        value: AppTheme.systemOverlayStyle,
         // Fredoka reads smaller than the tall BebasNeue caps at the same
         // size, so the cafe theme scales all text up a little.
         child: AppColors.isLight
