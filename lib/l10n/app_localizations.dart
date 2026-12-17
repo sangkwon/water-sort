@@ -751,6 +751,18 @@ abstract class AppLocalizations {
   /// **'Open GitHub to submit bug reports or propose new features.'**
   String get actionReportBugsDesc;
 
+  /// No description provided for @actionPrivacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get actionPrivacyPolicyTitle;
+
+  /// No description provided for @actionPrivacyPolicyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'See how the app handles your data. Nothing is collected.'**
+  String get actionPrivacyPolicyDesc;
+
   /// No description provided for @actionResetExtraTubesTitle.
   ///
   /// In en, this message translates to:

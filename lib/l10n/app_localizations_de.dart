@@ -377,6 +377,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Öffne GitHub, um Fehlerberichte einzureichen oder neue Funktionen vorzuschlagen.';
 
   @override
+  String get actionPrivacyPolicyTitle => 'Datenschutzerklärung';
+
+  @override
+  String get actionPrivacyPolicyDesc =>
+      'So geht die App mit deinen Daten um. Es wird nichts erfasst.';
+
+  @override
   String get actionResetExtraTubesTitle => 'Zusätzliche Gläser zurücksetzen';
 
   @override

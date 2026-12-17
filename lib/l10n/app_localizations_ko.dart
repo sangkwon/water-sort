@@ -371,6 +371,13 @@ class AppLocalizationsKo extends AppLocalizations {
       'GitHub에⁠서 버⁠그⁠를 신⁠고⁠하⁠거⁠나 새 기⁠능⁠을 제⁠안⁠하⁠세⁠요.';
 
   @override
+  String get actionPrivacyPolicyTitle => '개인정보처리방침';
+
+  @override
+  String get actionPrivacyPolicyDesc =>
+      '앱⁠이 데⁠이⁠터⁠를 어⁠떻⁠게 다⁠루⁠는⁠지 확⁠인⁠하⁠세⁠요. 수⁠집⁠하⁠는 정⁠보⁠는 없⁠어⁠요.';
+
+  @override
   String get actionResetExtraTubesTitle => '추가 빈 병 리셋하기';
 
   @override
