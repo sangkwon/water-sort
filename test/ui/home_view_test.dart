@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:watersort/app_license.dart';
@@ -115,6 +116,17 @@ void main() {
     expect(text, contains('WITHOUT ANY WARRANTY'));
     expect(text, contains(appSourceUrl));
     expect(text, contains(gplLicenseUrl));
+
+    // The license page's AppBar must keep dark status bar icons on the light
+    // Cafe theme (a transparent AppBar would otherwise switch them to white).
+    final regions = tester.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.descendant(
+        of: find.byType(AppBar).first,
+        matching: find.byWidgetPredicate((w) => w is AnnotatedRegion<SystemUiOverlayStyle>),
+      ),
+    );
+    expect(regions, isNotEmpty);
+    expect(regions.first.value.statusBarIconBrightness, Brightness.dark);
   });
   /// An unfinished game as GameViewModel saves it.
   Map<String, dynamic> savedGame({

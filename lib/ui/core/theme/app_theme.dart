@@ -1,8 +1,18 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
 class AppTheme {
   AppTheme._();
+
+  /// Status bar style for the active theme pack: dark icons on the light
+  /// Cafe theme, light icons on the dark themes.
+  static SystemUiOverlayStyle get systemOverlayStyle => SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness:
+        AppColors.isLight ? Brightness.dark : Brightness.light,
+    statusBarBrightness: AppColors.isLight ? Brightness.light : Brightness.dark,
+  );
 
   static ThemeData get dark => ThemeData(
     brightness: AppColors.isLight ? Brightness.light : Brightness.dark,
@@ -19,6 +29,10 @@ class AppTheme {
     fontFamily: AppColors.font, // Set default fallback font family globally
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
+      // A transparent AppBar would otherwise pick light icons (it guesses the
+      // background is dark) and override the app-wide style, e.g. on the
+      // Flutter license page.
+      systemOverlayStyle: systemOverlayStyle,
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(
