@@ -378,6 +378,13 @@ class AppLocalizationsKo extends AppLocalizations {
       '앱⁠이 데⁠이⁠터⁠를 어⁠떻⁠게 다⁠루⁠는⁠지 확⁠인⁠하⁠세⁠요. 수⁠집⁠하⁠는 정⁠보⁠는 없⁠어⁠요.';
 
   @override
+  String get actionLicensesTitle => '라이선스';
+
+  @override
+  String get actionLicensesDesc =>
+      '이 게⁠임⁠은 GPL-3.0 자⁠유 소⁠프⁠트⁠웨⁠어⁠예⁠요. 저⁠작⁠권, 소⁠스 코⁠드, 라⁠이⁠선⁠스⁠를 확⁠인⁠하⁠세⁠요.';
+
+  @override
   String get actionResetExtraTubesTitle => '추가 빈 병 리셋하기';
 
   @override
@@ -627,4 +634,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeGiftMe => '선물하기';
+
+  @override
+  String licenseNoticeMessage(String sourceUrl, String licenseUrl) {
+    return '이 프⁠로⁠그⁠램⁠은 자⁠유 소⁠프⁠트⁠웨⁠어⁠입⁠니⁠다. 자⁠유 소⁠프⁠트⁠웨⁠어 재⁠단⁠이 공⁠표⁠한 GNU 일⁠반 공⁠중 사⁠용 허⁠가⁠서(GPL) 버⁠전 3의 조⁠건⁠에 따⁠라 재⁠배⁠포⁠하⁠거⁠나 수⁠정⁠할 수 있⁠습⁠니⁠다.\n\n이 프⁠로⁠그⁠램⁠은 유⁠용⁠하⁠게 쓰⁠이⁠기⁠를 바⁠라⁠며 배⁠포⁠되⁠지⁠만, 상⁠품⁠성⁠이⁠나 특⁠정 목⁠적 적⁠합⁠성⁠에 대⁠한 묵⁠시⁠적 보⁠증⁠을 포⁠함⁠하⁠여 어⁠떠⁠한 보⁠증⁠도 제⁠공⁠하⁠지 않⁠습⁠니⁠다. 자⁠세⁠한 내⁠용⁠은 GNU 일⁠반 공⁠중 사⁠용 허⁠가⁠서⁠를 참⁠고⁠하⁠세⁠요.\n\n소⁠스 코⁠드: $sourceUrl\n라⁠이⁠선⁠스 전⁠문: $licenseUrl';
+  }
 }

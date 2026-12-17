@@ -763,6 +763,18 @@ abstract class AppLocalizations {
   /// **'See how the app handles your data. Nothing is collected.'**
   String get actionPrivacyPolicyDesc;
 
+  /// No description provided for @actionLicensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get actionLicensesTitle;
+
+  /// No description provided for @actionLicensesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is free software under GPL-3.0. View copyright, source code, and licenses.'**
+  String get actionLicensesDesc;
+
   /// No description provided for @actionResetExtraTubesTitle.
   ///
   /// In en, this message translates to:
@@ -1248,6 +1260,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gift Me'**
   String get homeGiftMe;
+
+  /// No description provided for @licenseNoticeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSource code: {sourceUrl}\nLicense: {licenseUrl}'**
+  String licenseNoticeMessage(String sourceUrl, String licenseUrl);
 }
 
 class _AppLocalizationsDelegate

@@ -162,6 +162,8 @@
   "actionReportBugsDesc": "Open GitHub to submit bug reports or propose new features.",
   "actionPrivacyPolicyTitle": "Privacy Policy",
   "actionPrivacyPolicyDesc": "See how the app handles your data. Nothing is collected.",
+  "actionLicensesTitle": "Licenses",
+  "actionLicensesDesc": "This game is free software under GPL-3.0. View copyright, source code, and licenses.",
   "actionResetExtraTubesTitle": "Reset Extra Tubes",
   "actionResetExtraTubesDesc": "Refill extra empty tubes to the maximum (5).",
   "extraTubesResetSuccess": "Extra tubes refilled to 5.",
@@ -259,5 +261,7 @@
   "holidayDialogMessage": "Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.",
   "holidayDialogTryBtn": "Try Holiday Mode",
   "holidayDialogLaterBtn": "Maybe Later",
-  "homeGiftMe": "Gift Me"
+  "homeGiftMe": "Gift Me",
+  "licenseNoticeMessage": "This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSource code: {sourceUrl}\nLicense: {licenseUrl}",
+  "@licenseNoticeMessage": {"placeholders": {"sourceUrl": {"type": "String"}, "licenseUrl": {"type": "String"}}}
 }

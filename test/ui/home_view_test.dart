@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/app_license.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/main.dart';
@@ -94,6 +95,26 @@ void main() {
 
     expect(repo.getExtraTubeCharges(DateTime.now()).charges, ExtraTubeCharges.max);
     expect(find.text('Extra tubes refilled to 5.'), findsOneWidget);
+  });
+
+  testWidgets('Licenses in settings shows the GPL notice', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    final item = find.text('Licenses');
+    await tester.scrollUntilVisible(item, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(item);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LicensePage), findsOneWidget);
+    final legalese = find.textContaining('Copyright (C) 2026 sidhant947');
+    expect(legalese, findsOneWidget);
+    final text = tester.widget<Text>(legalese).data!;
+    expect(text, contains('Copyright (C) 2026 Commit101 Labs'));
+    expect(text, contains('WITHOUT ANY WARRANTY'));
+    expect(text, contains(appSourceUrl));
+    expect(text, contains(gplLicenseUrl));
   });
   /// An unfinished game as GameViewModel saves it.
   Map<String, dynamic> savedGame({

@@ -384,6 +384,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'See how the app handles your data. Nothing is collected.';
 
   @override
+  String get actionLicensesTitle => 'Licenses';
+
+  @override
+  String get actionLicensesDesc =>
+      'This game is free software under GPL-3.0. View copyright, source code, and licenses.';
+
+  @override
   String get actionResetExtraTubesTitle => 'Reset Extra Tubes';
 
   @override
@@ -640,4 +647,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeGiftMe => 'Gift Me';
+
+  @override
+  String licenseNoticeMessage(String sourceUrl, String licenseUrl) {
+    return 'This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSource code: $sourceUrl\nLicense: $licenseUrl';
+  }
 }
