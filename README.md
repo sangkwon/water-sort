@@ -29,7 +29,7 @@ Sort the colored water in the tubes until each tube contains only one color. Sim
 - **Zero Tracking** — No analytics, no trackers, no fingerprints. Your gameplay stays on your device.
 - **Ad-Free** — No banner ads, no interstitials, no rewarded videos. Just pure gameplay.
 - **Privacy First** — No permissions required beyond basic storage. No network access. Your data never leaves your phone.
-- **Clean UI** — Minimalist design with smooth animations and a relaxing color palette.
+- ~**Clean UI** — Minimalist design with smooth animations and a relaxing color palette.~
 
 ---
 
