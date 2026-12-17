@@ -50,7 +50,7 @@ app.*.map.json
 *.jks
 key.properties
 
-# Firebase config (kept out of the public repo; CI writes it from a secret)
+# Firebase was removed (#65). Keep ignoring a leftover config so it is never committed.
 android/app/google-services.json
 # Widget Preview related
 .widget_preview/
