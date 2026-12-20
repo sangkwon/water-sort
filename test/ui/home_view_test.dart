@@ -287,4 +287,39 @@ void main() {
     expect(repo.isSolvabilityIndicatorEnabled(), isFalse);
     expect(find.text('Solvability Indicator'), findsNothing);
   });
+
+  testWidgets('Where to Pour and Auto Hint are separate Hint Helper sub-options (#78)', (tester) async {
+    final repo = hive.repository();
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show Where to Pour'), findsNothing);
+    expect(find.text('Auto Hint'), findsNothing);
+
+    await tester.tap(find.text('Hint Helper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Show Where to Pour'));
+    await tester.pumpAndSettle();
+    expect(repo.isPourTargetHintEnabled(), isTrue);
+    expect(repo.isIdleHintEnabled(), isFalse);
+
+    await tester.ensureVisible(find.text('Auto Hint'));
+    await tester.tap(find.text('Auto Hint'));
+    await tester.pumpAndSettle();
+    expect(repo.isIdleHintEnabled(), isTrue);
+
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show Where to Pour'));
+    await tester.pumpAndSettle();
+    expect(repo.isPourTargetHintEnabled(), isFalse);
+    expect(repo.isIdleHintEnabled(), isTrue);
+
+    await tester.tap(find.text('Hint Helper'));
+    await tester.pumpAndSettle();
+    expect(repo.isIdleHintEnabled(), isFalse);
+    expect(find.text('Auto Hint'), findsNothing);
+  });
 }

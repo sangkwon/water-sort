@@ -649,6 +649,30 @@ abstract class AppLocalizations {
   /// **'Color the hint button green when the level can be solved and red when stuck.'**
   String get settingSolvabilityIndicatorDesc;
 
+  /// No description provided for @settingPourTargetHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Where to Pour'**
+  String get settingPourTargetHintTitle;
+
+  /// No description provided for @settingPourTargetHintDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'When you pick up a tube, softly highlight the tubes it can pour into.'**
+  String get settingPourTargetHintDesc;
+
+  /// No description provided for @settingIdleHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Hint'**
+  String get settingIdleHintTitle;
+
+  /// No description provided for @settingIdleHintDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'After 5 seconds without a move, highlight a tube to pick up. It doesn\'t show where to pour.'**
+  String get settingIdleHintDesc;
+
   /// No description provided for @settingSuperHardTitle.
   ///
   /// In en, this message translates to:

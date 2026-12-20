@@ -321,6 +321,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Färbt die Hinweis-Schaltfläche grün, wenn das Level lösbar ist, und rot, wenn kein Zug mehr hilft.';
 
   @override
+  String get settingPourTargetHintTitle => 'Ziele anzeigen';
+
+  @override
+  String get settingPourTargetHintDesc =>
+      'Hebt beim Aufnehmen eines Glases dezent die Gläser hervor, in die du gießen kannst.';
+
+  @override
+  String get settingIdleHintTitle => 'Auto-Hinweis';
+
+  @override
+  String get settingIdleHintDesc =>
+      'Zeigt nach 5 Sekunden ohne Zug ein Glas, das du nehmen kannst – aber nicht, wohin du gießt.';
+
+  @override
   String get settingSuperHardTitle => 'Super-schwerer Schwierigkeitsgrad';
 
   @override

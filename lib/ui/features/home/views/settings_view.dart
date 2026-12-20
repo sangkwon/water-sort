@@ -343,6 +343,28 @@ class SettingsView extends ConsumerWidget {
                               .read(homeViewModelProvider.notifier)
                               .toggleSolvabilityIndicator(),
                         ),
+                        _buildDivider(),
+                        _buildSettingRow(
+                          icon: Icons.ads_click_rounded,
+                          iconColor: const Color(0xFF4CAF50),
+                          title: l10n.settingPourTargetHintTitle,
+                          description: l10n.settingPourTargetHintDesc,
+                          value: state.isPourTargetHintEnabled,
+                          onTap: () => ref
+                              .read(homeViewModelProvider.notifier)
+                              .togglePourTargetHint(),
+                        ),
+                        _buildDivider(),
+                        _buildSettingRow(
+                          icon: Icons.hourglass_bottom_rounded,
+                          iconColor: const Color(0xFFFFB300),
+                          title: l10n.settingIdleHintTitle,
+                          description: l10n.settingIdleHintDesc,
+                          value: state.isIdleHintEnabled,
+                          onTap: () => ref
+                              .read(homeViewModelProvider.notifier)
+                              .toggleIdleHint(),
+                        ),
                       ],
                       _buildDivider(),
                       _buildSettingRow(

@@ -120,6 +120,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     final level = _state.level;
     if (level == null) return;
 
+    final pourTargets = _state.pourTargetIndices;
     for (int i = 0; i < _tubes.length; i++) {
       if (i < level.tubes.length) {
         final newTube = level.tubes[i];
@@ -143,6 +144,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
         _tubes[i].isHintSource = _state.hintFromIndex == i;
         _tubes[i].isHintTarget = _state.hintToIndex == i;
+        _tubes[i].isPourTarget = pourTargets.contains(i);
       }
     }
   }
@@ -294,7 +296,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           ..isBlurSolvedTubesEnabled = _state.isBlurSolvedTubesEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isHintSource = _state.hintFromIndex == i
-          ..isHintTarget = _state.hintToIndex == i;
+          ..isHintTarget = _state.hintToIndex == i
+          ..isPourTarget = _state.pourTargetIndices.contains(i);
         _tubes.add(comp);
         add(comp);
       }
@@ -555,6 +558,9 @@ class TubeComponent extends PositionComponent {
   bool isHintSource = false;
   bool isHintTarget = false;
 
+  /// The selected tube can pour here (#78): drawn as a soft, steady glow.
+  bool isPourTarget = false;
+
   Vector2 originalPosition = Vector2.zero();
   double time = 0.0;
   final int bubbleSeed = math.Random().nextInt(1000000);
@@ -629,6 +635,7 @@ class TubeComponent extends PositionComponent {
   static const Color _cafeGlassBorder = Color(0xFFC4A57F);
   static const Color _cafeSelected = Color(0xFF4E9A35);
   static const Color _cafeCork = Color(0xFFC28A55);
+  static const Color _pourTargetColor = Color(0xFF66BB6A);
 
   @override
   void onRemove() {
@@ -830,6 +837,12 @@ class TubeComponent extends PositionComponent {
             alpha: 0.35 + 0.15 * math.sin(time * 5.0))
         ..strokeWidth = glowBorderWidth + 4.0;
       canvas.drawRRect(outerRRect, _glowPaint);
+    } else if (isPourTarget) {
+      _glowPaint
+        ..color = _pourTargetColor.withValues(alpha: AppColors.isLight ? 0.30 : 0.22)
+        ..strokeWidth = borderWidth + 4.0;
+      canvas.drawRRect(outerRRect, _glowPaint);
+      _borderPaint.color = Color.lerp(_borderPaint.color, _pourTargetColor, 0.55)!;
     }
 
     canvas.drawRRect(outerRRect, _borderPaint);

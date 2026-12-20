@@ -317,6 +317,20 @@ class AppLocalizationsKo extends AppLocalizations {
       '힌⁠트 버⁠튼 색⁠으⁠로 풀 수 있⁠는⁠지 알⁠려 줍⁠니⁠다. 풀 수 있⁠으⁠면 녹⁠색, 막⁠히⁠면 붉⁠은⁠색⁠으⁠로 바⁠뀝⁠니⁠다.';
 
   @override
+  String get settingPourTargetHintTitle => '부을 곳 표시';
+
+  @override
+  String get settingPourTargetHintDesc =>
+      '병⁠을 집⁠으⁠면 물⁠을 부⁠을 수 있⁠는 병⁠을 살⁠짝 표⁠시⁠합⁠니⁠다.';
+
+  @override
+  String get settingIdleHintTitle => '자동 힌트';
+
+  @override
+  String get settingIdleHintDesc =>
+      '5초 동⁠안 움⁠직⁠이⁠지 않⁠으⁠면 집⁠을 병⁠을 알⁠려 줍⁠니⁠다. 어⁠디⁠에 부⁠을⁠지⁠는 알⁠려 주⁠지 않⁠습⁠니⁠다.';
+
+  @override
   String get settingSuperHardTitle => '초고난도';
 
   @override

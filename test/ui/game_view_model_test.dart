@@ -367,4 +367,89 @@ void main() {
     expect(vm2.state.moveCount, 1);
     expect(vm2.state.canUndo, isTrue);
   });
+
+  group('pour target hint (#78)', () {
+    test('lists the tubes the picked-up tube can pour into when on', () async {
+      await repo.setHintHelperEnabled(true);
+      await repo.setPourTargetHintEnabled(true);
+      generator.level = solvedTubeLevel;
+      await vm.loadLevel(1);
+      expect(vm.state.pourTargetIndices, isEmpty);
+      vm.selectTube(1); // top b: only the empty tube 3 takes it (2's top is g).
+      expect(vm.state.pourTargetIndices, {3});
+      vm.selectTube(1);
+      expect(vm.state.pourTargetIndices, isEmpty);
+    });
+
+    test('is empty when the option is off', () async {
+      await repo.setHintHelperEnabled(true);
+      generator.level = solvedTubeLevel;
+      await vm.loadLevel(1);
+      vm.selectTube(1);
+      expect(vm.state.pourTargetIndices, isEmpty);
+    });
+
+    test('needs Hint Helper on', () async {
+      await repo.setPourTargetHintEnabled(true);
+      await vm.loadLevel(1);
+      expect(vm.state.isPourTargetHintEnabled, isFalse);
+    });
+  });
+
+  group('idle hint (#78)', () {
+    late GameViewModel idleVm;
+
+    Future<void> open({bool enabled = true}) async {
+      await repo.setHintHelperEnabled(true);
+      await repo.setIdleHintEnabled(enabled);
+      idleVm = GameViewModel(
+        progressRepository: repo,
+        levelGenerator: generator,
+        idleHintDelay: const Duration(milliseconds: 100),
+      );
+      addTearDown(idleVm.dispose);
+      await idleVm.loadLevel(1);
+    }
+
+    Future<void> waitForHint() async {
+      for (int i = 0; i < 100 && idleVm.state.hintFromIndex == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    test('after a pause, shows the tube to pick up but not where to pour', () async {
+      await open();
+      expect(idleVm.state.hintFromIndex, isNull);
+      await waitForHint();
+      expect(idleVm.state.hintFromIndex, isNotNull);
+      expect(idleVm.state.hintToIndex, isNull);
+      expect(idleVm.state.selectedTubeIndex, isNull);
+    });
+
+    test('does not show while a tube is picked up', () async {
+      await open();
+      idleVm.selectTube(0);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(idleVm.state.hintFromIndex, isNull);
+    });
+
+    test('tapping clears it and the countdown starts again', () async {
+      await open();
+      await waitForHint();
+      final from = idleVm.state.hintFromIndex!;
+      idleVm.selectTube(from);
+      expect(idleVm.state.hintFromIndex, isNull);
+      idleVm.selectTube(from); // put it back down
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(idleVm.state.hintFromIndex, isNull);
+      await waitForHint();
+      expect(idleVm.state.hintFromIndex, isNotNull);
+    });
+
+    test('stays off when the option is off', () async {
+      await open(enabled: false);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(idleVm.state.hintFromIndex, isNull);
+    });
+  });
 }

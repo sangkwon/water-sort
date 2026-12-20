@@ -172,6 +172,26 @@ class HiveService {
     await _settingsBox.put('${profileId}_solvability_indicator', enabled);
   }
 
+  bool isPourTargetHintEnabled() {
+    final profileId = _getActiveProfileIdSync();
+    return _settingsBox.get('${profileId}_pour_target_hint') == true;
+  }
+
+  Future<void> setPourTargetHintEnabled(bool enabled) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_pour_target_hint', enabled);
+  }
+
+  bool isIdleHintEnabled() {
+    final profileId = _getActiveProfileIdSync();
+    return _settingsBox.get('${profileId}_idle_hint') == true;
+  }
+
+  Future<void> setIdleHintEnabled(bool enabled) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_idle_hint', enabled);
+  }
+
   bool isUndoDecrementsMovesEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_undo_decrements_moves');
@@ -429,6 +449,8 @@ class HiveService {
           'instant_pouring': _settingsBox.get('${profile.id}_instant_pouring'),
           'hint_helper': _settingsBox.get('${profile.id}_hint_helper'),
           'solvability_indicator': _settingsBox.get('${profile.id}_solvability_indicator'),
+          'pour_target_hint': _settingsBox.get('${profile.id}_pour_target_hint'),
+          'idle_hint': _settingsBox.get('${profile.id}_idle_hint'),
           'undo_decrements_moves': _settingsBox.get('${profile.id}_undo_decrements_moves'),
           'sound_effects': _settingsBox.get('${profile.id}_sound_effects'),
           'tube_size': _settingsBox.get('${profile.id}_tube_size'),
