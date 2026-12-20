@@ -21,13 +21,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get continueGame => '이어하기';
 
   @override
-  String get gameModes => '게임 모드';
-
-  @override
   String get settings => '설정';
-
-  @override
-  String get gameModesTitle => '게임 모드';
 
   @override
   String get selectLevel => '레벨 선택';
@@ -36,13 +30,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get randomPuzzle => '랜덤 퍼즐';
 
   @override
+  String get levelGame => '레벨 게임';
+
+  @override
+  String get tubeSizeShort => '용량';
+
+  @override
+  String get startShort => '시작';
+
+  @override
+  String tubeSizeCells(int count) {
+    return '$count칸';
+  }
+
+  @override
   String get multiplayer => '멀티플레이';
-
-  @override
-  String get tubeCapacity => '병 용량';
-
-  @override
-  String get playPuzzle => '퍼즐 시작';
 
   @override
   String get selectProfileTitle => '프로필 선택';

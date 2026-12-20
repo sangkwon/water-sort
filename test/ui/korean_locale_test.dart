@@ -81,7 +81,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('게임 시작'), findsOneWidget);
-      expect(find.text('설정'), findsOneWidget);
+      expect(find.text('레벨 게임'), findsOneWidget);
       expect(find.text('Start Game'), findsNothing);
     });
   });

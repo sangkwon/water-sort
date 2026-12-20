@@ -255,17 +255,5 @@ void main() {
       expect(find.text('🔥 1-day streak'), findsOneWidget);
       expect(find.text('Play Again'), findsOneWidget);
     });
-
-    testWidgets('Game Modes offers the daily puzzle', (tester) async {
-      await pumpApp(tester);
-      await tester.tap(find.text('Game Modes'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('modes_daily_button')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byType(GameView), findsOneWidget);
-      await waitForGame(tester);
-      expect(gameState(tester).dailyDate, 20261220);
-    });
   });
 }

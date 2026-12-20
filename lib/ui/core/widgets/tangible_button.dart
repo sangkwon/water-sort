@@ -10,6 +10,9 @@ class TangibleButton extends StatefulWidget {
     this.height = 56,
     this.icon,
     this.fontSize,
+    this.color,
+    this.lipColor,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12),
   });
 
   final String text;
@@ -22,6 +25,13 @@ class TangibleButton extends StatefulWidget {
 
   /// Overrides the label size.
   final double? fontSize;
+
+  /// Overrides the fill and lip colors of a primary button.
+  final Color? color;
+  final Color? lipColor;
+
+  /// Room around the label, e.g. to keep it clear of a badge.
+  final EdgeInsets padding;
 
   @override
   State<TangibleButton> createState() => _TangibleButtonState();
@@ -61,10 +71,10 @@ class _TangibleButtonState extends State<TangibleButton> {
 
     final Color fill = widget.isSecondary
         ? AppColors.card
-        : (isInteractive ? AppColors.accent : const Color(0xFFBFD9B2));
+        : (isInteractive ? widget.color ?? AppColors.accent : const Color(0xFFBFD9B2));
     final Color lipColor = widget.isSecondary
         ? AppColors.borderStrong
-        : (isInteractive ? AppColors.accentDark : const Color(0xFFA3C095));
+        : (isInteractive ? widget.lipColor ?? AppColors.accentDark : const Color(0xFFA3C095));
     final Color textColor =
         widget.isSecondary ? AppColors.headingWhite : AppColors.onAccent;
 
@@ -111,7 +121,7 @@ class _TangibleButtonState extends State<TangibleButton> {
               bottom: pressed ? 0 : lip,
               child: Container(
                 alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: widget.padding,
                 decoration: BoxDecoration(
                   color: fill,
                   borderRadius: BorderRadius.circular(widget.height / 2),
