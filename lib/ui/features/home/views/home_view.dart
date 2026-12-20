@@ -480,6 +480,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           : l10n.nextLevel,
                       height: 60,
                       fontSize: 20,
+                      // Keeps the label clear of the level badge.
+                      padding: const EdgeInsets.only(left: 12, right: 40),
                       onPressed: state.isLoading ? null : () => _openNextLevel(state),
                     ),
                     Positioned(

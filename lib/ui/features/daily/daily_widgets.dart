@@ -276,11 +276,15 @@ class DailyPuzzleCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    l10n.dailyDateTitle(summary.puzzle.date),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: title,
+                  // Shrinks instead of cutting off the date (#81).
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      l10n.dailyDateTitle(summary.puzzle.date),
+                      maxLines: 1,
+                      style: title,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(

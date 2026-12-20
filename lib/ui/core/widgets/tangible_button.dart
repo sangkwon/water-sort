@@ -12,6 +12,7 @@ class TangibleButton extends StatefulWidget {
     this.fontSize,
     this.color,
     this.lipColor,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12),
   });
 
   final String text;
@@ -28,6 +29,9 @@ class TangibleButton extends StatefulWidget {
   /// Overrides the fill and lip colors of a primary button.
   final Color? color;
   final Color? lipColor;
+
+  /// Room around the label, e.g. to keep it clear of a badge.
+  final EdgeInsets padding;
 
   @override
   State<TangibleButton> createState() => _TangibleButtonState();
@@ -117,7 +121,7 @@ class _TangibleButtonState extends State<TangibleButton> {
               bottom: pressed ? 0 : lip,
               child: Container(
                 alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: widget.padding,
                 decoration: BoxDecoration(
                   color: fill,
                   borderRadius: BorderRadius.circular(widget.height / 2),
