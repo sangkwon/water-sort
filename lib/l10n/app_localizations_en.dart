@@ -652,4 +652,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String licenseNoticeMessage(String sourceUrl, String licenseUrl) {
     return 'This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSource code: $sourceUrl\nLicense: $licenseUrl';
   }
+
+  @override
+  String get dailyPuzzle => 'Daily Puzzle';
+
+  @override
+  String dailyDateTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Daily · $dateString';
+  }
+
+  @override
+  String get dailyPlay => 'Play';
+
+  @override
+  String get dailyContinue => 'Continue';
+
+  @override
+  String get dailyReplay => 'Play Again';
+
+  @override
+  String dailyStreak(int count) {
+    return '$count-day streak';
+  }
+
+  @override
+  String dailyStreakNext(int count) {
+    return 'Solve today for $count days';
+  }
+
+  @override
+  String get dailyStreakStart => 'Start a streak today!';
+
+  @override
+  String dailyStreakBest(int count) {
+    return 'Best $count';
+  }
+
+  @override
+  String get dailyNewRecord => 'New record!';
+
+  @override
+  String get dailyComplete => 'Daily Puzzle Complete!';
+
+  @override
+  String dailyCompleteDesc(int moveCount) {
+    return 'Solved in $moveCount moves.';
+  }
+
+  @override
+  String dailyReplayDesc(int moveCount) {
+    return 'Solved again in $moveCount moves. Today\'s record stays as your first solve.';
+  }
+
+  @override
+  String dailyDoneSummary(int moves) {
+    return 'Solved in $moves moves';
+  }
+
+  @override
+  String dailyNextIn(String time) {
+    return 'Next puzzle in $time';
+  }
+
+  @override
+  String get dailyCopyResult => 'Copy Result';
+
+  @override
+  String get dailyCopied => 'Result copied.';
+
+  @override
+  String dailyShareText(String date, String stars, int moves, int streak) {
+    return 'Water Sort Daily $date $stars $moves moves 🔥$streak';
+  }
 }

@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
 
+import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
+import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/game/views/water_sort_game.dart';
@@ -23,7 +25,18 @@ class GameView extends ConsumerStatefulWidget {
     this.randomColorCount,
     this.randomCapacity,
     this.randomSeed,
+    this.dailyDate,
   });
+
+  /// Opens the daily puzzle of [dateKey] (YYYYMMDD, #76).
+  const GameView.daily({super.key, required int dateKey})
+      : levelNumber = 0,
+        isRandom = false,
+        randomDifficulty = 'Easy',
+        randomColorCount = null,
+        randomCapacity = null,
+        randomSeed = null,
+        dailyDate = dateKey;
 
   final int levelNumber;
   final bool isRandom;
@@ -31,6 +44,9 @@ class GameView extends ConsumerStatefulWidget {
   final int? randomColorCount;
   final int? randomCapacity;
   final int? randomSeed;
+
+  /// YYYYMMDD of the daily puzzle to open, or null.
+  final int? dailyDate;
 
   /// The game "Continue" should open: the unfinished game saved last
   /// (a selected level or a random puzzle), or [currentLevel] if none (#36).
@@ -73,7 +89,9 @@ class _GameViewState extends ConsumerState<GameView> {
       if (mounted) ref.read(gameViewModelProvider.notifier).refreshExtraTubeCharges();
     });
     Future.microtask(() {
-      if (widget.isRandom) {
+      if (widget.dailyDate != null) {
+        ref.read(gameViewModelProvider.notifier).loadDailyPuzzle(widget.dailyDate!);
+      } else if (widget.isRandom) {
         ref
             .read(gameViewModelProvider.notifier)
             .loadRandomLevel(
@@ -596,6 +614,10 @@ class _GameViewState extends ConsumerState<GameView> {
   }
 
   void _showCompleteDialog() {
+    if (ref.read(gameViewModelProvider).isDailyMode) {
+      _showDailyCompleteDialog();
+      return;
+    }
     final state = ref.read(gameViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
 
@@ -703,6 +725,139 @@ class _GameViewState extends ConsumerState<GameView> {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Complete dialog of the daily puzzle: stars, streak, this week, copy
+  /// result and the time until the next puzzle (#76).
+  void _showDailyCompleteDialog() {
+    final l10n = AppLocalizations.of(context)!;
+    final state = ref.read(gameViewModelProvider);
+    final filledStars = state.level?.calculateStars(state.moveCount) ?? 1;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: AppColors.themed(const Color(0xFF181818)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Consumer(
+            builder: (context, ref, _) {
+              final result = ref.watch(gameViewModelProvider.select((s) => s.dailyResult));
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(3, (index) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                          Icons.star_rounded,
+                          color: index < filledStars
+                              ? AppColors.accent
+                              : AppColors.themed(const Color(0xFF333333)),
+                          size: index == 1 ? 54 : 44,
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.dailyComplete,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppColors.font,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.headingWhite,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    result == null || result.isFirstClear
+                        ? l10n.dailyCompleteDesc(state.moveCount)
+                        : l10n.dailyReplayDesc(state.moveCount),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppColors.font,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.subtext,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  if (result != null) ...[
+                    DailyStreakLabel(count: result.summary.streak, fontSize: 20),
+                    const SizedBox(height: 2),
+                    Text(
+                      result.isNewBest
+                          ? l10n.dailyNewRecord
+                          : l10n.dailyStreakBest(result.summary.bestStreak),
+                      key: const Key('daily_best_streak'),
+                      style: TextStyle(
+                        fontFamily: AppColors.font,
+                        fontSize: 14,
+                        fontWeight: result.isNewBest ? FontWeight.w700 : FontWeight.w500,
+                        color: result.isNewBest ? const Color(0xFFF08A24) : AppColors.subtext,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DailyWeekRow(summary: result.summary),
+                  ] else
+                    const SizedBox(height: 70),
+                  const SizedBox(height: 22),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TangibleButton(
+                        key: const Key('daily_copy_result'),
+                        text: l10n.dailyCopyResult,
+                        isSecondary: true,
+                        height: 50,
+                        onPressed: result == null
+                            ? null
+                            : () {
+                                Clipboard.setData(
+                                  ClipboardData(text: DailyText.shareText(context, result.summary)),
+                                );
+                                ScaffoldMessenger.of(this.context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(l10n.dailyCopied),
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              },
+                      ),
+                      const SizedBox(height: 12),
+                      TangibleButton(
+                        text: l10n.home,
+                        height: 50,
+                        onPressed: () async {
+                          final notifier = ref.read(gameViewModelProvider.notifier);
+                          await notifier.completeLevel();
+                          if (!mounted) return;
+                          Navigator.pop(this.context);
+                          Navigator.pop(this.context);
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const DailyCountdown(),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -900,6 +1055,38 @@ class _HudTitle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final isRandomMode = ref.watch(gameViewModelProvider.select((s) => s.isRandomMode));
+    final dailyDate = ref.watch(gameViewModelProvider.select((s) => s.dailyDate));
+    if (dailyDate != null) {
+      final puzzle = DailyPuzzle.forKey(dailyDate);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.dailyDateTitle(puzzle.date),
+            key: const Key('daily_hud_title'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppColors.font,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: AppColors.headingWhite,
+              letterSpacing: 0.8,
+            ),
+          ),
+          Text(
+            DailyText.difficultyLabel(l10n, puzzle.difficulty),
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: AppColors.font,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: AppColors.subtext,
+            ),
+          ),
+        ],
+      );
+    }
 
     return Text(
       isRandomMode ? l10n.random : l10n.levelTitle(levelNumber),

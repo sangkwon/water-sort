@@ -655,4 +655,79 @@ class AppLocalizationsDe extends AppLocalizations {
   String licenseNoticeMessage(String sourceUrl, String licenseUrl) {
     return 'Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der GNU General Public License Version 3, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder verändern.\n\nDieses Programm wird in der Hoffnung verbreitet, dass es nützlich ist, jedoch OHNE JEDE GEWÄHRLEISTUNG – sogar ohne die implizite Gewährleistung der MARKTREIFE oder der EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Details findest du in der GNU General Public License.\n\nQuellcode: $sourceUrl\nLizenz: $licenseUrl';
   }
+
+  @override
+  String get dailyPuzzle => 'Tagesrätsel';
+
+  @override
+  String dailyDateTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Tagesrätsel · $dateString';
+  }
+
+  @override
+  String get dailyPlay => 'Spielen';
+
+  @override
+  String get dailyContinue => 'Weiter';
+
+  @override
+  String get dailyReplay => 'Nochmal';
+
+  @override
+  String dailyStreak(int count) {
+    return '$count Tage in Folge';
+  }
+
+  @override
+  String dailyStreakNext(int count) {
+    return 'Heute lösen: $count Tage';
+  }
+
+  @override
+  String get dailyStreakStart => 'Starte heute eine Serie!';
+
+  @override
+  String dailyStreakBest(int count) {
+    return 'Rekord $count';
+  }
+
+  @override
+  String get dailyNewRecord => 'Neuer Rekord!';
+
+  @override
+  String get dailyComplete => 'Tagesrätsel gelöst!';
+
+  @override
+  String dailyCompleteDesc(int moveCount) {
+    return 'In $moveCount Zügen gelöst.';
+  }
+
+  @override
+  String dailyReplayDesc(int moveCount) {
+    return 'Erneut in $moveCount Zügen gelöst. Es zählt dein erster Versuch.';
+  }
+
+  @override
+  String dailyDoneSummary(int moves) {
+    return 'In $moves Zügen gelöst';
+  }
+
+  @override
+  String dailyNextIn(String time) {
+    return 'Nächstes Rätsel in $time';
+  }
+
+  @override
+  String get dailyCopyResult => 'Ergebnis kopieren';
+
+  @override
+  String get dailyCopied => 'Ergebnis kopiert.';
+
+  @override
+  String dailyShareText(String date, String stars, int moves, int streak) {
+    return 'Water Sort Tagesrätsel $date $stars $moves Züge 🔥$streak';
+  }
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:watersort/data/repositories/progress_repository.dart';
+import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
@@ -65,6 +66,7 @@ class HomeViewModelState {
     this.customWaterIconColors = const [],
     this.localeCode,
     this.continueTarget,
+    this.daily,
   });
 
   final UserProgress? progress;
@@ -90,6 +92,9 @@ class HomeViewModelState {
   final String? localeCode;
   final ContinueTarget? continueTarget;
 
+  /// Today's puzzle and streak for the home entry (#76).
+  final DailySummary? daily;
+
   HomeViewModelState copyWith({
     UserProgress? progress,
     UserProfile? Function()? activeProfile,
@@ -113,6 +118,7 @@ class HomeViewModelState {
     List<Color>? customWaterIconColors,
     String? Function()? localeCode,
     ContinueTarget? continueTarget,
+    DailySummary? daily,
   }) {
     return HomeViewModelState(
       progress: progress ?? this.progress,
@@ -147,6 +153,7 @@ class HomeViewModelState {
           customWaterIconColors ?? this.customWaterIconColors,
       localeCode: localeCode != null ? localeCode() : this.localeCode,
       continueTarget: continueTarget ?? this.continueTarget,
+      daily: daily ?? this.daily,
     );
   }
 }
@@ -162,6 +169,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         progress: progress,
         levelStars: levelStars,
         continueTarget: _continueTarget(progress),
+        daily: _progressRepository.getDailySummary(),
       );
     });
   }
@@ -237,6 +245,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         customWaterIconColors: waterIconColors,
         localeCode: () => localeCode,
         continueTarget: _continueTarget(progress),
+        daily: _progressRepository.getDailySummary(),
         isLoading: false,
       );
     } catch (e) {

@@ -1266,6 +1266,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.\n\nThis program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\nSource code: {sourceUrl}\nLicense: {licenseUrl}'**
   String licenseNoticeMessage(String sourceUrl, String licenseUrl);
+
+  /// No description provided for @dailyPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Puzzle'**
+  String get dailyPuzzle;
+
+  /// No description provided for @dailyDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily · {date}'**
+  String dailyDateTitle(DateTime date);
+
+  /// No description provided for @dailyPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get dailyPlay;
+
+  /// No description provided for @dailyContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get dailyContinue;
+
+  /// No description provided for @dailyReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Again'**
+  String get dailyReplay;
+
+  /// No description provided for @dailyStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}-day streak'**
+  String dailyStreak(int count);
+
+  /// No description provided for @dailyStreakNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Solve today for {count} days'**
+  String dailyStreakNext(int count);
+
+  /// No description provided for @dailyStreakStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a streak today!'**
+  String get dailyStreakStart;
+
+  /// No description provided for @dailyStreakBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {count}'**
+  String dailyStreakBest(int count);
+
+  /// No description provided for @dailyNewRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'New record!'**
+  String get dailyNewRecord;
+
+  /// No description provided for @dailyComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Puzzle Complete!'**
+  String get dailyComplete;
+
+  /// No description provided for @dailyCompleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {moveCount} moves.'**
+  String dailyCompleteDesc(int moveCount);
+
+  /// No description provided for @dailyReplayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved again in {moveCount} moves. Today\'s record stays as your first solve.'**
+  String dailyReplayDesc(int moveCount);
+
+  /// No description provided for @dailyDoneSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved in {moves} moves'**
+  String dailyDoneSummary(int moves);
+
+  /// No description provided for @dailyNextIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next puzzle in {time}'**
+  String dailyNextIn(String time);
+
+  /// No description provided for @dailyCopyResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Result'**
+  String get dailyCopyResult;
+
+  /// No description provided for @dailyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Result copied.'**
+  String get dailyCopied;
+
+  /// No description provided for @dailyShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Sort Daily {date} {stars} {moves} moves 🔥{streak}'**
+  String dailyShareText(String date, String stars, int moves, int streak);
 }
 
 class _AppLocalizationsDelegate

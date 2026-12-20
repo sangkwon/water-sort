@@ -5,6 +5,8 @@ import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
+import 'package:watersort/domain/models/daily_puzzle.dart';
+import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
 import 'package:watersort/ui/features/how_to_play/views/how_to_play_view.dart';
 import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
@@ -351,6 +353,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                   .loadProgress();
                             },
                     ),
+                    // Very short screens keep it in Game Modes only (#76).
+                    if (MediaQuery.sizeOf(context).height >= 760) ...[
+                      const SizedBox(height: 12),
+                      TangibleButton(
+                        key: const Key('home_daily_button'),
+                        text: l10n.dailyPuzzle,
+                        isSecondary: true,
+                        onPressed: _openDaily,
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     TangibleButton(
                       text: l10n.gameModes,
@@ -401,6 +413,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
       ),
     );
   }
+
+  /// Opens today's puzzle (#76). The date is fixed when it opens, so a game
+  /// that runs past midnight still counts for the day it started.
+  Future<void> _openDaily() =>
+      _pushAndRefresh(GameView.daily(dateKey: DailyPuzzle.today().dateKey));
 
   Future<void> _openGame(HomeViewModelState state) async {
     await Navigator.push(
@@ -464,12 +481,27 @@ class _HomeViewState extends ConsumerState<HomeView> {
         ),
       ),
       const Spacer(flex: 2),
-      const SizedBox(
-        height: 110,
-        width: 200,
-        child: CustomPaint(painter: CafeBottlesPainter()),
+      // Shrinks first when the daily card leaves too little height (#76).
+      // Too small to read as bottles: leave the room to the spacers.
+      Flexible(
+        flex: 6,
+        child: LayoutBuilder(
+          builder: (context, constraints) => constraints.maxHeight < 50
+              ? const SizedBox(width: 200)
+              : ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 110, maxWidth: 200),
+                  child: const AspectRatio(
+                    aspectRatio: 200 / 110,
+                    child: CustomPaint(painter: CafeBottlesPainter()),
+                  ),
+                ),
+        ),
       ),
       const Spacer(flex: 2),
+      if (state.daily != null) ...[
+        DailyPuzzleCard(summary: state.daily!, onTap: _openDaily),
+        const SizedBox(height: 20),
+      ],
       Stack(
         clipBehavior: Clip.none,
         children: [
@@ -579,6 +611,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                TangibleButton(
+                  key: const Key('modes_daily_button'),
+                  text: l10n.dailyPuzzle,
+                  isSecondary: true,
+                  onPressed: () {
+                    Navigator.pop(sheetContext);
+                    _openDaily();
+                  },
+                ),
+                const SizedBox(height: 12),
                 TangibleButton(
                   text: l10n.selectLevel,
                   isSecondary: true,
