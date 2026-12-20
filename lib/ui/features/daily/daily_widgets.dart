@@ -215,7 +215,7 @@ class DailyStreakLabel extends StatelessWidget {
   }
 }
 
-/// The home entry to today's puzzle: a card in the cafe theme (#76).
+/// The home entry to today's puzzle (#76).
 class DailyPuzzleCard extends StatelessWidget {
   const DailyPuzzleCard({super.key, required this.summary, required this.onTap});
 
@@ -259,7 +259,7 @@ class DailyPuzzleCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
         decoration: BoxDecoration(
-          color: AppColors.darkCard,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.borderStrong, width: 1.5),
         ),
@@ -306,7 +306,7 @@ class DailyPuzzleCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: record != null && !summary.hasSavedGame ? AppColors.chip : AppColors.accent,
+                color: record != null && !summary.hasSavedGame ? AppColors.card : AppColors.accent,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(

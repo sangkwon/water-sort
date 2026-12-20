@@ -8,12 +8,10 @@ import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
-import 'package:watersort/ui/features/how_to_play/views/how_to_play_view.dart';
 import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:watersort/domain/models/user_profile.dart';
-import 'package:watersort/ui/features/home/views/customization_view.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
 import 'package:watersort/ui/features/multiplayer/views/multiplayer_view.dart';
 
@@ -56,7 +54,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.themed(const Color(0xFF161822)),
+        backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
@@ -148,16 +146,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
     });
 
     final state = ref.watch(homeViewModelProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
-    final bgPath = effectiveBackgroundPath(
-      state.customBackgroundImagePath,
-      state.isHolidayModeEnabled,
-    );
-    final bgImage = resolveBackgroundImage(bgPath);
+    final bgImage = holidayBackgroundImage(state.isHolidayModeEnabled);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      backgroundColor: AppColors.bg,
       body: Container(
         decoration: bgImage != null
             ? BoxDecoration(
@@ -194,7 +187,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.themed(const Color(0xFF1C1C22)),
+                                color: AppColors.surface,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: AppColors.accent.withOpacity(0.3),
@@ -272,138 +265,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       ),
                       const SizedBox(height: 8),
                     ],
-                    if (AppColors.isLight)
-                      ..._buildCafeMenu(context, state, l10n)
-                    else ...[
-                    Text(
-                      l10n.appTitle.toUpperCase(),
-                      style: TextStyle(
-                        fontFamily: AppColors.font,
-                        fontSize: 54,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.headingWhite,
-                        letterSpacing: -1.0,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.homeSubtitle,
-                      style: TextStyle(
-                        fontFamily: AppColors.font,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.subtext,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const Spacer(flex: 2),
-                    if (state.progress != null) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 22,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.accent.withOpacity(0.06),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(
-                            color: AppColors.accent.withOpacity(0.4),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.accent.withOpacity(0.05),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          _continueTarget(state).isRandom
-                              ? l10n.randomPuzzle
-                              : l10n.homeLevelPill(_continueTarget(state).level),
-                          style: TextStyle(
-                            fontFamily: AppColors.font,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.accent,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ),
-                      const Spacer(flex: 3),
-                    ] else ...[
-                      const Spacer(flex: 5),
-                    ],
-                    TangibleButton(
-                      text: _hasGameToContinue(state)
-                          ? l10n.continueGame
-                          : l10n.startGame,
-                      onPressed: state.isLoading
-                          ? null
-                          : () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => _continueView(state),
-                                ),
-                              );
-                              ref
-                                  .read(homeViewModelProvider.notifier)
-                                  .loadProgress();
-                            },
-                    ),
-                    // Very short screens keep it in Game Modes only (#76).
-                    if (MediaQuery.sizeOf(context).height >= 760) ...[
-                      const SizedBox(height: 12),
-                      TangibleButton(
-                        key: const Key('home_daily_button'),
-                        text: l10n.dailyPuzzle,
-                        isSecondary: true,
-                        onPressed: _openDaily,
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: l10n.gameModes,
-                      isSecondary: true,
-                      onPressed: () => _showGameModesSheet(context),
-                    ),
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: l10n.customization,
-                      isSecondary: true,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const CustomizationView(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: l10n.howToPlay,
-                      isSecondary: true,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const HowToPlayView(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TangibleButton(
-                      text: l10n.settings,
-                      isSecondary: true,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SettingsView(),
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    ],
+                    ..._buildMenu(context, state, l10n),
                   ],
                 ),
               ),
@@ -458,9 +320,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
-  /// Cafe theme home: logo, bottle illustration, big PLAY button with a level
+  /// Home: logo, bottle illustration, big PLAY button with a level
   /// badge, and a 2x2 grid of secondary actions.
-  List<Widget> _buildCafeMenu(
+  List<Widget> _buildMenu(
     BuildContext context,
     HomeViewModelState state,
     AppLocalizations l10n,
@@ -540,28 +402,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
           const SizedBox(width: 14),
           Expanded(
             child: CafeMenuTile(
-              icon: Icons.brush_rounded,
-              iconColor: const Color(0xFFC0844A),
-              label: l10n.customization,
-              onTap: () => _push(const CustomizationView()),
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      Row(
-        children: [
-          Expanded(
-            child: CafeMenuTile(
-              icon: Icons.help_rounded,
-              iconColor: const Color(0xFFF0A23B),
-              label: l10n.howToPlay,
-              onTap: () => _push(const HowToPlayView()),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: CafeMenuTile(
               icon: Icons.settings_rounded,
               iconColor: const Color(0xFF8C8C8C),
               label: l10n.settings,
@@ -578,11 +418,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.themed(const Color(0xFF141418)),
+      backgroundColor: AppColors.card,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: AppColors.themed(Color(0xFF242430)), width: 1.0),
+        side: BorderSide(color: AppColors.border, width: 1.0),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -595,7 +435,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.themed(const Color(0xFF383844)),
+                    color: AppColors.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -667,11 +507,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: AppColors.themed(const Color(0xFF181818)),
+              backgroundColor: AppColors.card,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+                side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
               child: SingleChildScrollView(
                 child: Padding(
@@ -733,7 +573,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         max: 6,
                         divisions: 2,
                         activeColor: AppColors.accent,
-                        inactiveColor: AppColors.themed(const Color(0xFF222222)),
+                        inactiveColor: AppColors.surface,
                         onChanged: (val) {
                           setState(() {
                             selectedCapacity = val.round();
@@ -789,11 +629,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
             final l10n = AppLocalizations.of(context)!;
 
             return Dialog(
-              backgroundColor: AppColors.themed(const Color(0xFF181818)),
+              backgroundColor: AppColors.card,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+                side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -836,12 +676,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                   decoration: BoxDecoration(
                                     color: isActive
                                         ? AppColors.accent.withOpacity(0.08)
-                                        : AppColors.themed(const Color(0xFF1E1E24)),
+                                        : AppColors.surface,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
                                       color: isActive
                                           ? AppColors.accent.withOpacity(0.5)
-                                          : AppColors.themed(const Color(0xFF2C2C35)),
+                                          : AppColors.border,
                                       width: isActive ? 1.5 : 1.0,
                                     ),
                                   ),
@@ -850,7 +690,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         decoration: BoxDecoration(
-                                          color: AppColors.themed(Color(0xFF121216)),
+                                          color: AppColors.card,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Text(
@@ -957,11 +797,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: AppColors.themed(const Color(0xFF181818)),
+              backgroundColor: AppColors.card,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+                side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -986,11 +826,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         hintText: l10n.enterProfileName,
                         hintStyle: const TextStyle(color: Color(0xFF666666)),
                         filled: true,
-                        fillColor: AppColors.themed(const Color(0xFF1C1C22)),
+                        fillColor: AppColors.surface,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: BorderSide(
-                            color: AppColors.themed(Color(0xFF2C2C35)),
+                            color: AppColors.border,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -1025,12 +865,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.accent.withOpacity(0.12)
-                                  : AppColors.themed(const Color(0xFF1C1C22)),
+                                  : AppColors.surface,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.accent
-                                    : AppColors.themed(const Color(0xFF2C2C35)),
+                                    : AppColors.border,
                                 width: 1.5,
                               ),
                             ),
@@ -1092,11 +932,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
         return StatefulBuilder(
           builder: (context, setState) {
             return Dialog(
-              backgroundColor: AppColors.themed(const Color(0xFF181818)),
+              backgroundColor: AppColors.card,
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+                side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -1121,11 +961,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
                         hintText: l10n.enterProfileName,
                         hintStyle: const TextStyle(color: Color(0xFF666666)),
                         filled: true,
-                        fillColor: AppColors.themed(const Color(0xFF1C1C22)),
+                        fillColor: AppColors.surface,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: BorderSide(
-                            color: AppColors.themed(Color(0xFF2C2C35)),
+                            color: AppColors.border,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -1160,12 +1000,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? AppColors.accent.withOpacity(0.12)
-                                  : AppColors.themed(const Color(0xFF1C1C22)),
+                                  : AppColors.surface,
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isSelected
                                     ? AppColors.accent
-                                    : AppColors.themed(const Color(0xFF2C2C35)),
+                                    : AppColors.border,
                                 width: 1.5,
                               ),
                             ),
@@ -1220,7 +1060,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }
 }
 
-/// Chunky two-tone "WATER SORT" logo for the cafe theme.
+/// Chunky two-tone "WATER SORT" logo.
 class CafeLogo extends StatelessWidget {
   const CafeLogo({super.key, required this.text});
 
@@ -1400,7 +1240,7 @@ class _CafeMenuTileState extends State<CafeMenuTile> {
               bottom: _pressed ? 0 : lip,
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.darkCard,
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: AppColors.borderStrong, width: 1.5),
                 ),

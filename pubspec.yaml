@@ -43,8 +43,6 @@ dependencies:
   url_launcher: ^6.3.2
   flame: ^1.38.0
   flame_audio: ^2.12.2
-  image_picker: ^1.1.2
-  path_provider: ^2.1.4
   file_picker: ^13.1.0
   material_ui: any
   cupertino_ui: any
@@ -76,9 +74,6 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: BebasNeue
-      fonts:
-        - asset: assets/fonts/BebasNeue-Regular.ttf
     - family: Fredoka
       fonts:
         - asset: assets/fonts/Fredoka-400.ttf

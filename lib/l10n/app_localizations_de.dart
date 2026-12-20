@@ -15,11 +15,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeSubtitle => 'Ein gemütliches Farbsortier-Spiel';
 
   @override
-  String homeLevelPill(int level) {
-    return 'Level $level';
-  }
-
-  @override
   String get startGame => 'Spiel starten';
 
   @override
@@ -27,12 +22,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gameModes => 'Spielmodi';
-
-  @override
-  String get customization => 'Anpassung';
-
-  @override
-  String get howToPlay => 'Spielanleitung';
 
   @override
   String get settings => 'Einstellungen';
@@ -81,45 +70,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get levelsTitle => 'Level';
-
-  @override
-  String get howToPlayTitle => 'Spielanleitung';
-
-  @override
-  String howToPlayStep(int stepNumber) {
-    return 'Schritt $stepNumber';
-  }
-
-  @override
-  String get howToPlayStep1Title => 'Wähle ein Röhrchen';
-
-  @override
-  String get howToPlayStep1Desc =>
-      'Tippe auf ein Röhrchen, um es auszuwählen. Es schwebt nach oben und leuchtet auf.';
-
-  @override
-  String get howToPlayStep2Title => 'In passende Farbe gießen';
-
-  @override
-  String get howToPlayStep2Desc =>
-      'Tippe auf ein anderes Röhrchen zum Umfüllen. Wasser kann nur auf dieselbe Farbe oder in ein leeres Röhrchen gegossen werden.';
-
-  @override
-  String get howToPlayStep3Title => 'Sortiere alle Farben';
-
-  @override
-  String get howToPlayStep3Desc =>
-      'Ordne alle Wassersegmente so an, dass jedes Röhrchen nur eine einzige Farbe enthält.';
-
-  @override
-  String get howToPlayStep4Title => 'Senioren- & kinderfreundlich';
-
-  @override
-  String get howToPlayStep4Desc =>
-      'Nutze die eindeutigen Symbole in den Wasserblöcken, um Farben ohne Anstrengung für die Augen zu unterscheiden.';
-
-  @override
-  String get gotIt => 'Verstanden!';
 
   @override
   String get multiplayerTitle => 'Mehrspieler';
@@ -422,190 +372,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lösche alle gelösten Level-Einträge, Sterne und gespeicherten Zustände.';
 
   @override
-  String get themeCafe => 'Café';
-
-  @override
-  String get themeMidnight => 'Mitternacht';
-
-  @override
-  String get themeCyberpunk => 'Cyberpunk';
-
-  @override
-  String get themeForest => 'Wald';
-
-  @override
-  String get themeSpace => 'Weltraum';
-
-  @override
-  String get themeRetro => 'Retro';
-
-  @override
-  String get themeSunset => 'Sonnenuntergang';
-
-  @override
-  String get themeNeon => 'Neon';
-
-  @override
-  String get themeOcean => 'Ozean';
-
-  @override
-  String get themeVolcano => 'Vulkan';
-
-  @override
-  String get themeAurora => 'Aurora';
-
-  @override
-  String get themeLavender => 'Lavendel';
-
-  @override
-  String get themeDesert => 'Wüste';
-
-  @override
-  String get themeGlitch => 'Glitch';
-
-  @override
-  String get themeSakura => 'Sakura';
-
-  @override
-  String get themeMonochrome => 'Monochrom';
-
-  @override
-  String get themeAquamarine => 'Aquamarin';
-
-  @override
-  String get themeSolar => 'Solar';
-
-  @override
-  String get customizationTitle => 'Anpassung';
-
-  @override
-  String get themePalettesTitle => 'Themen-Paletten';
-
-  @override
-  String get customizeLiquidColorsTitle => 'Flüssigkeitsfarben anpassen';
-
-  @override
-  String get jsonUpper => 'JSON';
-
-  @override
-  String get liquidColorsResetSuccess =>
-      'Flüssigkeitsfarben auf Standard zurückgesetzt.';
-
-  @override
-  String get resetAllUpper => 'Alles zurücksetzen';
-
-  @override
-  String get visualsTitle => 'Optik';
-
-  @override
-  String get frostSolvedTubesTitle => 'Gelöste Röhrchen gefrieren';
-
-  @override
-  String get frostSolvedTubesDesc =>
-      'Wende einen Mattglas-Effekt auf fertiggestellte Röhrchen an, um dich leicht auf die aktiven zu konzentrieren.';
-
-  @override
-  String get tubeThicknessTitle => 'Röhrchen-Dicke';
-
-  @override
-  String get tubeThicknessDesc =>
-      'Wähle, wie breit oder dünn die Röhrchen auf dem Bildschirm erscheinen.';
-
-  @override
-  String get tubeThicknessSlim => 'Schmal';
-
-  @override
-  String get tubeThicknessMedium => 'Mittel';
-
-  @override
-  String get tubeThicknessWide => 'Breit';
-
-  @override
-  String get tubeThicknessAdaptive => 'Anpassen';
-
-  @override
-  String get customBackgroundTitle => 'Benutzerdefiniertes Hintergrundbild';
-
-  @override
-  String get customBackgroundDesc =>
-      'Wähle ein eigenes Bild von deinem Gerät als Spielhintergrund.';
-
-  @override
-  String get customBackgroundSetSuccess =>
-      'Benutzerdefiniertes Hintergrundbild erfolgreich festgelegt.';
-
-  @override
-  String get changeImage => 'Bild ändern';
-
-  @override
-  String get setBackgroundImage => 'Hintergrundbild festlegen';
-
-  @override
-  String get customBackgroundRemovedSuccess =>
-      'Benutzerdefiniertes Hintergrundbild entfernt.';
-
-  @override
-  String get customizeColorTitle => 'Farbe anpassen';
-
-  @override
-  String get hexNumber => 'HEX #';
-
-  @override
-  String get iconColorTitle => 'Icon-Farbe';
-
-  @override
-  String get whiteUpper => 'Weiß';
-
-  @override
-  String get blackUpper => 'Schwarz';
-
-  @override
-  String get hslAdjustmentTitle => 'HSL-Anpassung';
-
-  @override
-  String get palettePresetsTitle => 'Paletten-Voreinstellungen';
-
-  @override
-  String get defaultUpper => 'Standard';
-
-  @override
-  String get applyUpper => 'Anwenden';
-
-  @override
-  String get themeJsonTitle => 'Themen-JSON';
-
-  @override
-  String get themeJsonCopiedSuccess =>
-      'Themen-JSON in die Zwischenablage kopiert.';
-
-  @override
-  String get themeJsonDesc =>
-      'Kopiere, füge ein oder bearbeite 16 Flüssigkeitsfarben im Format eines JSON-Arrays aus Hex-Codes.';
-
-  @override
-  String get jsonMustBe16Hex => 'JSON muss eine Liste von 16 Hex-Farben sein.';
-
-  @override
-  String get jsonItemMustBeHex =>
-      'Jedes Farbelement muss eine Hex-Zeichenkette sein.';
-
-  @override
-  String get themeAppliedSuccess => 'Design erfolgreich angewendet.';
-
-  @override
-  String get invalidJsonSyntax => 'Ungültige JSON-Syntax.';
-
-  @override
-  String mustContainExactColors(int count, int found) {
-    return 'Muss genau $count Farben enthalten ($found gefunden).';
-  }
-
-  @override
-  String invalidHexColor(String item) {
-    return 'Ungültige Hex-Farbe: $item';
-  }
-
-  @override
   String get sectionLanguage => 'Sprache';
 
   @override
@@ -634,9 +400,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get localeKo => '한국어';
 
   @override
-  String get themeChristmas => 'Weihnachten';
-
-  @override
   String get holidayModeTitle => 'Feiertagsmodus';
 
   @override
@@ -645,9 +408,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get holidayGreeting => 'Frohe Feiertage';
-
-  @override
-  String get holidayBackgroundsTitle => 'Feiertagsszenen';
 
   @override
   String get holidayDialogTitle => 'Frohe Feiertage!';

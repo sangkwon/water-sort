@@ -57,7 +57,6 @@ Future<void> loadRealFonts() async {
   await load('Fredoka', [
     for (final w in [400, 500, 600, 700]) 'assets/fonts/Fredoka-$w.ttf',
   ]);
-  await load('BebasNeue', ['assets/fonts/BebasNeue-Regular.ttf']);
   final sdk = File(
     Platform.resolvedExecutable,
   ).parent.parent.parent.parent.path;
@@ -146,12 +145,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final menu in [
-      'Game Modes',
-      'Customization',
-      'How to Play',
-      'Settings',
-    ]) {
+    for (final menu in ['Game Modes', 'Settings']) {
       testWidgets('$menu fits at ${width}dp, font x$scale', (tester) async {
         await pumpApp(tester, width, scale);
         expect(tester.takeException(), isNull);

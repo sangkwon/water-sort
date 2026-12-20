@@ -5,27 +5,23 @@ import 'app_colors.dart';
 class AppTheme {
   AppTheme._();
 
-  /// Status bar style for the active theme pack: dark icons on the light
-  /// Cafe theme, light icons on the dark themes.
-  static SystemUiOverlayStyle get systemOverlayStyle => SystemUiOverlayStyle(
+  /// Status bar style: dark icons on the light background.
+  static const SystemUiOverlayStyle systemOverlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness:
-        AppColors.isLight ? Brightness.dark : Brightness.light,
-    statusBarBrightness: AppColors.isLight ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
   );
 
-  static ThemeData get dark => ThemeData(
-    brightness: AppColors.isLight ? Brightness.light : Brightness.dark,
-    colorScheme: AppColors.isLight
-        ? ColorScheme.light(
-            primary: AppColors.accent,
-            onPrimary: AppColors.onAccent,
-            secondary: AppColors.accent,
-            surface: AppColors.dialogBg,
-            onSurface: AppColors.headingWhite,
-          )
-        : null,
-    scaffoldBackgroundColor: AppColors.bg, // Deep Off-Black (#121212)
+  static ThemeData get theme => ThemeData(
+    brightness: Brightness.light,
+    colorScheme: const ColorScheme.light(
+      primary: AppColors.accent,
+      onPrimary: AppColors.onAccent,
+      secondary: AppColors.accent,
+      surface: AppColors.dialogBg,
+      onSurface: AppColors.headingWhite,
+    ),
+    scaffoldBackgroundColor: AppColors.bg,
     fontFamily: AppColors.font, // Set default fallback font family globally
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -39,17 +35,16 @@ class AppTheme {
         fontFamily: AppColors.font,
         fontSize: 26,
         fontWeight: FontWeight.w900,
-        color: AppColors.headingWhite, // Solid White (#FFFFFF)
+        color: AppColors.headingWhite,
         letterSpacing: 1.0,
       ),
       iconTheme: IconThemeData(color: AppColors.headingWhite),
     ),
     dividerTheme: DividerThemeData(
-      color: AppColors.gridLines, // Faint Charcoal (#222222)
+      color: AppColors.border,
       thickness: 1,
     ),
     textTheme: TextTheme(
-      // All headings in all caps, high-impact condensed sans-serif (Bebas Neue)
       displayLarge: TextStyle(
         fontFamily: AppColors.font,
         color: AppColors.headingWhite,
@@ -90,7 +85,6 @@ class AppTheme {
         color: AppColors.headingWhite,
         letterSpacing: 0.5,
       ),
-      // Body Text & Buttons using BebasNeue
       bodyLarge: TextStyle(
         fontFamily: AppColors.font,
         color: AppColors.headingWhite,
@@ -98,7 +92,7 @@ class AppTheme {
       ),
       bodyMedium: TextStyle(
         fontFamily: AppColors.font,
-        color: AppColors.subtext, // Muted Gray (#808080)
+        color: AppColors.subtext,
         fontWeight: FontWeight.normal,
       ),
       labelLarge: TextStyle(
@@ -108,7 +102,4 @@ class AppTheme {
       ),
     ),
   );
-
-  static ThemeData get light =>
-      dark; // No light theme - same game aesthetic universally
 }

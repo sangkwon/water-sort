@@ -87,7 +87,6 @@ class GameViewModelState {
     this.moveHistory = const [],
     this.isProgressSaved = false,
     this.isSuperHardModeEnabled = false,
-    this.isBlurSolvedTubesEnabled = false,
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
     this.isSolvabilityIndicatorEnabled = false,
@@ -95,10 +94,8 @@ class GameViewModelState {
     this.isIdleHintEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
-    this.tubeSize = 'medium',
     this.hintFromIndex,
     this.hintToIndex,
-    this.customBackgroundImagePath,
     this.isHolidayModeEnabled = false,
     this.isSolving = false,
   });
@@ -146,7 +143,6 @@ class GameViewModelState {
   final List<MoveSnapshot> moveHistory;
   final bool isProgressSaved;
   final bool isSuperHardModeEnabled;
-  final bool isBlurSolvedTubesEnabled;
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
   final bool isSolvabilityIndicatorEnabled;
@@ -158,10 +154,8 @@ class GameViewModelState {
   final bool isIdleHintEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
-  final String tubeSize;
   final int? hintFromIndex;
   final int? hintToIndex;
-  final String? customBackgroundImagePath;
   final bool isHolidayModeEnabled;
   final bool isSolving;
 
@@ -205,7 +199,6 @@ class GameViewModelState {
     List<MoveSnapshot>? moveHistory,
     bool? isProgressSaved,
     bool? isSuperHardModeEnabled,
-    bool? isBlurSolvedTubesEnabled,
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
     bool? isSolvabilityIndicatorEnabled,
@@ -213,10 +206,8 @@ class GameViewModelState {
     bool? isIdleHintEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
-    String? tubeSize,
     int? Function()? hintFromIndex,
     int? Function()? hintToIndex,
-    String? Function()? customBackgroundImagePath,
     bool? isHolidayModeEnabled,
     bool? isSolving,
   }) {
@@ -244,7 +235,6 @@ class GameViewModelState {
       moveHistory: moveHistory ?? this.moveHistory,
       isProgressSaved: isProgressSaved ?? this.isProgressSaved,
       isSuperHardModeEnabled: isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
-      isBlurSolvedTubesEnabled: isBlurSolvedTubesEnabled ?? this.isBlurSolvedTubesEnabled,
       isInstantPouringEnabled: isInstantPouringEnabled ?? this.isInstantPouringEnabled,
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
       isSolvabilityIndicatorEnabled:
@@ -253,14 +243,10 @@ class GameViewModelState {
       isIdleHintEnabled: isIdleHintEnabled ?? this.isIdleHintEnabled,
       isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled: isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
-      tubeSize: tubeSize ?? this.tubeSize,
       hintFromIndex:
           hintFromIndex != null ? hintFromIndex() : this.hintFromIndex,
       hintToIndex:
           hintToIndex != null ? hintToIndex() : this.hintToIndex,
-      customBackgroundImagePath: customBackgroundImagePath != null
-          ? customBackgroundImagePath()
-          : this.customBackgroundImagePath,
       isHolidayModeEnabled: isHolidayModeEnabled ?? this.isHolidayModeEnabled,
       isSolving: isSolving ?? this.isSolving,
     );
@@ -364,15 +350,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         );
 
         final isSuperHard = _progressRepository.isSuperHardModeEnabled();
-        final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
         final isInstantPouring = _progressRepository.isInstantPouringEnabled();
         final isHintHelper = _progressRepository.isHintHelperEnabled();
         final isSolvabilityIndicator =
             isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
         final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
         final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
-        final tubeSize = _progressRepository.getTubeSize();
-        final customBgPath = _progressRepository.getCustomBackgroundImagePath();
         final isHolidayMode = _progressRepository.isHolidayModeEnabled();
 
         state = GameViewModelState(
@@ -382,7 +365,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isStuck: (isHintHelper && isSolvabilityIndicator) ? isLevelStuck(level) : false,
           extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
           isSuperHardModeEnabled: isSuperHard,
-          isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
           isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
@@ -390,8 +372,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
-          tubeSize: tubeSize,
-          customBackgroundImagePath: customBgPath,
           isHolidayModeEnabled: isHolidayMode,
         );
         return;
@@ -399,21 +379,17 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
       final level = _levelGenerator.generate(levelNumber);
       final isSuperHard = _progressRepository.isSuperHardModeEnabled();
-      final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
       final isInstantPouring = _progressRepository.isInstantPouringEnabled();
       final isHintHelper = _progressRepository.isHintHelperEnabled();
       final isSolvabilityIndicator =
           isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
       final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
-      final tubeSize = _progressRepository.getTubeSize();
-      final customBgPath = _progressRepository.getCustomBackgroundImagePath();
       final isHolidayMode = _progressRepository.isHolidayModeEnabled();
       debugPrint('LOAD LEVEL: isSuperHard = $isSuperHard');
       state = GameViewModelState(
         level: level,
         isSuperHardModeEnabled: isSuperHard,
-        isBlurSolvedTubesEnabled: isBlurSolved,
         isInstantPouringEnabled: isInstantPouring,
         isHintHelperEnabled: isHintHelper,
         isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
@@ -421,8 +397,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
         isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
         isSoundEffectsEnabled: isSoundEffects,
-        tubeSize: tubeSize,
-        customBackgroundImagePath: customBgPath,
         isHolidayModeEnabled: isHolidayMode,
       );
 
@@ -450,15 +424,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   }) async {
     final int levelSeed = seed ?? DateTime.now().millisecondsSinceEpoch;
     final isSuperHard = _progressRepository.isSuperHardModeEnabled();
-    final isBlurSolved = _progressRepository.isBlurSolvedTubesEnabled();
     final isInstantPouring = _progressRepository.isInstantPouringEnabled();
     final isHintHelper = _progressRepository.isHintHelperEnabled();
     final isSolvabilityIndicator =
         isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
     final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
     final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
-    final tubeSize = _progressRepository.getTubeSize();
-    final customBgPath = _progressRepository.getCustomBackgroundImagePath();
     final isHolidayMode = _progressRepository.isHolidayModeEnabled();
     state = GameViewModelState(
       isLoading: true,
@@ -468,7 +439,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       randomColorCount: colorCount,
       randomCapacity: capacity,
       isSuperHardModeEnabled: isSuperHard,
-      isBlurSolvedTubesEnabled: isBlurSolved,
       isInstantPouringEnabled: isInstantPouring,
       isHintHelperEnabled: isHintHelper,
       isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
@@ -476,8 +446,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
       isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
       isSoundEffectsEnabled: isSoundEffects,
-      tubeSize: tubeSize,
-      customBackgroundImagePath: customBgPath,
       isHolidayModeEnabled: isHolidayMode,
     );
 
@@ -532,7 +500,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isStuck: (isHintHelper && isSolvabilityIndicator) ? isLevelStuck(level) : false,
           extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
           isSuperHardModeEnabled: isSuperHard,
-          isBlurSolvedTubesEnabled: isBlurSolved,
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
           isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
@@ -540,8 +507,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
-          tubeSize: tubeSize,
-          customBackgroundImagePath: customBgPath,
           isHolidayModeEnabled: isHolidayMode,
         );
         return;
@@ -621,7 +586,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           randomCapacity: puzzle.capacity,
           dailyDate: dateKey,
           isSuperHardModeEnabled: _progressRepository.isSuperHardModeEnabled(),
-          isBlurSolvedTubesEnabled: _progressRepository.isBlurSolvedTubesEnabled(),
           isInstantPouringEnabled: _progressRepository.isInstantPouringEnabled(),
           isHintHelperEnabled: isHintHelper,
           isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
@@ -629,8 +593,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: _progressRepository.isUndoDecrementsMovesEnabled(),
           isSoundEffectsEnabled: _progressRepository.isSoundEffectsEnabled(),
-          tubeSize: _progressRepository.getTubeSize(),
-          customBackgroundImagePath: _progressRepository.getCustomBackgroundImagePath(),
           isHolidayModeEnabled: _progressRepository.isHolidayModeEnabled(),
         );
     state = base().copyWith(isLoading: true);

@@ -15,11 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSubtitle => 'A Cozy Color Sorting Game';
 
   @override
-  String homeLevelPill(int level) {
-    return 'Level $level';
-  }
-
-  @override
   String get startGame => 'Start Game';
 
   @override
@@ -27,12 +22,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameModes => 'Game Modes';
-
-  @override
-  String get customization => 'Customization';
-
-  @override
-  String get howToPlay => 'How to Play';
 
   @override
   String get settings => 'Settings';
@@ -81,45 +70,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelsTitle => 'Levels';
-
-  @override
-  String get howToPlayTitle => 'How to Play';
-
-  @override
-  String howToPlayStep(int stepNumber) {
-    return 'Step $stepNumber';
-  }
-
-  @override
-  String get howToPlayStep1Title => 'Select a Tube';
-
-  @override
-  String get howToPlayStep1Desc =>
-      'Tap any tube to select it. The tube will float up and glow to show it is selected.';
-
-  @override
-  String get howToPlayStep2Title => 'Pour into Matching Color';
-
-  @override
-  String get howToPlayStep2Desc =>
-      'Tap another tube to pour. Water can only be poured onto the same color or into an empty tube.';
-
-  @override
-  String get howToPlayStep3Title => 'Sort All Colors';
-
-  @override
-  String get howToPlayStep3Desc =>
-      'Organize all water segments so each tube contains only one single color.';
-
-  @override
-  String get howToPlayStep4Title => 'Elder & Child Friendly';
-
-  @override
-  String get howToPlayStep4Desc =>
-      'Use the distinct symbols inside each water block to match colors easily without eye strain.';
-
-  @override
-  String get gotIt => 'Got It!';
 
   @override
   String get multiplayerTitle => 'Multiplayer';
@@ -422,187 +372,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clear all solved level records, stars, and saved states.';
 
   @override
-  String get themeCafe => 'Cafe';
-
-  @override
-  String get themeMidnight => 'Midnight';
-
-  @override
-  String get themeCyberpunk => 'Cyberpunk';
-
-  @override
-  String get themeForest => 'Forest';
-
-  @override
-  String get themeSpace => 'Space';
-
-  @override
-  String get themeRetro => 'Retro';
-
-  @override
-  String get themeSunset => 'Sunset';
-
-  @override
-  String get themeNeon => 'Neon';
-
-  @override
-  String get themeOcean => 'Ocean';
-
-  @override
-  String get themeVolcano => 'Volcano';
-
-  @override
-  String get themeAurora => 'Aurora';
-
-  @override
-  String get themeLavender => 'Lavender';
-
-  @override
-  String get themeDesert => 'Desert';
-
-  @override
-  String get themeGlitch => 'Glitch';
-
-  @override
-  String get themeSakura => 'Sakura';
-
-  @override
-  String get themeMonochrome => 'Monochrome';
-
-  @override
-  String get themeAquamarine => 'Aquamarine';
-
-  @override
-  String get themeSolar => 'Solar';
-
-  @override
-  String get customizationTitle => 'Customization';
-
-  @override
-  String get themePalettesTitle => 'Theme Palettes';
-
-  @override
-  String get customizeLiquidColorsTitle => 'Customize Liquid Colors';
-
-  @override
-  String get jsonUpper => 'JSON';
-
-  @override
-  String get liquidColorsResetSuccess => 'Liquid colors reset to default.';
-
-  @override
-  String get resetAllUpper => 'Reset All';
-
-  @override
-  String get visualsTitle => 'Visuals';
-
-  @override
-  String get frostSolvedTubesTitle => 'Frost Solved Tubes';
-
-  @override
-  String get frostSolvedTubesDesc =>
-      'Apply an icy glass frosting effect to completed tubes to easily focus on active ones.';
-
-  @override
-  String get tubeThicknessTitle => 'Tube Thickness';
-
-  @override
-  String get tubeThicknessDesc =>
-      'Choose how wide or thin test tubes look on screen.';
-
-  @override
-  String get tubeThicknessSlim => 'Slim';
-
-  @override
-  String get tubeThicknessMedium => 'Medium';
-
-  @override
-  String get tubeThicknessWide => 'Wide';
-
-  @override
-  String get tubeThicknessAdaptive => 'Adaptive';
-
-  @override
-  String get customBackgroundTitle => 'Custom Background Image';
-
-  @override
-  String get customBackgroundDesc =>
-      'Set custom image from your deviice for gameplay background.';
-
-  @override
-  String get customBackgroundSetSuccess =>
-      'Custom background image set successfully.';
-
-  @override
-  String get changeImage => 'Change Image';
-
-  @override
-  String get setBackgroundImage => 'Set Background Image';
-
-  @override
-  String get customBackgroundRemovedSuccess =>
-      'Custom background image removed.';
-
-  @override
-  String get customizeColorTitle => 'Customize Color';
-
-  @override
-  String get hexNumber => 'HEX #';
-
-  @override
-  String get iconColorTitle => 'Icon Color';
-
-  @override
-  String get whiteUpper => 'White';
-
-  @override
-  String get blackUpper => 'Black';
-
-  @override
-  String get hslAdjustmentTitle => 'HSL Adjustment';
-
-  @override
-  String get palettePresetsTitle => 'Palette Presets';
-
-  @override
-  String get defaultUpper => 'Default';
-
-  @override
-  String get applyUpper => 'Apply';
-
-  @override
-  String get themeJsonTitle => 'Theme JSON';
-
-  @override
-  String get themeJsonCopiedSuccess => 'Theme JSON copied to clipboard.';
-
-  @override
-  String get themeJsonDesc =>
-      'Copy, paste or edit 16 liquid colors formatted as a JSON array of hex codes.';
-
-  @override
-  String get jsonMustBe16Hex => 'JSON must be a list of 16 hex colors.';
-
-  @override
-  String get jsonItemMustBeHex => 'Every color item must be a hex string.';
-
-  @override
-  String get themeAppliedSuccess => 'Theme applied successfully.';
-
-  @override
-  String get invalidJsonSyntax => 'Invalid JSON syntax.';
-
-  @override
-  String mustContainExactColors(int count, int found) {
-    return 'Must contain exactly $count colors (found $found).';
-  }
-
-  @override
-  String invalidHexColor(String item) {
-    return 'Invalid hex color: $item';
-  }
-
-  @override
   String get sectionLanguage => 'Language';
 
   @override
@@ -631,9 +400,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localeKo => '한국어';
 
   @override
-  String get themeChristmas => 'Christmas';
-
-  @override
   String get holidayModeTitle => 'Holiday Mode';
 
   @override
@@ -642,9 +408,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holidayGreeting => 'Happy Holidays';
-
-  @override
-  String get holidayBackgroundsTitle => 'Holiday Scenes';
 
   @override
   String get holidayDialogTitle => 'Happy Holidays!';

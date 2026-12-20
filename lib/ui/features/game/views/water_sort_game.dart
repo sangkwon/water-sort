@@ -79,7 +79,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     final bool levelChanged = _state.level?.levelNumber != newState.level?.levelNumber ||
         _state.randomSeed != newState.randomSeed ||
         _tubes.length != (newState.level?.tubes.length ?? 0);
-    final bool needRelayout = levelChanged || _state.tubeSize != newState.tubeSize;
+    final bool needRelayout = levelChanged;
     final bool isUndo = newState.moveHistory.length < _state.moveHistory.length;
 
     final PourEvent? newPour = identical(newState.lastPour, _lastSeenPour) ? null : newState.lastPour;
@@ -140,7 +140,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         _tubes[i].tube = newTube;
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
-        _tubes[i].isBlurSolvedTubesEnabled = _state.isBlurSolvedTubesEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
         _tubes[i].isHintSource = _state.hintFromIndex == i;
         _tubes[i].isHintTarget = _state.hintToIndex == i;
@@ -240,8 +239,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
   @override
   Color backgroundColor() {
-    if (_state.isHolidayModeEnabled ||
-        resolveBackgroundImage(_state.customBackgroundImagePath) != null) {
+    if (_state.isHolidayModeEnabled) {
       return Colors.transparent;
     }
     return AppColors.bg;
@@ -270,8 +268,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       tubeCount: tubeCount,
       capacity: level.tubes.first.capacity,
       colorCount: level.colorCount,
-      tubeSize: _state.tubeSize,
-      isLight: AppColors.isLight,
       extraTubes: _state.extraTubesAdded,
       reservedSlots: ExtraTubeCharges.perLevelLimit,
     );
@@ -293,7 +289,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           isSelected: _state.selectedTubeIndex == i,
         )
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
-          ..isBlurSolvedTubesEnabled = _state.isBlurSolvedTubesEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isHintSource = _state.hintFromIndex == i
           ..isHintTarget = _state.hintToIndex == i
@@ -457,14 +452,13 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
-  /// Wooden shelf under each row of tubes (cafe theme only).
+  /// Wooden shelf under each row of tubes.
   final List<Rect> _shelfRects = [];
   static final Paint _shelfShadowPaint = Paint()
     ..color = const Color(0x33704A28)
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0);
 
   void _renderShelves(Canvas canvas) {
-    if (!AppColors.isLight) return;
     for (final rect in _shelfRects) {
       final plank = RRect.fromRectAndRadius(rect, const Radius.circular(4.0));
       canvas.drawRRect(plank.shift(const Offset(0, 4)), _shelfShadowPaint);
@@ -553,7 +547,6 @@ class TubeComponent extends PositionComponent {
   Tube tube;
   bool isSelected;
   bool isSuperHardModeEnabled = false;
-  bool isBlurSolvedTubesEnabled = false;
   bool isInstantPouringEnabled = false;
   bool isHintSource = false;
   bool isHintTarget = false;
@@ -601,12 +594,6 @@ class TubeComponent extends PositionComponent {
   bool get _showsCap =>
       tube.isSolved && !tube.isEmpty && incomingPours.isEmpty && outgoingPours.isEmpty;
 
-  /// 0..1 progress of the "frozen" look (Frost Solved Tubes setting). It
-  /// starts only once the liquid has landed and the lid has closed, so the
-  /// tube visibly fills first and then freezes.
-  double _frostProgress = 0.0;
-  static const double _frostDuration = 0.5;
-
   double sloshDisplacement = 0.0;
   double sloshVelocity = 0.0;
 
@@ -615,9 +602,6 @@ class TubeComponent extends PositionComponent {
   static const double _shakeDuration = 0.35;
 
   void shake() => _shakeTime = _shakeDuration;
-  ui.Picture? _frostPicture;
-  double _frostW = 0.0;
-  double _frostH = 0.0;
 
   static final Paint _tubeBgPaint = Paint()
     ..color = const Color(0xFF16161C).withValues(alpha: 0.85)
@@ -626,23 +610,12 @@ class TubeComponent extends PositionComponent {
   static final Paint _glowPaint = Paint()
     ..style = PaintingStyle.stroke
     ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5.0);
-  static final Paint _rimPaint = Paint()
-    ..color = const Color(0xFF1F1F28)
-    ..style = PaintingStyle.fill;
-  static final Paint _rimBorderPaint = Paint()..style = PaintingStyle.stroke;
 
-  // Cafe theme glass / cork colours.
+  // Glass / cork colours.
   static const Color _cafeGlassBorder = Color(0xFFC4A57F);
   static const Color _cafeSelected = Color(0xFF4E9A35);
   static const Color _cafeCork = Color(0xFFC28A55);
   static const Color _pourTargetColor = Color(0xFF66BB6A);
-
-  @override
-  void onRemove() {
-    _frostPicture?.dispose();
-    _frostPicture = null;
-    super.onRemove();
-  }
 
   @override
   void update(double dt) {
@@ -654,16 +627,6 @@ class TubeComponent extends PositionComponent {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
     } else {
       _capProgress = 0.0;
-    }
-
-    if (isBlurSolvedTubesEnabled && _showsCap) {
-      if (isInstantPouringEnabled) {
-        _frostProgress = 1.0;
-      } else if (_capProgress >= 1.0) {
-        _frostProgress = math.min(1.0, _frostProgress + clampedDt / _frostDuration);
-      }
-    } else {
-      _frostProgress = 0.0;
     }
 
     if (_shakeTime > 0) {
@@ -720,13 +683,12 @@ class TubeComponent extends PositionComponent {
   void render(Canvas canvas) {
     final double bottomRadius = size.x / 2;
     const double topRadius = 6.0;
-    final double borderWidth = AppColors.isLight ? 2.4 : 1.8;
-    // Cafe theme draws the tube as a 3D glass cylinder (#53).
-    final bool glass3d = AppColors.isLight;
+    const double borderWidth = 2.4;
+    // The tube is drawn as a 3D glass cylinder (#53).
     // Liquid sits inside the glass wall, so the wall thickness shows.
-    final double innerInset = glass3d ? 3.6 : borderWidth;
+    const double innerInset = 3.6;
 
-    if (glass3d) _renderShelfShadow(canvas);
+    _renderShelfShadow(canvas);
 
     final RRect outerRRect = RRect.fromRectAndCorners(
       Rect.fromLTWH(0, 0, size.x, size.y),
@@ -735,21 +697,13 @@ class TubeComponent extends PositionComponent {
       topLeft: const Radius.circular(topRadius),
       topRight: const Radius.circular(topRadius),
     );
-    if (glass3d) {
-      // Glass cylinder: edges darker than the middle.
-      _tubeBgPaint.shader = ui.Gradient.linear(
-        Offset.zero,
-        Offset(size.x, 0),
-        const [Color(0x99E9DCC8), Color(0x66FFFFFF), Color(0x80FFFFFF), Color(0xA0E2D2BA)],
-        const [0.0, 0.3, 0.7, 1.0],
-      );
-    } else {
-      _tubeBgPaint
-        ..shader = null
-        ..color = AppColors.isLight
-            ? const Color(0xFFFFFFFF).withValues(alpha: 0.55)
-            : const Color(0xFF16161C).withValues(alpha: 0.85);
-    }
+    // Glass cylinder: edges darker than the middle.
+    _tubeBgPaint.shader = ui.Gradient.linear(
+      Offset.zero,
+      Offset(size.x, 0),
+      const [Color(0x99E9DCC8), Color(0x66FFFFFF), Color(0x80FFFFFF), Color(0xA0E2D2BA)],
+      const [0.0, 0.3, 0.7, 1.0],
+    );
     canvas.drawRRect(outerRRect, _tubeBgPaint);
 
     final RRect innerRRect = RRect.fromRectAndCorners(
@@ -763,46 +717,19 @@ class TubeComponent extends PositionComponent {
     canvas.clipRRect(innerRRect);
 
     _renderLiquid(canvas);
-    if (_frostProgress <= 0.0) {
-      _renderIcons(canvas);
-    } else if (_frostProgress < 1.0) {
-      // Icons fade out as the tube freezes.
-      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, 1.0 - _frostProgress));
-      _renderIcons(canvas);
-      canvas.restore();
-    }
+    _renderIcons(canvas);
     _renderBubbles(canvas);
-    if (!glass3d) _renderHighlights(canvas);
-
-    if (_frostProgress >= 1.0) {
-      _renderIceFrostOverlay(canvas);
-    } else if (_frostProgress > 0.0) {
-      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, _frostProgress));
-      _renderIceFrostOverlay(canvas);
-      canvas.restore();
-    }
 
     canvas.restore();
 
-    if (glass3d) _renderGlass3d(canvas, outerRRect, innerRRect);
+    _renderGlass3d(canvas, outerRRect, innerRRect);
 
     final glowBorderWidth = isSelected || isHintSource || isHintTarget ? 2.8 : borderWidth;
-    final Color idleBorder = AppColors.isLight ? _cafeGlassBorder : const Color(0xFF2E2E38);
-    if (isSelected && AppColors.isLight) {
+    const Color idleBorder = _cafeGlassBorder;
+    if (isSelected) {
       _borderPaint
         ..color = _cafeSelected
         ..strokeWidth = 3.0;
-    } else if (isSelected) {
-      _borderPaint
-        ..color = isInstantPouringEnabled
-            ? const Color(0xFF00FFCC)
-            : Color.fromARGB(
-                255,
-                (128 + 127 * math.sin(time * 5.0)).round(),
-                255,
-                (200 + 55 * math.sin(time * 5.0)).round(),
-              )
-        ..strokeWidth = glowBorderWidth;
     } else if (isHintSource) {
       _borderPaint
         ..color = const Color(0xFFFFB300)
@@ -824,7 +751,7 @@ class TubeComponent extends PositionComponent {
 
     if (isSelected) {
       _glowPaint
-        ..color = (AppColors.isLight ? _cafeSelected : const Color(0xFF00FFCC)).withValues(
+        ..color = _cafeSelected.withValues(
             alpha: isInstantPouringEnabled
                 ? 0.35
                 : 0.35 + 0.15 * math.sin(time * 5.0))
@@ -839,7 +766,7 @@ class TubeComponent extends PositionComponent {
       canvas.drawRRect(outerRRect, _glowPaint);
     } else if (isPourTarget) {
       _glowPaint
-        ..color = _pourTargetColor.withValues(alpha: AppColors.isLight ? 0.30 : 0.22)
+        ..color = _pourTargetColor.withValues(alpha: 0.30)
         ..strokeWidth = borderWidth + 4.0;
       canvas.drawRRect(outerRRect, _glowPaint);
       _borderPaint.color = Color.lerp(_borderPaint.color, _pourTargetColor, 0.55)!;
@@ -848,98 +775,12 @@ class TubeComponent extends PositionComponent {
     canvas.drawRRect(outerRRect, _borderPaint);
 
     if (_capProgress > 0) {
-      glass3d ? _renderCork3d(canvas) : _renderCap(canvas);
+      _renderCork3d(canvas);
     } else {
-      glass3d ? _renderRim3d(canvas) : _renderRim(canvas);
+      _renderRim3d(canvas);
     }
 
     _renderHintArrow(canvas);
-  }
-
-  /// Closed lid on a completed tube: drops onto the mouth as it completes.
-  void _renderCap(Canvas canvas) {
-    final double t = Curves.easeOutBack.transform(_capProgress);
-    final Color base = AppColors.isLight ? _cafeCork : tube.colors.first;
-    final Color dark = Color.lerp(base, const Color(0xFF000000), 0.45)!;
-    final Color light = Color.lerp(base, const Color(0xFFFFFFFF), 0.45)!;
-    final double alpha = _capProgress.clamp(0.0, 1.0);
-    final double drop = (1.0 - t) * -16.0;
-    const double capH = 11.0;
-    final double plugW = size.x - 6.0;
-
-    canvas.save();
-    canvas.translate(0, drop);
-
-    // Plug sitting inside the mouth.
-    final plug = RRect.fromRectAndRadius(
-      Rect.fromLTWH((size.x - plugW) / 2, 0, plugW, 6.0),
-      const Radius.circular(1.5),
-    );
-    canvas.drawRRect(plug, Paint()..color = dark.withValues(alpha: alpha));
-
-    // Lid on top of the rim.
-    final lid = RRect.fromRectAndRadius(
-      Rect.fromLTRB(-3.5, -capH + 1.0, size.x + 3.5, 2.5),
-      const Radius.circular(4.0),
-    );
-    canvas.drawRRect(
-      lid,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          Offset(0, -capH + 1.0),
-          const Offset(0, 2.5),
-          [light.withValues(alpha: alpha), base.withValues(alpha: alpha), dark.withValues(alpha: alpha)],
-          [0.0, 0.45, 1.0],
-        ),
-    );
-    canvas.drawRRect(
-      lid,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = dark.withValues(alpha: alpha),
-    );
-    // Shine.
-    canvas.drawLine(
-      Offset(1.0, -capH + 4.0),
-      Offset(size.x * 0.45, -capH + 4.0),
-      Paint()
-        ..color = const Color(0xFFFFFFFF).withValues(alpha: 0.55 * alpha)
-        ..strokeWidth = 1.4
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-  }
-
-  void _renderRim(Canvas canvas) {
-    _rimPaint.color =
-        AppColors.isLight ? const Color(0xFFFFFBF3) : const Color(0xFF1F1F28);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),
-        const Radius.circular(2.5),
-      ),
-      _rimPaint,
-    );
-
-    final rimBorderPaint = _rimBorderPaint
-      ..color = isSelected
-          ? (AppColors.isLight ? _cafeSelected : const Color(0xFF00FFCC))
-          : isHintSource
-              ? const Color(0xFFFFB300)
-              : isHintTarget
-                  ? const Color(0xFF4CAF50)
-                  : (AppColors.isLight ? _cafeGlassBorder : const Color(0xFF383845))
-      ..strokeWidth = isSelected || isHintSource || isHintTarget
-          ? 1.5
-          : (AppColors.isLight ? 1.6 : 1.0);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(-2, -2.5, size.x + 2, 2.5),
-        const Radius.circular(2.5),
-      ),
-      rimBorderPaint,
-    );
   }
 
   void _renderHintArrow(Canvas canvas) {
@@ -983,11 +824,7 @@ class TubeComponent extends PositionComponent {
 
     for (int i = 0; i < maxSegmentsToDraw; i++) {
       Color color = visibleColors[i];
-      if (_frostProgress > 0.0) {
-        // Subtle frosted icy tint keeping underlying liquid colors vibrant
-        color = Color.alphaBlend(
-            const Color(0x38E0F7FA).withValues(alpha: (0x38 / 255) * _frostProgress), color);
-      } else if (isSuperHardModeEnabled && visibleColors.isNotEmpty) {
+      if (isSuperHardModeEnabled && visibleColors.isNotEmpty) {
         final Color topColor = visibleColors.last;
         int firstDifferentIndex = -1;
         for (int j = visibleColors.length - 1; j >= 0; j--) {
@@ -1027,22 +864,10 @@ class TubeComponent extends PositionComponent {
       path.lineTo(size.x, rightY);
 
       if (i == maxSegmentsToDraw - 1) {
-        if (isInstantPouringEnabled || AppColors.isLight) {
-          for (double x = size.x; x >= 0; x -= 2) {
-            final double t = x / size.x;
-            final double targetBaseY = leftY + (rightY - leftY) * t;
-            path.lineTo(x, targetBaseY);
-          }
-        } else {
-          final double amplitude = isSelected ? 3.5 : 2.0;
-          for (double x = size.x; x >= 0; x -= 2) {
-            final double t = x / size.x;
-            final double targetBaseY = leftY + (rightY - leftY) * t;
-            final double waveY = targetBaseY +
-                math.sin((x / size.x * 2.0 * math.pi) + (time * 5.0)) * amplitude +
-                math.cos((x / size.x * 4.0 * math.pi) - (time * 2.5)) * (amplitude * 0.4);
-            path.lineTo(x, waveY);
-          }
+        for (double x = size.x; x >= 0; x -= 2) {
+          final double t = x / size.x;
+          final double targetBaseY = leftY + (rightY - leftY) * t;
+          path.lineTo(x, targetBaseY);
         }
       } else {
         path.quadraticBezierTo(size.x / 2, topY + 3.5, 0, topY);
@@ -1063,14 +888,14 @@ class TubeComponent extends PositionComponent {
 
       canvas.drawPath(path, paint);
 
-      if (AppColors.isLight && i == maxSegmentsToDraw - 1) {
+      if (i == maxSegmentsToDraw - 1) {
         _renderLiquidSurface(canvas, color, leftY, rightY);
       }
     }
   }
 
   /// Top of the liquid seen from slightly above: an ellipse, tilted with the
-  /// slosh, so the liquid reads as a cylinder (Cafe theme).
+  /// slosh, so the liquid reads as a cylinder.
   void _renderLiquidSurface(Canvas canvas, Color color, double leftY, double rightY) {
     final double w = size.x;
     final double h = math.min(w * 0.3, 11.0);
@@ -1196,7 +1021,7 @@ class TubeComponent extends PositionComponent {
               ? const Color(0xFF4CAF50)
               : _cafeGlassBorder;
 
-  /// Mouth of the tube as a flat glass ring seen from above (Cafe theme).
+  /// Mouth of the tube as a flat glass ring seen from above.
   void _renderRim3d(Canvas canvas) {
     final double w = size.x;
     final Rect lip = Rect.fromCenter(center: Offset(w / 2, 0), width: w + 6.0, height: math.min(10.0, w * 0.3));
@@ -1240,7 +1065,7 @@ class TubeComponent extends PositionComponent {
     );
   }
 
-  /// Cylindrical cork that drops into a completed tube (Cafe theme).
+  /// Cylindrical cork that drops into a completed tube.
   void _renderCork3d(Canvas canvas) {
     final double t = Curves.easeOutBack.transform(_capProgress);
     final double alpha = _capProgress.clamp(0.0, 1.0);
@@ -1413,164 +1238,6 @@ class TubeComponent extends PositionComponent {
     }
   }
 
-  void _renderHighlights(Canvas canvas) {
-    final sheenPaint1 = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          Colors.white.withValues(alpha: 0.3),
-          Colors.white.withValues(alpha: 0.08),
-          Colors.white.withValues(alpha: 0),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(Rect.fromLTWH(3.5, 4, 8, size.y - 8));
-    canvas.drawRect(Rect.fromLTWH(3.5, 4, 8, size.y - 8), sheenPaint1);
-
-    final sheenPaint2 = Paint()..color = Colors.white.withValues(alpha: 0.08);
-    canvas.drawRect(Rect.fromLTWH(size.x - 5.5, 4, 2.5, size.y - 8), sheenPaint2);
-  }
-
-  void _renderIceFrostOverlay(Canvas outerCanvas) {
-    if (_frostPicture == null || _frostW != size.x || _frostH != size.y) {
-      _frostPicture?.dispose();
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder);
-      _paintIceFrostOverlay(canvas);
-      _frostPicture = recorder.endRecording();
-      _frostW = size.x;
-      _frostH = size.y;
-    }
-    outerCanvas.drawPicture(_frostPicture!);
-  }
-
-  void _paintIceFrostOverlay(Canvas canvas) {
-    // 1. Frosted ice glass depth gradient & specular sheen
-    final glassIcePaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          const Color(0x66E0F7FA),
-          const Color(0x2280DEEA),
-          const Color(0x88B2EBF2),
-          const Color(0x44E0F7FA),
-        ],
-        stops: const [0.0, 0.35, 0.7, 1.0],
-      ).createShader(Rect.fromLTWH(0, 0, size.x, size.y));
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.x, size.y), glassIcePaint);
-
-    // 2. Realistic Procedural Ice Crack Patterns
-    final crackPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..strokeCap = StrokeCap.round;
-
-    final crackGlowPaint = Paint()
-      ..color = const Color(0xFFE0F7FA).withValues(alpha: 0.7)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0);
-
-    final random = math.Random(bubbleSeed + 101);
-
-    for (int i = 0; i < 4; i++) {
-      final startX = random.nextDouble() * (size.x - 12) + 6;
-      final startY = random.nextDouble() * (size.y - 20) + 10;
-      final Path crackPath = Path()..moveTo(startX, startY);
-
-      double cx = startX;
-      double cy = startY;
-      int branches = random.nextInt(3) + 3;
-
-      for (int b = 0; b < branches; b++) {
-        final angle = (random.nextDouble() * math.pi * 2);
-        final len = random.nextDouble() * 12.0 + 8.0;
-        cx += math.cos(angle) * len;
-        cy += math.sin(angle) * len;
-        cx = cx.clamp(4.0, size.x - 4.0);
-        cy = cy.clamp(4.0, size.y - 4.0);
-        crackPath.lineTo(cx, cy);
-
-        // Sub-branch crack
-        if (random.nextBool()) {
-          final subAngle = angle + (random.nextBool() ? 0.6 : -0.6);
-          final subLen = len * 0.6;
-          final subX = (cx + math.cos(subAngle) * subLen).clamp(4.0, size.x - 4.0);
-          final subY = (cy + math.sin(subAngle) * subLen).clamp(4.0, size.y - 4.0);
-          crackPath.moveTo(cx, cy);
-          crackPath.lineTo(subX, subY);
-          crackPath.moveTo(cx, cy);
-        }
-      }
-
-      canvas.drawPath(crackPath, crackGlowPaint);
-      canvas.drawPath(crackPath, crackPaint);
-    }
-
-    // 3. Corner & Edge Ice Vignette (Frosted Rim Crystallization)
-    final vignettePaint = Paint()
-      ..shader = RadialGradient(
-        center: Alignment.center,
-        radius: 0.85,
-        colors: [
-          Colors.transparent,
-          const Color(0x40E0F7FA),
-          const Color(0xBA80DEEA),
-        ],
-        stops: const [0.55, 0.82, 1.0],
-      ).createShader(Rect.fromLTWH(0, 0, size.x, size.y));
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.x, size.y), vignettePaint);
-
-    // 4. Fine Frost Crystal Sparkles (Star/Hexagon Points)
-    final sparklePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85)
-      ..style = PaintingStyle.fill;
-
-    final glowSparklePaint = Paint()
-      ..color = const Color(0xFF80DEEA).withValues(alpha: 0.6)
-      ..style = PaintingStyle.fill
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
-
-    for (int i = 0; i < 7; i++) {
-      final sx = random.nextDouble() * (size.x - 10) + 5;
-      final sy = random.nextDouble() * (size.y - 14) + 7;
-      final radius = random.nextDouble() * 1.8 + 1.0;
-
-      canvas.drawCircle(Offset(sx, sy), radius + 1.5, glowSparklePaint);
-      canvas.drawCircle(Offset(sx, sy), radius, sparklePaint);
-
-      // Star cross flare
-      final Path flarePath = Path()
-        ..moveTo(sx - radius * 2.5, sy)
-        ..lineTo(sx + radius * 2.5, sy)
-        ..moveTo(sx, sy - radius * 2.5)
-        ..lineTo(sx, sy + radius * 2.5);
-      final flarePaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.7)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8;
-      canvas.drawPath(flarePath, flarePaint);
-    }
-
-    // 5. Elegant Frosted Glass Sheen Stripe
-    final sheenPath = Path()
-      ..moveTo(2, 0)
-      ..lineTo(size.x * 0.45, 0)
-      ..lineTo(0, size.y * 0.8)
-      ..close();
-    final sheenPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.white.withValues(alpha: 0.45),
-          Colors.white.withValues(alpha: 0.05),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.x, size.y));
-    canvas.drawPath(sheenPath, sheenPaint);
-  }
 }
 
 class ActivePourAnimation {

@@ -1,19 +1,9 @@
 {
   "appTitle": "워터 소트",
   "homeSubtitle": "아늑한 색깔 분류 게임",
-  "homeLevelPill": "레벨 {level}",
-  "@homeLevelPill": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "startGame": "게임 시작",
   "continueGame": "이어하기",
   "gameModes": "게임 모드",
-  "customization": "꾸미기",
-  "howToPlay": "게임 방법",
   "settings": "설정",
   "gameModesTitle": "게임 모드",
   "selectLevel": "레벨 선택",
@@ -30,24 +20,6 @@
   "editProfileTitle": "프로필 편집",
   "saveChanges": "변경 사항 저장",
   "levelsTitle": "레벨",
-  "howToPlayTitle": "게임 방법",
-  "howToPlayStep": "{stepNumber}단계",
-  "@howToPlayStep": {
-    "placeholders": {
-      "stepNumber": {
-        "type": "int"
-      }
-    }
-  },
-  "howToPlayStep1Title": "병 선택하기",
-  "howToPlayStep1Desc": "병\u2060을 탭\u2060하\u2060면 선\u2060택\u2060됩\u2060니\u2060다. 선\u2060택\u2060된 병\u2060은 위\u2060로 떠\u2060오\u2060르\u2060며 빛\u2060납\u2060니\u2060다.",
-  "howToPlayStep2Title": "같은 색에 붓기",
-  "howToPlayStep2Desc": "다\u2060른 병\u2060을 탭\u2060하\u2060면 물\u2060을 붓\u2060습\u2060니\u2060다. 같\u2060은 색 위\u2060나 빈 병\u2060에\u2060만 부\u2060을 수 있\u2060어\u2060요.",
-  "howToPlayStep3Title": "모든 색 분류하기",
-  "howToPlayStep3Desc": "병\u2060마\u2060다 한 가\u2060지 색\u2060만 담\u2060기\u2060도\u2060록 물\u2060을 모\u2060두 정\u2060리\u2060하\u2060세\u2060요.",
-  "howToPlayStep4Title": "누구나 쉽게",
-  "howToPlayStep4Desc": "물 칸\u2060마\u2060다 있\u2060는 기\u2060호\u2060를 보\u2060면 눈\u2060이 피\u2060로\u2060하\u2060지 않\u2060게 색\u2060을 쉽\u2060게 맞\u2060출 수 있\u2060어\u2060요.",
-  "gotIt": "알겠어요!",
   "multiplayerTitle": "멀티플레이",
   "createRoom": "방 만들기",
   "diffEasy": "쉬움",
@@ -197,80 +169,6 @@
   "extraTubesResetSuccess": "추\u2060가 빈 병\u2060을 5\u2060개\u2060로 채\u2060웠\u2060어\u2060요.",
   "actionResetAllProgressTitle": "전체 진행 상황 초기화",
   "actionResetAllProgressDesc": "푼 레\u2060벨 기\u2060록, 별, 저\u2060장\u2060된 상\u2060태\u2060를 모\u2060두 지\u2060웁\u2060니\u2060다.",
-  "themeCafe": "카페",
-  "themeMidnight": "한밤",
-  "themeCyberpunk": "사이버펑크",
-  "themeForest": "숲",
-  "themeSpace": "우주",
-  "themeRetro": "레트로",
-  "themeSunset": "노을",
-  "themeNeon": "네온",
-  "themeOcean": "바다",
-  "themeVolcano": "화산",
-  "themeAurora": "오로라",
-  "themeLavender": "라벤더",
-  "themeDesert": "사막",
-  "themeGlitch": "글리치",
-  "themeSakura": "벚꽃",
-  "themeMonochrome": "흑백",
-  "themeAquamarine": "아쿠아마린",
-  "themeSolar": "태양",
-  "customizationTitle": "꾸미기",
-  "themePalettesTitle": "테마 팔레트",
-  "customizeLiquidColorsTitle": "물 색깔 바꾸기",
-  "jsonUpper": "JSON",
-  "liquidColorsResetSuccess": "물 색\u2060깔\u2060을 기\u2060본\u2060값\u2060으\u2060로 되\u2060돌\u2060렸\u2060어\u2060요.",
-  "resetAllUpper": "모두 초기화",
-  "visualsTitle": "화면",
-  "frostSolvedTubesTitle": "완성된 병 얼리기",
-  "frostSolvedTubesDesc": "완\u2060성\u2060된 병\u2060에 얼\u2060음 유\u2060리 효\u2060과\u2060를 씌\u2060워 남\u2060은 병\u2060에 집\u2060중\u2060하\u2060기 쉽\u2060게 합\u2060니\u2060다.",
-  "tubeThicknessTitle": "병 굵기",
-  "tubeThicknessDesc": "화\u2060면\u2060에 보\u2060이\u2060는 병\u2060의 굵\u2060기\u2060를 고\u2060르\u2060세\u2060요.",
-  "tubeThicknessSlim": "얇게",
-  "tubeThicknessMedium": "보통",
-  "tubeThicknessWide": "굵게",
-  "tubeThicknessAdaptive": "자동",
-  "customBackgroundTitle": "배경 이미지 직접 설정",
-  "customBackgroundDesc": "기\u2060기\u2060에 있\u2060는 이\u2060미\u2060지\u2060를 게\u2060임 배\u2060경\u2060으\u2060로 설\u2060정\u2060합\u2060니\u2060다.",
-  "customBackgroundSetSuccess": "배\u2060경 이\u2060미\u2060지\u2060를 설\u2060정\u2060했\u2060어\u2060요.",
-  "changeImage": "이미지 변경",
-  "setBackgroundImage": "배경 이미지 설정",
-  "customBackgroundRemovedSuccess": "배\u2060경 이\u2060미\u2060지\u2060를 지\u2060웠\u2060어\u2060요.",
-  "customizeColorTitle": "색 바꾸기",
-  "hexNumber": "HEX #",
-  "iconColorTitle": "아이콘 색",
-  "whiteUpper": "흰색",
-  "blackUpper": "검은색",
-  "hslAdjustmentTitle": "HSL 조정",
-  "palettePresetsTitle": "팔레트 프리셋",
-  "defaultUpper": "기본값",
-  "applyUpper": "적용",
-  "themeJsonTitle": "테마 JSON",
-  "themeJsonCopiedSuccess": "테\u2060마 JSON을 클\u2060립\u2060보\u2060드\u2060에 복\u2060사\u2060했\u2060어\u2060요.",
-  "themeJsonDesc": "물 색\u2060깔 16개\u2060를 HEX 코\u2060드 JSON 배\u2060열\u2060로 복\u2060사, 붙\u2060여\u2060넣\u2060기, 편\u2060집\u2060할 수 있\u2060어\u2060요.",
-  "jsonMustBe16Hex": "JSON은 HEX 색 16개\u2060로 된 목\u2060록\u2060이\u2060어\u2060야 해\u2060요.",
-  "jsonItemMustBeHex": "모\u2060든 색 항\u2060목\u2060은 HEX 문\u2060자\u2060열\u2060이\u2060어\u2060야 해\u2060요.",
-  "themeAppliedSuccess": "테\u2060마\u2060를 적\u2060용\u2060했\u2060어\u2060요.",
-  "invalidJsonSyntax": "JSON 문\u2060법\u2060이 올\u2060바\u2060르\u2060지 않\u2060아\u2060요.",
-  "mustContainExactColors": "색\u2060이 정\u2060확\u2060히 {count}개\u2060여\u2060야 해\u2060요 (현\u2060재 {found}개).",
-  "@mustContainExactColors": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "found": {
-        "type": "int"
-      }
-    }
-  },
-  "invalidHexColor": "잘못된 HEX 색: {item}",
-  "@invalidHexColor": {
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
   "sectionLanguage": "언어",
   "settingLanguageTitle": "언어",
   "settingLanguageDesc": "앱 언\u2060어\u2060를 고\u2060르\u2060거\u2060나 시\u2060스\u2060템 언\u2060어\u2060를 따\u2060르\u2060세\u2060요.",
@@ -280,11 +178,9 @@
   "localeEn": "English",
   "localeDe": "Deutsch",
   "localeKo": "한국어",
-  "themeChristmas": "크리스마스",
   "holidayModeTitle": "연말 모드",
   "holidayModeDesc": "겨\u2060울 축\u2060제 배\u2060경, 눈 내\u2060리\u2060는 효\u2060과\u2060와 연\u2060말 분\u2060위\u2060기 효\u2060과.",
   "holidayGreeting": "즐거운 연말 보내세요",
-  "holidayBackgroundsTitle": "연말 배경",
   "holidayDialogTitle": "즐거운 연말 보내세요!",
   "holidayDialogMessage": "행\u2060복\u2060한 연\u2060말 되\u2060세\u2060요! 겨\u2060울 풍\u2060경\u2060과 눈\u2060이 내\u2060리\u2060는 새 연\u2060말 테\u2060마\u2060를 사\u2060용\u2060해 보\u2060세\u2060요.",
   "holidayDialogTryBtn": "연말 모드 사용하기",

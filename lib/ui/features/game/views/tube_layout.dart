@@ -66,8 +66,6 @@ TubeLayout computeTubeLayout({
   required int tubeCount,
   required int capacity,
   required int colorCount,
-  required String tubeSize,
-  required bool isLight,
   int extraTubes = 0,
   int reservedSlots = 0,
 }) {
@@ -80,8 +78,6 @@ TubeLayout computeTubeLayout({
         height: height,
         capacity: capacity,
         colorCount: colorCount,
-        tubeSize: tubeSize,
-        isLight: isLight,
       );
 
   final base = fit([for (final r in _candidateRowCounts(own, capacity)) _evenRows(own, r)]);
@@ -153,8 +149,6 @@ TubeLayout _fit({
   required double height,
   required int capacity,
   required int colorCount,
-  required String tubeSize,
-  required bool isLight,
 }) {
   final double containerWidth = width;
   final double containerHeight = height;
@@ -167,44 +161,25 @@ TubeLayout _fit({
   final double minAspectRatio;
   final double maxAllowedWidth;
 
-  switch (tubeSize) {
-    case 'slim':
-      targetAspectRatio = 4.4;
-      minAspectRatio = 3.6;
-      maxAllowedWidth = 44.0;
-      break;
-    case 'medium':
-      targetAspectRatio = 3.4;
-      minAspectRatio = 2.9;
-      maxAllowedWidth = 54.0;
-      break;
-    case 'wide':
-      targetAspectRatio = 2.6;
-      minAspectRatio = 2.2;
-      maxAllowedWidth = 68.0;
-      break;
-    case 'adaptive':
-    default:
-      if (capacity >= 6) {
-        // Six cells: let the tube grow wider (and so taller) when there is
-        // room, so each cell stays tall enough to tap (issue #56).
-        targetAspectRatio = 4.4;
-        minAspectRatio = 3.6;
-        maxAllowedWidth = 50.0;
-      } else if (colorCount >= 10) {
-        targetAspectRatio = 4.4;
-        minAspectRatio = 3.6;
-        maxAllowedWidth = 44.0;
-      } else if (capacity == 5 || colorCount >= 6) {
-        targetAspectRatio = 3.6;
-        minAspectRatio = 3.0;
-        maxAllowedWidth = 52.0;
-      } else {
-        targetAspectRatio = 2.8;
-        minAspectRatio = 2.3;
-        maxAllowedWidth = 64.0;
-      }
-      break;
+  // Tube proportions follow the level's size (#75 removed the manual choice).
+  if (capacity >= 6) {
+    // Six cells: let the tube grow wider (and so taller) when there is
+    // room, so each cell stays tall enough to tap (issue #56).
+    targetAspectRatio = 4.4;
+    minAspectRatio = 3.6;
+    maxAllowedWidth = 50.0;
+  } else if (colorCount >= 10) {
+    targetAspectRatio = 4.4;
+    minAspectRatio = 3.6;
+    maxAllowedWidth = 44.0;
+  } else if (capacity == 5 || colorCount >= 6) {
+    targetAspectRatio = 3.6;
+    minAspectRatio = 3.0;
+    maxAllowedWidth = 52.0;
+  } else {
+    targetAspectRatio = 2.8;
+    minAspectRatio = 2.3;
+    maxAllowedWidth = 64.0;
   }
 
   List<int> bestRowCounts = candidates.first;
@@ -224,10 +199,8 @@ TubeLayout _fit({
 
     final double minSpacingX = (maxCols >= 5 || containerWidth < 360) ? 6.0 : 8.0;
     final double maxSpacingX = maxCols <= 3 ? 24.0 : 18.0;
-    // Cafe: extra room between shelves so a lifted tube clears the row above.
-    final double spacingY = isLight
-        ? ((r >= 4 || containerHeight < 600) ? 16.0 : 26.0)
-        : ((r >= 4 || containerHeight < 600) ? 8.0 : 12.0);
+    // Extra room between shelves so a lifted tube clears the row above.
+    final double spacingY = (r >= 4 || containerHeight < 600) ? 16.0 : 26.0;
 
     // Few columns: let tubes grow so small levels don't float in empty space.
     final double widthBoost = maxCols <= 3 ? 1.3 : (maxCols == 4 ? 1.15 : 1.0);
