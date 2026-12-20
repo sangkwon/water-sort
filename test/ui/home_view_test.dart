@@ -119,7 +119,6 @@ void main() {
     await tester.pump();
     expect(repo.getRandomCapacity(), 6);
 
-    await tester.ensureVisible(find.byKey(const Key('home_random_start_button')));
     await tester.tap(find.byKey(const Key('home_random_start_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -312,7 +311,6 @@ void main() {
     await pumpApp(tester);
     expect(badgeText('2'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('home_random_start_button')));
     await tester.tap(find.byKey(const Key('home_random_start_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

@@ -170,12 +170,22 @@ class _HomeViewState extends ConsumerState<HomeView> {
             SafeArea(
               child: LayoutBuilder(
                 builder: (context, viewport) {
-                  // Tall screens fit everything with the bottle picture;
-                  // short ones drop it and scroll if still needed (#81).
-                  final showBottles = viewport.maxHeight >= 760;
-                  return SingleChildScrollView(
+                  // Home never scrolls (#81). Short screens drop the bottle
+                  // picture; if it still does not fit, everything is scaled
+                  // down a little instead.
+                  final textScale = MediaQuery.textScalerOf(context).scale(1);
+                  final showBottles = viewport.maxHeight >=
+                      _heightWithoutBottles(state, textScale, viewport.maxWidth) +
+                          _bottlesHeight;
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topCenter,
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                      constraints: BoxConstraints(
+                        minHeight: viewport.maxHeight,
+                        minWidth: viewport.maxWidth,
+                        maxWidth: viewport.maxWidth,
+                      ),
                       child: IntrinsicHeight(
                         child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -364,7 +374,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
         const SizedBox(height: 8),
         const SizedBox(
           width: 160,
-          height: 88,
+          height: _bottlesHeight - 8,
           child: CustomPaint(painter: CafeBottlesPainter()),
         ),
       ],
@@ -406,6 +416,19 @@ class _HomeViewState extends ConsumerState<HomeView> {
       const SizedBox(height: 12),
       _multiplayerSection(l10n),
     ];
+  }
+
+  static const double _bottlesHeight = 96;
+
+  /// Rough height of home without the bottle picture, measured in tests at
+  /// 320-411dp and device font x1.0-1.6 (#81). Only decides whether the
+  /// picture fits; FittedBox keeps the screen from overflowing if it is off.
+  double _heightWithoutBottles(HomeViewModelState state, double textScale, double width) {
+    // Narrow screens wrap the difficulty chips onto two lines.
+    var h = (width < 380 ? 740 : 700) + (textScale - 1.15) * 340;
+    if (_continueTarget(state).isSaved) h += 78;
+    if (state.isHolidayModeEnabled) h += 32;
+    return h;
   }
 
   static const _orange = Color(0xFFF5A33C);
@@ -1164,9 +1187,11 @@ class CafeLevelBadge extends StatelessWidget {
         ],
       ),
       alignment: Alignment.center,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      // Fixed-size circle: large device fonts would overflow it.
+      child: MediaQuery.withNoTextScaling(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           Text(
             isRandom ? 'RANDOM' : 'LEVEL',
             style: const TextStyle(
@@ -1194,6 +1219,7 @@ class CafeLevelBadge extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }
