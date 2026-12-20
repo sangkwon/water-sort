@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'user_progress_adapter.dart';
@@ -236,6 +237,53 @@ class HiveService {
     await _settingsBox.delete('${profileId}_saved_level_state');
   }
 
+  /// The unfinished daily puzzle (#76). Kept apart from the Continue slot so
+  /// opening the daily puzzle never discards a level in progress.
+  Map<dynamic, dynamic>? getDailySavedState() {
+    final profileId = _getActiveProfileIdSync();
+    final raw = _settingsBox.get('${profileId}_daily_state');
+    if (raw is Map) {
+      return Map<dynamic, dynamic>.from(raw);
+    }
+    return null;
+  }
+
+  Future<void> saveDailyState(Map<dynamic, dynamic> stateMap) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_daily_state', stateMap);
+  }
+
+  Future<void> clearDailyState() async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.delete('${profileId}_daily_state');
+  }
+
+  /// First completion of each day's puzzle, by YYYYMMDD key (#76).
+  Map<int, DailyRecord> getDailyRecords() {
+    final profileId = _getActiveProfileIdSync();
+    return _parseDailyRecords(_settingsBox.get('${profileId}_daily_records'));
+  }
+
+  Future<void> saveDailyRecord(int dateKey, DailyRecord record) async {
+    final profileId = _getActiveProfileIdSync();
+    final raw = _settingsBox.get('${profileId}_daily_records');
+    final map = raw is Map ? Map<dynamic, dynamic>.from(raw) : <dynamic, dynamic>{};
+    map[dateKey] = record.toMap();
+    await _settingsBox.put('${profileId}_daily_records', map);
+  }
+
+  static Map<int, DailyRecord> _parseDailyRecords(Object? raw) {
+    final result = <int, DailyRecord>{};
+    if (raw is Map) {
+      raw.forEach((k, v) {
+        final key = int.tryParse(k.toString());
+        final record = DailyRecord.fromMap(v);
+        if (key != null && record != null) result[key] = record;
+      });
+    }
+    return result;
+  }
+
   Map<dynamic, dynamic> getAllLevelStars() {
     final profileId = _getActiveProfileIdSync();
     final raw = _settingsBox.get('${profileId}_level_stars');
@@ -371,6 +419,10 @@ class HiveService {
           'totalMoves': progress.totalMoves,
         },
         'stars': stars,
+        'daily_records': {
+          for (final e in _parseDailyRecords(_settingsBox.get('${profile.id}_daily_records')).entries)
+            e.key.toString(): e.value.toMap(),
+        },
         'settings': {
           'super_hard_mode': _settingsBox.get('${profile.id}_super_hard_mode'),
           'blur_solved_tubes': _settingsBox.get('${profile.id}_blur_solved_tubes'),
@@ -441,6 +493,14 @@ class HiveService {
           }
         });
         await _settingsBox.put('${id}_level_stars', stars);
+      }
+
+      final dailyMap = item['daily_records'];
+      if (dailyMap is Map) {
+        final records = <dynamic, dynamic>{
+          for (final e in _parseDailyRecords(dailyMap).entries) e.key: e.value.toMap(),
+        };
+        await _settingsBox.put('${id}_daily_records', records);
       }
 
       final settMap = item['settings'];

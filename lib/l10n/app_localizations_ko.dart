@@ -639,4 +639,79 @@ class AppLocalizationsKo extends AppLocalizations {
   String licenseNoticeMessage(String sourceUrl, String licenseUrl) {
     return '이 프⁠로⁠그⁠램⁠은 자⁠유 소⁠프⁠트⁠웨⁠어⁠입⁠니⁠다. 자⁠유 소⁠프⁠트⁠웨⁠어 재⁠단⁠이 공⁠표⁠한 GNU 일⁠반 공⁠중 사⁠용 허⁠가⁠서(GPL) 버⁠전 3의 조⁠건⁠에 따⁠라 재⁠배⁠포⁠하⁠거⁠나 수⁠정⁠할 수 있⁠습⁠니⁠다.\n\n이 프⁠로⁠그⁠램⁠은 유⁠용⁠하⁠게 쓰⁠이⁠기⁠를 바⁠라⁠며 배⁠포⁠되⁠지⁠만, 상⁠품⁠성⁠이⁠나 특⁠정 목⁠적 적⁠합⁠성⁠에 대⁠한 묵⁠시⁠적 보⁠증⁠을 포⁠함⁠하⁠여 어⁠떠⁠한 보⁠증⁠도 제⁠공⁠하⁠지 않⁠습⁠니⁠다. 자⁠세⁠한 내⁠용⁠은 GNU 일⁠반 공⁠중 사⁠용 허⁠가⁠서⁠를 참⁠고⁠하⁠세⁠요.\n\n소⁠스 코⁠드: $sourceUrl\n라⁠이⁠선⁠스 전⁠문: $licenseUrl';
   }
+
+  @override
+  String get dailyPuzzle => '오늘의 퍼즐';
+
+  @override
+  String dailyDateTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return '오늘의 퍼즐 · $dateString';
+  }
+
+  @override
+  String get dailyPlay => '풀기';
+
+  @override
+  String get dailyContinue => '이어서 풀기';
+
+  @override
+  String get dailyReplay => '다시 풀기';
+
+  @override
+  String dailyStreak(int count) {
+    return '$count일 연속';
+  }
+
+  @override
+  String dailyStreakNext(int count) {
+    return '오늘 풀면 $count일 연속';
+  }
+
+  @override
+  String get dailyStreakStart => '오늘부터 연속 기록 시작!';
+
+  @override
+  String dailyStreakBest(int count) {
+    return '최고 $count일';
+  }
+
+  @override
+  String get dailyNewRecord => '새 기록!';
+
+  @override
+  String get dailyComplete => '오늘의 퍼즐 완료!';
+
+  @override
+  String dailyCompleteDesc(int moveCount) {
+    return '$moveCount번 만⁠에 풀⁠었⁠어⁠요.';
+  }
+
+  @override
+  String dailyReplayDesc(int moveCount) {
+    return '$moveCount번 만⁠에 다⁠시 풀⁠었⁠어⁠요. 오⁠늘 기⁠록⁠은 처⁠음 푼 기⁠록⁠으⁠로 남⁠아⁠요.';
+  }
+
+  @override
+  String dailyDoneSummary(int moves) {
+    return '$moves번 만에 완료';
+  }
+
+  @override
+  String dailyNextIn(String time) {
+    return '다음 퍼즐까지 $time';
+  }
+
+  @override
+  String get dailyCopyResult => '결과 복사';
+
+  @override
+  String get dailyCopied => '결과를 복사했어요.';
+
+  @override
+  String dailyShareText(String date, String stars, int moves, int streak) {
+    return 'Water Sort 오늘의 퍼즐 $date $stars $moves번 🔥$streak';
+  }
 }

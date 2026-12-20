@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/repositories/progress_repository.dart';
+import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
@@ -47,6 +48,20 @@ class BlockedTapEvent {
   final int tubeIndex;
 }
 
+/// The outcome of finishing a daily puzzle, for the complete dialog (#76).
+@immutable
+class DailyCompletion {
+  const DailyCompletion({required this.summary, required this.isFirstClear, required this.isNewBest});
+
+  final DailySummary summary;
+
+  /// This completion was the day's first (a replay doesn't change the record).
+  final bool isFirstClear;
+
+  /// The streak just beat the previous best.
+  final bool isNewBest;
+}
+
 @immutable
 class GameViewModelState {
   const GameViewModelState({
@@ -67,6 +82,8 @@ class GameViewModelState {
     this.randomSeed,
     this.randomColorCount,
     this.randomCapacity,
+    this.dailyDate,
+    this.dailyResult,
     this.moveHistory = const [],
     this.isProgressSaved = false,
     this.isSuperHardModeEnabled = false,
@@ -115,6 +132,15 @@ class GameViewModelState {
   final int? randomSeed;
   final int? randomColorCount;
   final int? randomCapacity;
+
+  /// YYYYMMDD of the daily puzzle being played (#76); null in other modes.
+  /// A daily game is also a random-mode game with that date as its seed.
+  final int? dailyDate;
+
+  /// Set once a daily puzzle is completed and recorded.
+  final DailyCompletion? dailyResult;
+
+  bool get isDailyMode => dailyDate != null;
   final List<MoveSnapshot> moveHistory;
   final bool isProgressSaved;
   final bool isSuperHardModeEnabled;
@@ -152,6 +178,8 @@ class GameViewModelState {
     int? randomSeed,
     int? randomColorCount,
     int? randomCapacity,
+    int? dailyDate,
+    DailyCompletion? Function()? dailyResult,
     List<MoveSnapshot>? moveHistory,
     bool? isProgressSaved,
     bool? isSuperHardModeEnabled,
@@ -187,6 +215,8 @@ class GameViewModelState {
       randomSeed: randomSeed ?? this.randomSeed,
       randomColorCount: randomColorCount ?? this.randomColorCount,
       randomCapacity: randomCapacity ?? this.randomCapacity,
+      dailyDate: dailyDate ?? this.dailyDate,
+      dailyResult: dailyResult != null ? dailyResult() : this.dailyResult,
       moveHistory: moveHistory ?? this.moveHistory,
       isProgressSaved: isProgressSaved ?? this.isProgressSaved,
       isSuperHardModeEnabled: isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
@@ -493,6 +523,93 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     }
   }
 
+  /// Opens the daily puzzle of [dateKey] (#76), resuming its own save slot.
+  Future<void> loadDailyPuzzle(int dateKey) async {
+    await _loadDailyPuzzle(dateKey);
+    refreshExtraTubeCharges();
+  }
+
+  Future<void> _loadDailyPuzzle(int dateKey) async {
+    final puzzle = DailyPuzzle.forKey(dateKey);
+    final isHintHelper = _progressRepository.isHintHelperEnabled();
+    final isSolvabilityIndicator =
+        isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
+    GameViewModelState base() => GameViewModelState(
+          isRandomMode: true,
+          randomDifficulty: puzzle.difficulty,
+          randomSeed: puzzle.seed,
+          randomColorCount: puzzle.colorCount,
+          randomCapacity: puzzle.capacity,
+          dailyDate: dateKey,
+          isSuperHardModeEnabled: _progressRepository.isSuperHardModeEnabled(),
+          isBlurSolvedTubesEnabled: _progressRepository.isBlurSolvedTubesEnabled(),
+          isInstantPouringEnabled: _progressRepository.isInstantPouringEnabled(),
+          isHintHelperEnabled: isHintHelper,
+          isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
+          isUndoDecrementsMovesEnabled: _progressRepository.isUndoDecrementsMovesEnabled(),
+          isSoundEffectsEnabled: _progressRepository.isSoundEffectsEnabled(),
+          tubeSize: _progressRepository.getTubeSize(),
+          customBackgroundImagePath: _progressRepository.getCustomBackgroundImagePath(),
+          isHolidayModeEnabled: _progressRepository.isHolidayModeEnabled(),
+        );
+    state = base().copyWith(isLoading: true);
+
+    try {
+      final saved = _progressRepository.getDailySavedState();
+      if (saved != null && saved['dailyDate'] == dateKey && saved['tubes'] is List) {
+        final level = GameLevel(
+          levelNumber: -1,
+          tubes: _tubesFrom(saved['tubes'] as List),
+          optimalMoves: saved['optimalMoves'] as int? ?? 10,
+        );
+        state = base().copyWith(
+          level: level,
+          moveCount: saved['moveCount'] as int? ?? 0,
+          moveHistory: _historyFrom(saved['moveHistory'] as List? ?? const []),
+          extraTubesAdded: saved['extraTubesAdded'] as int? ?? 0,
+          isStuck: isSolvabilityIndicator ? isLevelStuck(level) : false,
+        );
+        return;
+      }
+      // A save of another day is stale: the daily slot holds one day only.
+      if (saved != null) _progressRepository.clearDailyState();
+
+      final level = _levelGenerator.generateRandom(
+        colorCount: puzzle.colorCount,
+        seed: puzzle.seed,
+        capacity: puzzle.capacity,
+      );
+      state = base().copyWith(level: level);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: 'Failed to load daily puzzle: $e');
+    }
+  }
+
+  static List<Tube> _tubesFrom(List raw) => raw.map((t) {
+        final tMap = Map<dynamic, dynamic>.from(t as Map);
+        return Tube(
+          colors: (tMap['colors'] as List).map((c) => Color(c as int)).toList(),
+          capacity: tMap['capacity'] as int,
+        );
+      }).toList();
+
+  static List<MoveSnapshot> _historyFrom(List raw) => raw.map((h) {
+        final hMap = Map<dynamic, dynamic>.from(h as Map);
+        return MoveSnapshot(
+          tubes: _tubesFrom(hMap['tubes'] as List),
+          moveCount: hMap['moveCount'] as int,
+        );
+      }).toList();
+
+  /// Clears the save slot of the current mode.
+  void _clearSavedState() {
+    if (state.isDailyMode) {
+      _progressRepository.clearDailyState();
+    } else {
+      _progressRepository.clearActiveLevelState();
+    }
+  }
+
   bool isValidPour(int fromIndex, int toIndex) {
     if (state.level == null) return false;
     if (fromIndex == toIndex) return false;
@@ -646,8 +763,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     Future<void> completeLevel() async {
       if (state.level == null || !state.isComplete || state.isProgressSaved) return;
       state = state.copyWith(isProgressSaved: true);
-      _progressRepository.clearActiveLevelState();
+      _clearSavedState();
       final filledStars = state.level!.calculateStars(state.moveCount);
+      if (state.isDailyMode) {
+        await _completeDaily(filledStars);
+        return;
+      }
       await _progressRepository.saveLevelStars(state.level!.levelNumber, filledStars);
       if (state.isRandomMode) {
         await _progressRepository.addRandomLevelMoves(state.moveCount);
@@ -656,12 +777,33 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       }
     }
 
+    Future<void> _completeDaily(int stars) async {
+      final dateKey = state.dailyDate!;
+      final bestBefore = _progressRepository.getDailySummary().bestStreak;
+      final isFirst = await _progressRepository.recordDailyCompletion(
+        dateKey,
+        moves: state.moveCount,
+        stars: stars,
+      );
+      await _progressRepository.addRandomLevelMoves(state.moveCount);
+      final summary = _progressRepository.getDailySummary();
+      state = state.copyWith(
+        dailyResult: () => DailyCompletion(
+          summary: summary,
+          isFirstClear: isFirst,
+          isNewBest: isFirst && summary.bestStreak > bestBefore && summary.streak == summary.bestStreak,
+        ),
+      );
+    }
+
     void resetLevel() {
       _solveGeneration++;
       _cachedSolution = null;
-      _progressRepository.clearActiveLevelState();
+      _clearSavedState();
       if (state.level != null) {
-        if (state.isRandomMode) {
+        if (state.isDailyMode) {
+          loadDailyPuzzle(state.dailyDate!);
+        } else if (state.isRandomMode) {
           loadRandomLevel(
             state.randomDifficulty ?? 'Easy',
             colorCount: state.randomColorCount,
@@ -752,7 +894,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
   void _saveCurrentState() {
     if (state.level == null || state.isComplete) {
-      _progressRepository.clearActiveLevelState();
+      _clearSavedState();
       return;
     }
     final level = state.level!;
@@ -763,6 +905,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'randomSeed': state.randomSeed,
       'randomColorCount': state.randomColorCount,
       'randomCapacity': state.randomCapacity,
+      if (state.isDailyMode) 'dailyDate': state.dailyDate,
       'moveCount': state.moveCount,
       'optimalMoves': level.optimalMoves,
       'extraTubesAdded': state.extraTubesAdded,
@@ -778,7 +921,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         }).toList(),
       }).toList(),
     };
-    _progressRepository.saveActiveLevelState(stateMap);
+    if (state.isDailyMode) {
+      _progressRepository.saveDailyState(stateMap);
+    } else {
+      _progressRepository.saveActiveLevelState(stateMap);
+    }
   }
 
   int _solveGeneration = 0;
