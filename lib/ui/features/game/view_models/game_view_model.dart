@@ -271,7 +271,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   GameViewModel({
     required this._progressRepository,
     required this._levelGenerator,
-    this.idleHintDelay = const Duration(seconds: 5),
+    this.idleHintDelay = const Duration(seconds: 10),
   }) : super(const GameViewModelState()) {
     addListener(_onStateForIdleHint, fireImmediately: false);
   }
@@ -298,15 +298,21 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     _idleHintTimer = Timer(idleHintDelay, _showIdleHint);
   }
 
-  /// Points at the tube to pick up next, without showing where it goes.
+  /// Picks up the next tube to move for the player, as if they had tapped it:
+  /// their next tap on another tube pours into it. Where to pour isn't shown.
   Future<void> _showIdleHint() async {
     _idleHintTimer = null;
     if (!state.isIdleHintEnabled || state.isComplete || state.isSolving) return;
-    if (state.selectedTubeIndex != null || state.hintFromIndex != null) return;
+    if (state.selectedTubeIndex != null) return;
     final move = await _nextSolverMove();
     if (!mounted || move == null) return;
-    if (state.selectedTubeIndex != null || state.hintFromIndex != null || state.isComplete) return;
-    state = state.copyWith(hintFromIndex: () => move.fromIndex, hintToIndex: () => null);
+    if (state.selectedTubeIndex != null || state.isComplete) return;
+    HapticFeedback.lightImpact();
+    state = state.copyWith(
+      selectedTubeIndex: () => move.fromIndex,
+      hintFromIndex: () => null,
+      hintToIndex: () => null,
+    );
   }
 
   @override

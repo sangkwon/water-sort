@@ -670,7 +670,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingIdleHintDesc.
   ///
   /// In en, this message translates to:
-  /// **'After 5 seconds without a move, highlight a tube to pick up. It doesn\'t show where to pour.'**
+  /// **'After 10 seconds without a move, a tube is picked up for you. Tap where to pour it.'**
   String get settingIdleHintDesc;
 
   /// No description provided for @settingSuperHardTitle.

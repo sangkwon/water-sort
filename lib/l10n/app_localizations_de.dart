@@ -332,7 +332,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingIdleHintDesc =>
-      'Zeigt nach 5 Sekunden ohne Zug ein Glas, das du nehmen kannst – aber nicht, wohin du gießt.';
+      'Nimmt nach 10 Sekunden ohne Zug ein Glas für dich auf. Wohin du gießt, entscheidest du.';
 
   @override
   String get settingSuperHardTitle => 'Super-schwerer Schwierigkeitsgrad';

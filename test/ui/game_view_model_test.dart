@@ -411,45 +411,59 @@ void main() {
       await idleVm.loadLevel(1);
     }
 
-    Future<void> waitForHint() async {
-      for (int i = 0; i < 100 && idleVm.state.hintFromIndex == null; i++) {
+    Future<void> waitForPick() async {
+      for (int i = 0; i < 100 && idleVm.state.selectedTubeIndex == null; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));
       }
     }
 
-    test('after a pause, shows the tube to pick up but not where to pour', () async {
+    test('defaults to 10 seconds', () {
+      expect(vm.idleHintDelay, const Duration(seconds: 10));
+    });
+
+    test('after a pause, picks up the tube to move without showing where to pour', () async {
       await open();
-      expect(idleVm.state.hintFromIndex, isNull);
-      await waitForHint();
-      expect(idleVm.state.hintFromIndex, isNotNull);
-      expect(idleVm.state.hintToIndex, isNull);
       expect(idleVm.state.selectedTubeIndex, isNull);
+      await waitForPick();
+      expect(idleVm.state.selectedTubeIndex, isNotNull);
+      expect(idleVm.state.hintToIndex, isNull);
     });
 
-    test('does not show while a tube is picked up', () async {
+    test('the next tap on another tube pours into it', () async {
       await open();
-      idleVm.selectTube(0);
+      await waitForPick();
+      final from = idleVm.state.selectedTubeIndex!;
+      final to = [0, 1, 2].firstWhere((i) => i != from && idleVm.isValidPour(from, i));
+      final before = idleVm.state.moveCount;
+      idleVm.selectTube(to);
+      expect(idleVm.state.moveCount, before + 1);
+      expect(idleVm.state.lastPour?.fromIndex, from);
+      expect(idleVm.state.lastPour?.toIndex, to);
+    });
+
+    test('does not pick while the player holds a tube', () async {
+      await open();
+      idleVm.selectTube(1);
       await Future<void>.delayed(const Duration(milliseconds: 400));
-      expect(idleVm.state.hintFromIndex, isNull);
+      expect(idleVm.state.selectedTubeIndex, 1);
     });
 
-    test('tapping clears it and the countdown starts again', () async {
+    test('putting it back down starts the countdown again', () async {
       await open();
-      await waitForHint();
-      final from = idleVm.state.hintFromIndex!;
+      await waitForPick();
+      final from = idleVm.state.selectedTubeIndex!;
       idleVm.selectTube(from);
-      expect(idleVm.state.hintFromIndex, isNull);
-      idleVm.selectTube(from); // put it back down
+      expect(idleVm.state.selectedTubeIndex, isNull);
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(idleVm.state.hintFromIndex, isNull);
-      await waitForHint();
-      expect(idleVm.state.hintFromIndex, isNotNull);
+      expect(idleVm.state.selectedTubeIndex, isNull);
+      await waitForPick();
+      expect(idleVm.state.selectedTubeIndex, isNotNull);
     });
 
     test('stays off when the option is off', () async {
       await open(enabled: false);
       await Future<void>.delayed(const Duration(milliseconds: 400));
-      expect(idleVm.state.hintFromIndex, isNull);
+      expect(idleVm.state.selectedTubeIndex, isNull);
     });
   });
 }

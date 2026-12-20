@@ -328,7 +328,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingIdleHintDesc =>
-      '5초 동⁠안 움⁠직⁠이⁠지 않⁠으⁠면 집⁠을 병⁠을 알⁠려 줍⁠니⁠다. 어⁠디⁠에 부⁠을⁠지⁠는 알⁠려 주⁠지 않⁠습⁠니⁠다.';
+      '10초 동⁠안 움⁠직⁠이⁠지 않⁠으⁠면 옮⁠길 병⁠을 대⁠신 집⁠어 줍⁠니⁠다. 어⁠디⁠에 부⁠을⁠지⁠는 직⁠접 고⁠릅⁠니⁠다.';
 
   @override
   String get settingSuperHardTitle => '초고난도';

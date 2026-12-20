@@ -142,7 +142,7 @@
   "settingPourTargetHintTitle": "Ziele anzeigen",
   "settingPourTargetHintDesc": "Hebt beim Aufnehmen eines Glases dezent die Gläser hervor, in die du gießen kannst.",
   "settingIdleHintTitle": "Auto-Hinweis",
-  "settingIdleHintDesc": "Zeigt nach 5 Sekunden ohne Zug ein Glas, das du nehmen kannst – aber nicht, wohin du gießt.",
+  "settingIdleHintDesc": "Nimmt nach 10 Sekunden ohne Zug ein Glas für dich auf. Wohin du gießt, entscheidest du.",
   "settingSuperHardTitle": "Super-schwerer Schwierigkeitsgrad",
   "settingSuperHardDesc": "Zeige nur die oberste Farbe an. Alle darunter verborgenen Flüssigkeitssegmente sind rein weiß.",
   "settingDecrementMovesTitle": "Züge bei Rückgängig verringern",
