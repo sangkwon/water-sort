@@ -1,19 +1,9 @@
 {
   "appTitle": "Water Sort",
   "homeSubtitle": "A Cozy Color Sorting Game",
-  "homeLevelPill": "Level {level}",
-  "@homeLevelPill": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "startGame": "Start Game",
   "continueGame": "Continue",
   "gameModes": "Game Modes",
-  "customization": "Customization",
-  "howToPlay": "How to Play",
   "settings": "Settings",
   "gameModesTitle": "Game Modes",
   "selectLevel": "Select Level",
@@ -30,24 +20,6 @@
   "editProfileTitle": "Edit Profile",
   "saveChanges": "Save Changes",
   "levelsTitle": "Levels",
-  "howToPlayTitle": "How to Play",
-  "howToPlayStep": "Step {stepNumber}",
-  "@howToPlayStep": {
-    "placeholders": {
-      "stepNumber": {
-        "type": "int"
-      }
-    }
-  },
-  "howToPlayStep1Title": "Select a Tube",
-  "howToPlayStep1Desc": "Tap any tube to select it. The tube will float up and glow to show it is selected.",
-  "howToPlayStep2Title": "Pour into Matching Color",
-  "howToPlayStep2Desc": "Tap another tube to pour. Water can only be poured onto the same color or into an empty tube.",
-  "howToPlayStep3Title": "Sort All Colors",
-  "howToPlayStep3Desc": "Organize all water segments so each tube contains only one single color.",
-  "howToPlayStep4Title": "Elder & Child Friendly",
-  "howToPlayStep4Desc": "Use the distinct symbols inside each water block to match colors easily without eye strain.",
-  "gotIt": "Got It!",
   "multiplayerTitle": "Multiplayer",
   "createRoom": "Create Room",
   "diffEasy": "Easy",
@@ -173,80 +145,6 @@
   "extraTubesResetSuccess": "Extra tubes refilled to 5.",
   "actionResetAllProgressTitle": "Reset All Progress",
   "actionResetAllProgressDesc": "Clear all solved level records, stars, and saved states.",
-  "themeCafe": "Cafe",
-  "themeMidnight": "Midnight",
-  "themeCyberpunk": "Cyberpunk",
-  "themeForest": "Forest",
-  "themeSpace": "Space",
-  "themeRetro": "Retro",
-  "themeSunset": "Sunset",
-  "themeNeon": "Neon",
-  "themeOcean": "Ocean",
-  "themeVolcano": "Volcano",
-  "themeAurora": "Aurora",
-  "themeLavender": "Lavender",
-  "themeDesert": "Desert",
-  "themeGlitch": "Glitch",
-  "themeSakura": "Sakura",
-  "themeMonochrome": "Monochrome",
-  "themeAquamarine": "Aquamarine",
-  "themeSolar": "Solar",
-  "customizationTitle": "Customization",
-  "themePalettesTitle": "Theme Palettes",
-  "customizeLiquidColorsTitle": "Customize Liquid Colors",
-  "jsonUpper": "JSON",
-  "liquidColorsResetSuccess": "Liquid colors reset to default.",
-  "resetAllUpper": "Reset All",
-  "visualsTitle": "Visuals",
-  "frostSolvedTubesTitle": "Frost Solved Tubes",
-  "frostSolvedTubesDesc": "Apply an icy glass frosting effect to completed tubes to easily focus on active ones.",
-  "tubeThicknessTitle": "Tube Thickness",
-  "tubeThicknessDesc": "Choose how wide or thin test tubes look on screen.",
-  "tubeThicknessSlim": "Slim",
-  "tubeThicknessMedium": "Medium",
-  "tubeThicknessWide": "Wide",
-  "tubeThicknessAdaptive": "Adaptive",
-  "customBackgroundTitle": "Custom Background Image",
-  "customBackgroundDesc": "Set custom image from your deviice for gameplay background.",
-  "customBackgroundSetSuccess": "Custom background image set successfully.",
-  "changeImage": "Change Image",
-  "setBackgroundImage": "Set Background Image",
-  "customBackgroundRemovedSuccess": "Custom background image removed.",
-  "customizeColorTitle": "Customize Color",
-  "hexNumber": "HEX #",
-  "iconColorTitle": "Icon Color",
-  "whiteUpper": "White",
-  "blackUpper": "Black",
-  "hslAdjustmentTitle": "HSL Adjustment",
-  "palettePresetsTitle": "Palette Presets",
-  "defaultUpper": "Default",
-  "applyUpper": "Apply",
-  "themeJsonTitle": "Theme JSON",
-  "themeJsonCopiedSuccess": "Theme JSON copied to clipboard.",
-  "themeJsonDesc": "Copy, paste or edit 16 liquid colors formatted as a JSON array of hex codes.",
-  "jsonMustBe16Hex": "JSON must be a list of 16 hex colors.",
-  "jsonItemMustBeHex": "Every color item must be a hex string.",
-  "themeAppliedSuccess": "Theme applied successfully.",
-  "invalidJsonSyntax": "Invalid JSON syntax.",
-  "mustContainExactColors": "Must contain exactly {count} colors (found {found}).",
-  "@mustContainExactColors": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "found": {
-        "type": "int"
-      }
-    }
-  },
-  "invalidHexColor": "Invalid hex color: {item}",
-  "@invalidHexColor": {
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
   "sectionLanguage": "Language",
   "settingLanguageTitle": "Language",
   "settingLanguageDesc": "Choose your preferred app language or match system.",
@@ -256,11 +154,9 @@
   "localeEn": "English",
   "localeDe": "Deutsch",
   "localeKo": "한국어",
-  "themeChristmas": "Christmas",
   "holidayModeTitle": "Holiday Mode",
   "holidayModeDesc": "Festive winter backgrounds, snowfall, and holiday effects.",
   "holidayGreeting": "Happy Holidays",
-  "holidayBackgroundsTitle": "Holiday Scenes",
   "holidayDialogTitle": "Happy Holidays!",
   "holidayDialogMessage": "Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.",
   "holidayDialogTryBtn": "Try Holiday Mode",

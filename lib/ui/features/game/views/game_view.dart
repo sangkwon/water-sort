@@ -143,31 +143,24 @@ class _GameViewState extends ConsumerState<GameView> {
   Widget _buildAddTubeButton(GameViewModelState state) {
     final l10n = AppLocalizations.of(context)!;
     final enabled = state.canAddTube;
-    final cafe = AppColors.isLight;
-    final color = cafe
-        ? (enabled ? Colors.white : AppColors.subtext)
-        : (enabled ? AppColors.accent : AppColors.subtext.withValues(alpha: 0.35));
+    final color = enabled ? Colors.white : AppColors.subtext;
     final wait = state.extraTubeCharges < ExtraTubeCharges.max ? state.nextExtraTubeIn : null;
 
     return GestureDetector(
       onTap: _onAddTubePressed,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding: cafe
-            ? const EdgeInsets.symmetric(horizontal: 9, vertical: 4)
-            : const EdgeInsets.all(4.0),
-        decoration: cafe
-            ? BoxDecoration(
-                color: enabled ? AppColors.accent : AppColors.border,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: enabled ? AppColors.accentDark : AppColors.borderStrong,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              )
-            : null,
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: enabled ? AppColors.accent : AppColors.border,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: enabled ? AppColors.accentDark : AppColors.borderStrong,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
         // Compact (issue #29): the recharge countdown sits under the bottle
         // icons instead of beside them, so the button stays narrow.
         child: Row(
@@ -189,10 +182,8 @@ class _GameViewState extends ConsumerState<GameView> {
                           size: const Size(6, 15),
                           painter: _ChargeBottlePainter(
                             available: i < state.extraTubeCharges,
-                            color: cafe ? color : AppColors.accent,
-                            emptyColor: cafe
-                                ? color.withValues(alpha: enabled ? 0.35 : 0.3)
-                                : AppColors.subtext.withValues(alpha: 0.35),
+                            color: color,
+                            emptyColor: color.withValues(alpha: enabled ? 0.35 : 0.3),
                           ),
                         ),
                       ),
@@ -208,7 +199,7 @@ class _GameViewState extends ConsumerState<GameView> {
                         fontSize: 10,
                         height: 1.0,
                         fontWeight: FontWeight.w700,
-                        color: cafe ? color : AppColors.subtext,
+                        color: color,
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -248,7 +239,6 @@ class _GameViewState extends ConsumerState<GameView> {
           s.isSolvabilityIndicatorEnabled,
           s.hintFromIndex,
           s.hintToIndex,
-          s.customBackgroundImagePath,
           s.isHolidayModeEnabled,
           s.moveHistory.length,
           s.extraTubeCharges,
@@ -277,11 +267,8 @@ class _GameViewState extends ConsumerState<GameView> {
               prev?.hintFromIndex != next.hintFromIndex ||
               prev?.hintToIndex != next.hintToIndex ||
               prev?.isComplete != next.isComplete ||
-              prev?.isBlurSolvedTubesEnabled != next.isBlurSolvedTubesEnabled ||
               prev?.isInstantPouringEnabled != next.isInstantPouringEnabled ||
               prev?.isSoundEffectsEnabled != next.isSoundEffectsEnabled ||
-              prev?.tubeSize != next.tubeSize ||
-              prev?.customBackgroundImagePath != next.customBackgroundImagePath ||
               prev?.isHolidayModeEnabled != next.isHolidayModeEnabled)) {
         _game!.updateState(next);
       }
@@ -304,11 +291,7 @@ class _GameViewState extends ConsumerState<GameView> {
       }
     });
 
-    final bgPath = effectiveBackgroundPath(
-      state.customBackgroundImagePath,
-      state.isHolidayModeEnabled,
-    );
-    final bgImage = resolveBackgroundImage(bgPath);
+    final bgImage = holidayBackgroundImage(state.isHolidayModeEnabled);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -339,10 +322,10 @@ class _GameViewState extends ConsumerState<GameView> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.themed(const Color(0xFF1E1E24)).withValues(alpha: 0.8),
+                  color: AppColors.surface.withValues(alpha: 0.8),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: AppColors.themed(const Color(0xFF2E2E3A)),
+                    color: AppColors.border,
                     width: 1.2,
                   ),
                 ),
@@ -430,14 +413,14 @@ class _GameViewState extends ConsumerState<GameView> {
           vertical: 10,
         ),
         decoration: BoxDecoration(
-          color: AppColors.themed(const Color(0xFF1E1E24)).withValues(alpha: 0.8),
+          color: AppColors.surface.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: AppColors.themed(const Color(0xFF2E2E3A)),
+            color: AppColors.border,
             width: 1.2,
           ),
         ),
-        // Bigger text (cafe theme's 1.15x on top of the device font size),
+        // Bigger text (the app's 1.15x on top of the device font size),
         // more move digits or the hint button can make the row wider
         // than the screen. Lay it out at full width as usual, and only when
         // its content is wider than that scale the whole bar down to fit.
@@ -527,13 +510,9 @@ class _GameViewState extends ConsumerState<GameView> {
       return const Color(0xFFFFB300);
     }
     if (state.isStuck) {
-      return AppColors.isLight
-          ? const Color(0xFFDC2626)
-          : const Color(0xFFFF5252);
+      return const Color(0xFFDC2626);
     }
-    return AppColors.isLight
-        ? const Color(0xFF16A34A)
-        : const Color(0xFF00E676);
+    return const Color(0xFF16A34A);
   }
 
   Widget _buildHintButton(GameViewModelState state, AppLocalizations l10n) {
@@ -625,11 +604,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
+        backgroundColor: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+          side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -647,7 +626,7 @@ class _GameViewState extends ConsumerState<GameView> {
                       Icons.star_rounded,
                       color: isFilled
                           ? AppColors.accent
-                          : AppColors.themed(const Color(0xFF333333)),
+                          : AppColors.border,
                       size: index == 1 ? 54 : 44,
                     ),
                   );
@@ -741,11 +720,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
+        backgroundColor: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+          side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -764,7 +743,7 @@ class _GameViewState extends ConsumerState<GameView> {
                           Icons.star_rounded,
                           color: index < filledStars
                               ? AppColors.accent
-                              : AppColors.themed(const Color(0xFF333333)),
+                              : AppColors.border,
                           size: index == 1 ? 54 : 44,
                         ),
                       );
@@ -874,11 +853,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
+        backgroundColor: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+          side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -964,11 +943,11 @@ class _GameViewState extends ConsumerState<GameView> {
       context: context,
       barrierDismissible: true,
       builder: (_) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
+        backgroundColor: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF222222)), width: 1.0),
+          side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(28),
@@ -1095,9 +1074,9 @@ class _HudTitle extends ConsumerWidget {
         fontSize: 16,
         fontWeight: FontWeight.w900,
         color: !isRandomMode && levelNumber % 10 == 0
-            ? (AppColors.isLight ? const Color(0xFFE0533D) : Colors.redAccent)
+            ? const Color(0xFFE0533D)
             : !isRandomMode && levelNumber % 5 == 0
-                ? (AppColors.isLight ? const Color(0xFFD98200) : Colors.amber)
+                ? const Color(0xFFD98200)
                 : AppColors.headingWhite,
         letterSpacing: 0.8,
       ),

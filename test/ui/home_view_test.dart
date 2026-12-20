@@ -6,7 +6,6 @@ import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/main.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
-import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/features/home/views/home_view.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,18 +55,11 @@ void main() {
     );
   });
 
-  testWidgets('the cafe theme is the default for a new player', (tester) async {
+  testWidgets('home shows Game Modes and Settings tiles only (#75)', (tester) async {
     await pumpApp(tester);
-    expect(AppColors.activeTheme, ThemePack.cafe);
-    expect(find.byType(CafeMenuTile), findsNWidgets(4));
-  });
-
-  testWidgets('dark theme packs keep the upper-case list menu', (tester) async {
-    await hive.repository().setThemePack('midnight');
-    await pumpApp(tester);
-    expect(AppColors.activeTheme, ThemePack.midnight);
-    expect(find.text('START GAME'), findsOneWidget);
-    expect(find.byType(CafeMenuTile), findsNothing);
+    expect(find.byType(CafeMenuTile), findsNWidgets(2));
+    expect(find.text('Customization'), findsNothing);
+    expect(find.text('How to Play'), findsNothing);
   });
 
   testWidgets('Start Game opens level 1', (tester) async {
@@ -225,16 +217,6 @@ void main() {
     await pumpApp(tester);
     expect(find.text('Continue'), findsOneWidget);
     expect(badgeText('1'), findsOneWidget);
-  });
-
-  testWidgets('dark themes show the saved game in the level pill (#59)', (tester) async {
-    final repo = hive.repository();
-    await repo.setThemePack('midnight');
-    await repo.saveProgress(const UserProgress(currentLevel: 6));
-    await repo.saveActiveLevelState(savedGame(levelNumber: 2));
-    await pumpApp(tester);
-    expect(find.text('Level 2'), findsOneWidget);
-    expect(find.text('Level 6'), findsNothing);
   });
 
   testWidgets('the badge refreshes after a random puzzle from Game Modes (#59)', (tester) async {

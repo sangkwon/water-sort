@@ -125,11 +125,11 @@ class SettingsView extends ConsumerWidget {
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.themed(const Color(0xFF181818)),
+        backgroundColor: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: AppColors.themed(const Color(0xFF2A2A34)), width: 1.0),
+          side: BorderSide(color: AppColors.border, width: 1.0),
         ),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -184,7 +184,7 @@ class SettingsView extends ConsumerWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        side: BorderSide(color: AppColors.themed(const Color(0xFF333340))),
+                        side: BorderSide(color: AppColors.border),
                       ),
                       onPressed: () => Navigator.pop(dialogContext),
                       child: Text(
@@ -269,10 +269,10 @@ class SettingsView extends ConsumerWidget {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: AppColors.themed(const Color(0xFF1A1A22)),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: AppColors.themed(const Color(0xFF282834)),
+                          color: AppColors.border,
                           width: 1.0,
                         ),
                       ),
@@ -459,10 +459,10 @@ class SettingsView extends ConsumerWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.themed(const Color(0xFF191922)),
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppColors.themed(const Color(0xFF2B2B38)),
+                              color: AppColors.border,
                               width: 1.0,
                             ),
                           ),
@@ -482,7 +482,7 @@ class SettingsView extends ConsumerWidget {
                               const SizedBox(width: 4),
                               Icon(
                                 Icons.keyboard_arrow_down_rounded,
-                                color: AppColors.themed(Color(0xFF7E7E90)),
+                                color: AppColors.subtext,
                                 size: 16,
                               ),
                             ],
@@ -505,7 +505,7 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => _exportBackup(context, ref),
                         trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 14,
                         ),
                       ),
@@ -518,7 +518,7 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => _importBackup(context, ref),
                         trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 14,
                         ),
                       ),
@@ -540,7 +540,7 @@ class SettingsView extends ConsumerWidget {
                         ),
                         trailing: Icon(
                           Icons.open_in_new_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 16,
                         ),
                       ),
@@ -555,7 +555,7 @@ class SettingsView extends ConsumerWidget {
                         ),
                         trailing: Icon(
                           Icons.open_in_new_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 16,
                         ),
                       ),
@@ -568,7 +568,7 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => showAppLicenses(context),
                         trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 14,
                         ),
                       ),
@@ -581,7 +581,7 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => _resetExtraTubes(context, ref),
                         trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 14,
                         ),
                       ),
@@ -594,7 +594,7 @@ class SettingsView extends ConsumerWidget {
                         onTap: () => _showResetConfirmationDialog(context, ref),
                         trailing: Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: AppColors.themed(Color(0xFF7E7E90)),
+                          color: AppColors.subtext,
                           size: 14,
                         ),
                       ),
@@ -674,7 +674,7 @@ class SettingsView extends ConsumerWidget {
     return Divider(
       height: 1,
       thickness: 1,
-      color: AppColors.themed(Color(0xFF1F1F27)),
+      color: AppColors.surface,
       indent: 52,
       endIndent: 12,
     );
@@ -684,7 +684,7 @@ class SettingsView extends ConsumerWidget {
     return Divider(
       height: 1,
       thickness: 1,
-      color: AppColors.themed(Color(0xFF1F1F27)),
+      color: AppColors.surface,
       indent: 68,
       endIndent: 16,
     );
@@ -725,12 +725,12 @@ class SettingsView extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: (value && isEnabled)
                       ? iconColor.withValues(alpha: 0.16)
-                      : AppColors.themed(const Color(0xFF1F1F26)),
+                      : AppColors.surface,
                   borderRadius: BorderRadius.circular(isSubOption ? 9 : 11),
                   border: Border.all(
                     color: (value && isEnabled)
                         ? iconColor.withValues(alpha: 0.35)
-                        : AppColors.themed(const Color(0xFF2B2B36)),
+                        : AppColors.border,
                     width: 1.0,
                   ),
                 ),
@@ -820,7 +820,7 @@ class SettingsView extends ConsumerWidget {
                     style: TextStyle(
                       fontFamily: AppColors.font,
                       fontSize: 16,
-                      fontWeight: AppColors.isLight ? FontWeight.w700 : null,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.headingWhite,
                       letterSpacing: 0.8,
                     ),
@@ -841,7 +841,7 @@ class SettingsView extends ConsumerWidget {
             trailing ??
                 Icon(
                   Icons.arrow_forward_ios_rounded,
-                  color: AppColors.themed(Color(0xFF7E7E90)),
+                  color: AppColors.subtext,
                   size: 14,
                 ),
           ],
@@ -861,11 +861,11 @@ class SettingsView extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.themed(const Color(0xFF141418)),
+      backgroundColor: AppColors.card,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: AppColors.themed(Color(0xFF242430)), width: 1.0),
+        side: BorderSide(color: AppColors.border, width: 1.0),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -878,7 +878,7 @@ class SettingsView extends ConsumerWidget {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.themed(const Color(0xFF383844)),
+                    color: AppColors.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -902,7 +902,7 @@ class SettingsView extends ConsumerWidget {
                     separatorBuilder: (_, _) => Divider(
                       height: 1,
                       thickness: 1,
-                      color: AppColors.themed(Color(0xFF1E1E26)),
+                      color: AppColors.surface,
                       indent: 12,
                       endIndent: 12,
                     ),
@@ -934,14 +934,14 @@ class SettingsView extends ConsumerWidget {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? AppColors.accent.withValues(alpha: 0.16)
-                                      : AppColors.themed(const Color(0xFF1F1F26)),
+                                      : AppColors.surface,
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color: isSelected
                                         ? AppColors.accent.withValues(
                                             alpha: 0.35,
                                           )
-                                        : AppColors.themed(const Color(0xFF2B2B36)),
+                                        : AppColors.border,
                                     width: 1.0,
                                   ),
                                 ),
@@ -1127,9 +1127,9 @@ class _PremiumSwitch extends StatelessWidget {
           borderRadius: BorderRadius.circular(15),
           color: value
               ? AppColors.accent.withValues(alpha: 0.18)
-              : AppColors.themed(const Color(0xFF1E1E24)),
+              : AppColors.surface,
           border: Border.all(
-            color: value ? AppColors.accent : AppColors.themed(const Color(0xFF33333C)),
+            color: value ? AppColors.accent : AppColors.border,
             width: 1.5,
           ),
           boxShadow: [

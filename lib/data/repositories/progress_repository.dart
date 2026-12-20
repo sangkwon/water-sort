@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
-import 'package:watersort/ui/core/theme/app_colors.dart';
 import '../services/hive_service.dart';
 
 class ProgressRepository {
@@ -119,14 +117,6 @@ class ProgressRepository {
     await _hiveService.setSuperHardModeEnabled(enabled);
   }
 
-  bool isBlurSolvedTubesEnabled() {
-    return _hiveService.isBlurSolvedTubesEnabled();
-  }
-
-  Future<void> setBlurSolvedTubesEnabled(bool enabled) async {
-    await _hiveService.setBlurSolvedTubesEnabled(enabled);
-  }
-
   bool isInstantPouringEnabled() {
     return _hiveService.isInstantPouringEnabled();
   }
@@ -177,14 +167,6 @@ class ProgressRepository {
 
   Future<void> setSoundEffectsEnabled(bool enabled) async {
     await _hiveService.setSoundEffectsEnabled(enabled);
-  }
-
-  String getTubeSize() {
-    return _hiveService.getTubeSize();
-  }
-
-  Future<void> setTubeSize(String size) async {
-    await _hiveService.setTubeSize(size);
   }
 
   String? getLocale() {
@@ -274,30 +256,6 @@ class ProgressRepository {
     await _hiveService.saveLevelStars(levelNumber, stars);
   }
 
-  String getThemePack() {
-    return _hiveService.getThemePack();
-  }
-
-  Future<void> setThemePack(String themeName) async {
-    await _hiveService.setThemePack(themeName);
-  }
-
-  bool areThemesUnlocked() {
-    return _hiveService.areThemesUnlocked();
-  }
-
-  Future<void> setThemesUnlocked(bool unlocked) async {
-    await _hiveService.setThemesUnlocked(unlocked);
-  }
-
-  String? getCustomBackgroundImagePath() {
-    return _hiveService.getCustomBackgroundImagePath();
-  }
-
-  Future<void> setCustomBackgroundImagePath(String? path) async {
-    await _hiveService.setCustomBackgroundImagePath(path);
-  }
-
   bool isHolidayModeEnabled() {
     return _hiveService.isHolidayModeEnabled();
   }
@@ -312,40 +270,6 @@ class ProgressRepository {
 
   Future<void> setHolidayGreetingShown() async {
     await _hiveService.setHolidayGreetingShown();
-  }
-
-  List<Color> getWaterColors() {
-    final customInts = _hiveService.getCustomWaterColors();
-    if (customInts != null && customInts.length == AppColors.defaultWaterColors.length) {
-      return customInts.map((i) => Color(i)).toList();
-    }
-    return List.of(AppColors.defaultWaterColors);
-  }
-
-  Future<void> saveWaterColors(List<Color> colors) async {
-    final ints = colors.map((c) => c.toARGB32()).toList();
-    await _hiveService.setCustomWaterColors(ints);
-  }
-
-  List<Color> getWaterIconColors() {
-    final customInts = _hiveService.getCustomWaterIconColors();
-    if (customInts != null && customInts.length == AppColors.defaultWaterColors.length) {
-      return customInts.map((i) => Color(i)).toList();
-    }
-    return List.generate(
-      AppColors.defaultWaterColors.length,
-      (i) => AppColors.defaultWaterColors[i].computeLuminance() > 0.5 ? Colors.black : Colors.white,
-    );
-  }
-
-  Future<void> saveWaterIconColors(List<Color> colors) async {
-    final ints = colors.map((c) => c.toARGB32()).toList();
-    await _hiveService.setCustomWaterIconColors(ints);
-  }
-
-  Future<void> resetWaterColors() async {
-    await _hiveService.setCustomWaterColors(null);
-    await _hiveService.setCustomWaterIconColors(null);
   }
 
   Future<Map<String, dynamic>> exportBackup() {

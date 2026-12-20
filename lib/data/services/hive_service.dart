@@ -128,17 +128,6 @@ class HiveService {
     await _settingsBox.put('${profileId}_super_hard_mode', enabled);
   }
 
-  bool isBlurSolvedTubesEnabled() {
-    final profileId = _getActiveProfileIdSync();
-    final val = _settingsBox.get('${profileId}_blur_solved_tubes');
-    return val == true;
-  }
-
-  Future<void> setBlurSolvedTubesEnabled(bool enabled) async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('${profileId}_blur_solved_tubes', enabled);
-  }
-
   bool isInstantPouringEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_instant_pouring');
@@ -212,16 +201,6 @@ class HiveService {
   Future<void> setSoundEffectsEnabled(bool enabled) async {
     final profileId = _getActiveProfileIdSync();
     await _settingsBox.put('${profileId}_sound_effects', enabled);
-  }
-
-  String getTubeSize() {
-    final profileId = _getActiveProfileIdSync();
-    return _settingsBox.get('${profileId}_tube_size')?.toString() ?? 'medium';
-  }
-
-  Future<void> setTubeSize(String size) async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('${profileId}_tube_size', size);
   }
 
   String? getLocale() {
@@ -320,42 +299,6 @@ class HiveService {
     await _settingsBox.put('${profileId}_level_stars', starsMap);
   }
 
-  String getThemePack() {
-    final profileId = _getActiveProfileIdSync();
-    return _settingsBox.get('${profileId}_theme_pack')?.toString() ?? 'cafe';
-  }
-
-  Future<void> setThemePack(String themeName) async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('${profileId}_theme_pack', themeName);
-  }
-
-  bool areThemesUnlocked() {
-    final profileId = _getActiveProfileIdSync();
-    final val = _settingsBox.get('themes_unlocked') ?? _settingsBox.get('${profileId}_themes_unlocked');
-    return val == true;
-  }
-
-  Future<void> setThemesUnlocked(bool unlocked) async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('themes_unlocked', unlocked);
-    await _settingsBox.put('${profileId}_themes_unlocked', unlocked);
-  }
-
-  String? getCustomBackgroundImagePath() {
-    final profileId = _getActiveProfileIdSync();
-    return _settingsBox.get('${profileId}_custom_bg_path')?.toString();
-  }
-
-  Future<void> setCustomBackgroundImagePath(String? path) async {
-    final profileId = _getActiveProfileIdSync();
-    if (path == null || path.isEmpty) {
-      await _settingsBox.delete('${profileId}_custom_bg_path');
-    } else {
-      await _settingsBox.put('${profileId}_custom_bg_path', path);
-    }
-  }
-
   bool isHolidayModeEnabled() {
     final profileId = _getActiveProfileIdSync();
     return _settingsBox.get('${profileId}_holiday_mode') == true;
@@ -372,42 +315,6 @@ class HiveService {
 
   Future<void> setHolidayGreetingShown() async {
     await _settingsBox.put('holiday_greeting_shown_2026', true);
-  }
-
-  List<int>? getCustomWaterColors() {
-    final profileId = _getActiveProfileIdSync();
-    final val = _settingsBox.get('${profileId}_custom_water_colors');
-    if (val is List) {
-      return val.cast<int>();
-    }
-    return null;
-  }
-
-  Future<void> setCustomWaterColors(List<int>? colors) async {
-    final profileId = _getActiveProfileIdSync();
-    if (colors == null) {
-      await _settingsBox.delete('${profileId}_custom_water_colors');
-    } else {
-      await _settingsBox.put('${profileId}_custom_water_colors', colors);
-    }
-  }
-
-  List<int>? getCustomWaterIconColors() {
-    final profileId = _getActiveProfileIdSync();
-    final val = _settingsBox.get('${profileId}_custom_water_icon_colors');
-    if (val is List) {
-      return val.cast<int>();
-    }
-    return null;
-  }
-
-  Future<void> setCustomWaterIconColors(List<int>? colors) async {
-    final profileId = _getActiveProfileIdSync();
-    if (colors == null) {
-      await _settingsBox.delete('${profileId}_custom_water_icon_colors');
-    } else {
-      await _settingsBox.put('${profileId}_custom_water_icon_colors', colors);
-    }
   }
 
   Future<Map<String, dynamic>> exportBackup() async {
@@ -445,7 +352,6 @@ class HiveService {
         },
         'settings': {
           'super_hard_mode': _settingsBox.get('${profile.id}_super_hard_mode'),
-          'blur_solved_tubes': _settingsBox.get('${profile.id}_blur_solved_tubes'),
           'instant_pouring': _settingsBox.get('${profile.id}_instant_pouring'),
           'hint_helper': _settingsBox.get('${profile.id}_hint_helper'),
           'solvability_indicator': _settingsBox.get('${profile.id}_solvability_indicator'),
@@ -453,9 +359,6 @@ class HiveService {
           'idle_hint': _settingsBox.get('${profile.id}_idle_hint'),
           'undo_decrements_moves': _settingsBox.get('${profile.id}_undo_decrements_moves'),
           'sound_effects': _settingsBox.get('${profile.id}_sound_effects'),
-          'tube_size': _settingsBox.get('${profile.id}_tube_size'),
-          'theme_pack': _settingsBox.get('${profile.id}_theme_pack'),
-          'themes_unlocked': _settingsBox.get('${profile.id}_themes_unlocked'),
           'locale': _settingsBox.get('${profile.id}_locale'),
         },
       });
@@ -464,7 +367,6 @@ class HiveService {
       'version': 1,
       'exportedAt': DateTime.now().toIso8601String(),
       'activeProfileId': activeProfileId,
-      'themes_unlocked': _settingsBox.get('themes_unlocked'),
       'profiles': profilesData,
     };
   }
@@ -533,10 +435,6 @@ class HiveService {
           }
         }
       }
-    }
-
-    if (data['themes_unlocked'] == true) {
-      await _settingsBox.put('themes_unlocked', true);
     }
 
     final activeId = data['activeProfileId']?.toString();

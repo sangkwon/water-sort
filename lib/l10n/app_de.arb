@@ -1,19 +1,9 @@
 {
   "appTitle": "Water Sort",
   "homeSubtitle": "Ein gemütliches Farbsortier-Spiel",
-  "homeLevelPill": "Level {level}",
-  "@homeLevelPill": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "startGame": "Spiel starten",
   "continueGame": "Fortsetzen",
   "gameModes": "Spielmodi",
-  "customization": "Anpassung",
-  "howToPlay": "Spielanleitung",
   "settings": "Einstellungen",
   "gameModesTitle": "Spielmodi",
   "selectLevel": "Level auswählen",
@@ -30,24 +20,6 @@
   "editProfileTitle": "Profil bearbeiten",
   "saveChanges": "Änderungen speichern",
   "levelsTitle": "Level",
-  "howToPlayTitle": "Spielanleitung",
-  "howToPlayStep": "Schritt {stepNumber}",
-  "@howToPlayStep": {
-    "placeholders": {
-      "stepNumber": {
-        "type": "int"
-      }
-    }
-  },
-  "howToPlayStep1Title": "Wähle ein Röhrchen",
-  "howToPlayStep1Desc": "Tippe auf ein Röhrchen, um es auszuwählen. Es schwebt nach oben und leuchtet auf.",
-  "howToPlayStep2Title": "In passende Farbe gießen",
-  "howToPlayStep2Desc": "Tippe auf ein anderes Röhrchen zum Umfüllen. Wasser kann nur auf dieselbe Farbe oder in ein leeres Röhrchen gegossen werden.",
-  "howToPlayStep3Title": "Sortiere alle Farben",
-  "howToPlayStep3Desc": "Ordne alle Wassersegmente so an, dass jedes Röhrchen nur eine einzige Farbe enthält.",
-  "howToPlayStep4Title": "Senioren- & kinderfreundlich",
-  "howToPlayStep4Desc": "Nutze die eindeutigen Symbole in den Wasserblöcken, um Farben ohne Anstrengung für die Augen zu unterscheiden.",
-  "gotIt": "Verstanden!",
   "multiplayerTitle": "Mehrspieler",
   "createRoom": "Raum erstellen",
   "diffEasy": "Einfach",
@@ -169,80 +141,6 @@
   "extraTubesResetSuccess": "Zusätzliche Gläser auf 5 aufgefüllt.",
   "actionResetAllProgressTitle": "Gesamten Fortschritt zurücksetzen",
   "actionResetAllProgressDesc": "Lösche alle gelösten Level-Einträge, Sterne und gespeicherten Zustände.",
-  "themeCafe": "Café",
-  "themeMidnight": "Mitternacht",
-  "themeCyberpunk": "Cyberpunk",
-  "themeForest": "Wald",
-  "themeSpace": "Weltraum",
-  "themeRetro": "Retro",
-  "themeSunset": "Sonnenuntergang",
-  "themeNeon": "Neon",
-  "themeOcean": "Ozean",
-  "themeVolcano": "Vulkan",
-  "themeAurora": "Aurora",
-  "themeLavender": "Lavendel",
-  "themeDesert": "Wüste",
-  "themeGlitch": "Glitch",
-  "themeSakura": "Sakura",
-  "themeMonochrome": "Monochrom",
-  "themeAquamarine": "Aquamarin",
-  "themeSolar": "Solar",
-  "customizationTitle": "Anpassung",
-  "themePalettesTitle": "Themen-Paletten",
-  "customizeLiquidColorsTitle": "Flüssigkeitsfarben anpassen",
-  "jsonUpper": "JSON",
-  "liquidColorsResetSuccess": "Flüssigkeitsfarben auf Standard zurückgesetzt.",
-  "resetAllUpper": "Alles zurücksetzen",
-  "visualsTitle": "Optik",
-  "frostSolvedTubesTitle": "Gelöste Röhrchen gefrieren",
-  "frostSolvedTubesDesc": "Wende einen Mattglas-Effekt auf fertiggestellte Röhrchen an, um dich leicht auf die aktiven zu konzentrieren.",
-  "tubeThicknessTitle": "Röhrchen-Dicke",
-  "tubeThicknessDesc": "Wähle, wie breit oder dünn die Röhrchen auf dem Bildschirm erscheinen.",
-  "tubeThicknessSlim": "Schmal",
-  "tubeThicknessMedium": "Mittel",
-  "tubeThicknessWide": "Breit",
-  "tubeThicknessAdaptive": "Anpassen",
-  "customBackgroundTitle": "Benutzerdefiniertes Hintergrundbild",
-  "customBackgroundDesc": "Wähle ein eigenes Bild von deinem Gerät als Spielhintergrund.",
-  "customBackgroundSetSuccess": "Benutzerdefiniertes Hintergrundbild erfolgreich festgelegt.",
-  "changeImage": "Bild ändern",
-  "setBackgroundImage": "Hintergrundbild festlegen",
-  "customBackgroundRemovedSuccess": "Benutzerdefiniertes Hintergrundbild entfernt.",
-  "customizeColorTitle": "Farbe anpassen",
-  "hexNumber": "HEX #",
-  "iconColorTitle": "Icon-Farbe",
-  "whiteUpper": "Weiß",
-  "blackUpper": "Schwarz",
-  "hslAdjustmentTitle": "HSL-Anpassung",
-  "palettePresetsTitle": "Paletten-Voreinstellungen",
-  "defaultUpper": "Standard",
-  "applyUpper": "Anwenden",
-  "themeJsonTitle": "Themen-JSON",
-  "themeJsonCopiedSuccess": "Themen-JSON in die Zwischenablage kopiert.",
-  "themeJsonDesc": "Kopiere, füge ein oder bearbeite 16 Flüssigkeitsfarben im Format eines JSON-Arrays aus Hex-Codes.",
-  "jsonMustBe16Hex": "JSON muss eine Liste von 16 Hex-Farben sein.",
-  "jsonItemMustBeHex": "Jedes Farbelement muss eine Hex-Zeichenkette sein.",
-  "themeAppliedSuccess": "Design erfolgreich angewendet.",
-  "invalidJsonSyntax": "Ungültige JSON-Syntax.",
-  "mustContainExactColors": "Muss genau {count} Farben enthalten ({found} gefunden).",
-  "@mustContainExactColors": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "found": {
-        "type": "int"
-      }
-    }
-  },
-  "invalidHexColor": "Ungültige Hex-Farbe: {item}",
-  "@invalidHexColor": {
-    "placeholders": {
-      "item": {
-        "type": "String"
-      }
-    }
-  },
   "sectionLanguage": "Sprache",
   "settingLanguageTitle": "Sprache",
   "settingLanguageDesc": "Wähle deine bevorzugte App-Sprache oder folge dem System.",
@@ -252,11 +150,9 @@
   "localeEn": "English",
   "localeDe": "Deutsch",
   "localeKo": "한국어",
-  "themeChristmas": "Weihnachten",
   "holidayModeTitle": "Feiertagsmodus",
   "holidayModeDesc": "Festliche Winterhintergründe, Schneefall und Feiertagseffekte.",
   "holidayGreeting": "Frohe Feiertage",
-  "holidayBackgroundsTitle": "Feiertagsszenen",
   "holidayDialogTitle": "Frohe Feiertage!",
   "holidayDialogMessage": "Ich wünsche dir eine schöne Weihnachtszeit! Probiere unser neues festliches Feiertagsthema mit Winterszenen und Schneefall aus.",
   "holidayDialogTryBtn": "Feiertagsmodus testen",

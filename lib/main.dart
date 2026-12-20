@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/services/hive_service.dart';
 import 'package:watersort/l10n/app_localizations.dart';
-import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/theme/app_theme.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/views/home_view.dart';
@@ -35,8 +34,6 @@ class WaterSortApp extends ConsumerWidget {
     final localeCode = ref.watch(
       homeViewModelProvider.select((state) => state.localeCode),
     );
-    // Rebuild the MaterialApp theme when the theme pack changes.
-    ref.watch(homeViewModelProvider.select((state) => state.activeTheme));
 
     return MaterialApp(
       locale: localeCode != null ? Locale(localeCode) : null,
@@ -47,23 +44,18 @@ class WaterSortApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
+      theme: AppTheme.theme,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: AppTheme.systemOverlayStyle,
-        // Fredoka reads smaller than the tall BebasNeue caps at the same
-        // size, so the cafe theme scales all text up a little.
-        child: AppColors.isLight
-            ? MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(
-                    MediaQuery.textScalerOf(context).scale(10) / 10 * 1.15,
-                  ),
-                ),
-                child: child!,
-              )
-            : child!,
+        // Fredoka reads small, so all text is scaled up a little.
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(
+              MediaQuery.textScalerOf(context).scale(10) / 10 * 1.15,
+            ),
+          ),
+          child: child!,
+        ),
       ),
       home: const HomeView(),
       debugShowCheckedModeBanner: false,

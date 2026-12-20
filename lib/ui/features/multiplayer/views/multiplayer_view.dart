@@ -127,10 +127,10 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.themed(const Color(0xFF1C1C22)),
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.themed(const Color(0xFF222222)),
+                          color: AppColors.surface,
                           width: 1.0,
                         ),
                       ),
@@ -189,9 +189,9 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                           ),
                           selected: isSelected,
                           selectedColor: AppColors.accent,
-                          backgroundColor: AppColors.themed(const Color(0xFF1C1C22)),
+                          backgroundColor: AppColors.surface,
                           side: BorderSide(
-                            color: isSelected ? AppColors.accent : AppColors.themed(const Color(0xFF333333)),
+                            color: isSelected ? AppColors.accent : AppColors.border,
                           ),
                           onSelected: (_) {
                             setState(() {
@@ -205,9 +205,9 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.themed(const Color(0xFF18181E)),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.themed(const Color(0xFF222222))),
+                        border: Border.all(color: AppColors.surface),
                       ),
                       child: Row(
                         children: [
@@ -262,7 +262,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                       onPressed: () => _launchGame(_selectedDifficulty, _seed),
                     ),
                     const SizedBox(height: 28),
-                    Divider(color: AppColors.themed(const Color(0xFF262626))),
+                    Divider(color: AppColors.surface),
                     const SizedBox(height: 20),
                     Text(
                       l10n.joinRoom,
@@ -291,14 +291,14 @@ class _MultiplayerViewState extends State<MultiplayerView> {
                           letterSpacing: 1.0,
                         ),
                         filled: true,
-                        fillColor: AppColors.themed(const Color(0xFF18181E)),
+                        fillColor: AppColors.surface,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.themed(const Color(0xFF222222))),
+                          borderSide: BorderSide(color: AppColors.surface),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: AppColors.themed(const Color(0xFF222222))),
+                          borderSide: BorderSide(color: AppColors.surface),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),

@@ -83,13 +83,13 @@ class _TubeWidgetState extends State<TubeWidget> with SingleTickerProviderStateM
               height: widget.height,
               width: widget.width,
               decoration: BoxDecoration(
-                color: AppColors.themed(const Color(0xFF16161C)).withOpacity(0.85),
+                color: AppColors.card.withOpacity(0.85),
                 borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(bottomRadius),
                   top: Radius.circular(topRadius),
                 ),
                 border: Border.all(
-                  color: widget.isSelected ? accentColor : AppColors.themed(const Color(0xFF2D2D35)),
+                  color: widget.isSelected ? accentColor : AppColors.border,
                   width: widget.isSelected ? 2.4 : borderWidth,
                 ),
                 boxShadow: [
@@ -235,10 +235,10 @@ class _TubeWidgetState extends State<TubeWidget> with SingleTickerProviderStateM
                     height: 5,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppColors.themed(const Color(0xFF1E1E26)),
+                        color: AppColors.surface,
                         borderRadius: BorderRadius.circular(2.5),
                         border: Border.all(
-                          color: widget.isSelected ? accentColor : AppColors.themed(const Color(0xFF33333C)),
+                          color: widget.isSelected ? accentColor : AppColors.border,
                           width: 1.0,
                         ),
                       ),

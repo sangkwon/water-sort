@@ -17,7 +17,7 @@ class TangibleButton extends StatefulWidget {
   final bool isSecondary;
   final double height;
 
-  /// Optional leading icon (cafe theme shows it; dark packs too).
+  /// Optional leading icon.
   final IconData? icon;
 
   /// Overrides the label size.
@@ -28,18 +28,17 @@ class TangibleButton extends StatefulWidget {
 }
 
 class _TangibleButtonState extends State<TangibleButton> {
-  bool _isHovered = false;
   bool _isPressed = false;
 
   Widget _label(Color color, double size) {
     final text = Text(
-      AppColors.caps(widget.text),
+      widget.text,
       style: TextStyle(
         fontFamily: AppColors.font,
         color: color,
         fontSize: widget.fontSize ?? size,
-        fontWeight: AppColors.isLight ? FontWeight.w600 : FontWeight.w900,
-        letterSpacing: AppColors.isLight ? 0.3 : 1.5,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.3,
       ),
     );
     if (widget.icon == null) return text;
@@ -53,14 +52,15 @@ class _TangibleButtonState extends State<TangibleButton> {
     );
   }
 
-  /// Chunky, pill-shaped "jelly" button used by the cafe theme.
-  Widget _buildCafe(BuildContext context) {
+  /// Chunky, pill-shaped "jelly" button.
+  @override
+  Widget build(BuildContext context) {
     final isInteractive = widget.onPressed != null;
     final pressed = _isPressed && isInteractive;
     const double lip = 4.0;
 
     final Color fill = widget.isSecondary
-        ? AppColors.darkCard
+        ? AppColors.card
         : (isInteractive ? AppColors.accent : const Color(0xFFBFD9B2));
     final Color lipColor = widget.isSecondary
         ? AppColors.borderStrong
@@ -133,81 +133,6 @@ class _TangibleButtonState extends State<TangibleButton> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (AppColors.isLight) return _buildCafe(context);
-    final themeColor = widget.isSecondary
-        ? const Color(0xFF808080)
-        : AppColors.accent;
-    final isInteractive = widget.onPressed != null;
-    final isActive = (_isHovered || _isPressed) && isInteractive;
-
-    // Asymmetric, semi-transparent background color (off-black)
-    final buttonBg = isActive
-        ? themeColor
-        : const Color(0xFF18181E).withOpacity(0.85);
-
-    final textColor = isActive
-        ? const Color(0xFF121212) // Black text when active/hovered
-        : Colors.white; // White text normally
-
-    // 3D double-stroke offset at the very bottom (only for active CTA buttons)
-    final show3DShadow = !widget.isSecondary && !isActive;
-
-    return MouseRegion(
-      onEnter: (_) {
-        if (isInteractive) setState(() => _isHovered = true);
-      },
-      onExit: (_) {
-        if (isInteractive) setState(() => _isHovered = false);
-      },
-      child: GestureDetector(
-        onTapDown: (_) {
-          if (isInteractive) setState(() => _isPressed = true);
-        },
-        onTapUp: (_) {
-          if (isInteractive) {
-            setState(() => _isPressed = false);
-            if (widget.onPressed != null) widget.onPressed!();
-          }
-        },
-        onTapCancel: () {
-          if (isInteractive) setState(() => _isPressed = false);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeInOut,
-          height: widget.height,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: buttonBg,
-            borderRadius: BorderRadius.circular(8), // border-radius: 8px
-            border: Border.all(
-              color: themeColor,
-              width: 1.0, // 1px solid
-            ),
-            boxShadow: [
-              if (show3DShadow)
-                BoxShadow(
-                  color: AppColors.accent,
-                  offset: const Offset(0, 3.5),
-                  blurRadius: 0,
-                  spreadRadius: -0.5,
-                ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.3),
-                offset: const Offset(0, 4),
-                blurRadius: 6,
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: _label(textColor, 18),
         ),
       ),
     );

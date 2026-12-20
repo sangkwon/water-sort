@@ -15,11 +15,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get homeSubtitle => '아늑한 색깔 분류 게임';
 
   @override
-  String homeLevelPill(int level) {
-    return '레벨 $level';
-  }
-
-  @override
   String get startGame => '게임 시작';
 
   @override
@@ -27,12 +22,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get gameModes => '게임 모드';
-
-  @override
-  String get customization => '꾸미기';
-
-  @override
-  String get howToPlay => '게임 방법';
 
   @override
   String get settings => '설정';
@@ -81,44 +70,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get levelsTitle => '레벨';
-
-  @override
-  String get howToPlayTitle => '게임 방법';
-
-  @override
-  String howToPlayStep(int stepNumber) {
-    return '$stepNumber단계';
-  }
-
-  @override
-  String get howToPlayStep1Title => '병 선택하기';
-
-  @override
-  String get howToPlayStep1Desc =>
-      '병⁠을 탭⁠하⁠면 선⁠택⁠됩⁠니⁠다. 선⁠택⁠된 병⁠은 위⁠로 떠⁠오⁠르⁠며 빛⁠납⁠니⁠다.';
-
-  @override
-  String get howToPlayStep2Title => '같은 색에 붓기';
-
-  @override
-  String get howToPlayStep2Desc =>
-      '다⁠른 병⁠을 탭⁠하⁠면 물⁠을 붓⁠습⁠니⁠다. 같⁠은 색 위⁠나 빈 병⁠에⁠만 부⁠을 수 있⁠어⁠요.';
-
-  @override
-  String get howToPlayStep3Title => '모든 색 분류하기';
-
-  @override
-  String get howToPlayStep3Desc => '병⁠마⁠다 한 가⁠지 색⁠만 담⁠기⁠도⁠록 물⁠을 모⁠두 정⁠리⁠하⁠세⁠요.';
-
-  @override
-  String get howToPlayStep4Title => '누구나 쉽게';
-
-  @override
-  String get howToPlayStep4Desc =>
-      '물 칸⁠마⁠다 있⁠는 기⁠호⁠를 보⁠면 눈⁠이 피⁠로⁠하⁠지 않⁠게 색⁠을 쉽⁠게 맞⁠출 수 있⁠어⁠요.';
-
-  @override
-  String get gotIt => '알겠어요!';
 
   @override
   String get multiplayerTitle => '멀티플레이';
@@ -415,183 +366,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '푼 레⁠벨 기⁠록, 별, 저⁠장⁠된 상⁠태⁠를 모⁠두 지⁠웁⁠니⁠다.';
 
   @override
-  String get themeCafe => '카페';
-
-  @override
-  String get themeMidnight => '한밤';
-
-  @override
-  String get themeCyberpunk => '사이버펑크';
-
-  @override
-  String get themeForest => '숲';
-
-  @override
-  String get themeSpace => '우주';
-
-  @override
-  String get themeRetro => '레트로';
-
-  @override
-  String get themeSunset => '노을';
-
-  @override
-  String get themeNeon => '네온';
-
-  @override
-  String get themeOcean => '바다';
-
-  @override
-  String get themeVolcano => '화산';
-
-  @override
-  String get themeAurora => '오로라';
-
-  @override
-  String get themeLavender => '라벤더';
-
-  @override
-  String get themeDesert => '사막';
-
-  @override
-  String get themeGlitch => '글리치';
-
-  @override
-  String get themeSakura => '벚꽃';
-
-  @override
-  String get themeMonochrome => '흑백';
-
-  @override
-  String get themeAquamarine => '아쿠아마린';
-
-  @override
-  String get themeSolar => '태양';
-
-  @override
-  String get customizationTitle => '꾸미기';
-
-  @override
-  String get themePalettesTitle => '테마 팔레트';
-
-  @override
-  String get customizeLiquidColorsTitle => '물 색깔 바꾸기';
-
-  @override
-  String get jsonUpper => 'JSON';
-
-  @override
-  String get liquidColorsResetSuccess => '물 색⁠깔⁠을 기⁠본⁠값⁠으⁠로 되⁠돌⁠렸⁠어⁠요.';
-
-  @override
-  String get resetAllUpper => '모두 초기화';
-
-  @override
-  String get visualsTitle => '화면';
-
-  @override
-  String get frostSolvedTubesTitle => '완성된 병 얼리기';
-
-  @override
-  String get frostSolvedTubesDesc =>
-      '완⁠성⁠된 병⁠에 얼⁠음 유⁠리 효⁠과⁠를 씌⁠워 남⁠은 병⁠에 집⁠중⁠하⁠기 쉽⁠게 합⁠니⁠다.';
-
-  @override
-  String get tubeThicknessTitle => '병 굵기';
-
-  @override
-  String get tubeThicknessDesc => '화⁠면⁠에 보⁠이⁠는 병⁠의 굵⁠기⁠를 고⁠르⁠세⁠요.';
-
-  @override
-  String get tubeThicknessSlim => '얇게';
-
-  @override
-  String get tubeThicknessMedium => '보통';
-
-  @override
-  String get tubeThicknessWide => '굵게';
-
-  @override
-  String get tubeThicknessAdaptive => '자동';
-
-  @override
-  String get customBackgroundTitle => '배경 이미지 직접 설정';
-
-  @override
-  String get customBackgroundDesc => '기⁠기⁠에 있⁠는 이⁠미⁠지⁠를 게⁠임 배⁠경⁠으⁠로 설⁠정⁠합⁠니⁠다.';
-
-  @override
-  String get customBackgroundSetSuccess => '배⁠경 이⁠미⁠지⁠를 설⁠정⁠했⁠어⁠요.';
-
-  @override
-  String get changeImage => '이미지 변경';
-
-  @override
-  String get setBackgroundImage => '배경 이미지 설정';
-
-  @override
-  String get customBackgroundRemovedSuccess => '배⁠경 이⁠미⁠지⁠를 지⁠웠⁠어⁠요.';
-
-  @override
-  String get customizeColorTitle => '색 바꾸기';
-
-  @override
-  String get hexNumber => 'HEX #';
-
-  @override
-  String get iconColorTitle => '아이콘 색';
-
-  @override
-  String get whiteUpper => '흰색';
-
-  @override
-  String get blackUpper => '검은색';
-
-  @override
-  String get hslAdjustmentTitle => 'HSL 조정';
-
-  @override
-  String get palettePresetsTitle => '팔레트 프리셋';
-
-  @override
-  String get defaultUpper => '기본값';
-
-  @override
-  String get applyUpper => '적용';
-
-  @override
-  String get themeJsonTitle => '테마 JSON';
-
-  @override
-  String get themeJsonCopiedSuccess => '테⁠마 JSON을 클⁠립⁠보⁠드⁠에 복⁠사⁠했⁠어⁠요.';
-
-  @override
-  String get themeJsonDesc =>
-      '물 색⁠깔 16개⁠를 HEX 코⁠드 JSON 배⁠열⁠로 복⁠사, 붙⁠여⁠넣⁠기, 편⁠집⁠할 수 있⁠어⁠요.';
-
-  @override
-  String get jsonMustBe16Hex => 'JSON은 HEX 색 16개⁠로 된 목⁠록⁠이⁠어⁠야 해⁠요.';
-
-  @override
-  String get jsonItemMustBeHex => '모⁠든 색 항⁠목⁠은 HEX 문⁠자⁠열⁠이⁠어⁠야 해⁠요.';
-
-  @override
-  String get themeAppliedSuccess => '테⁠마⁠를 적⁠용⁠했⁠어⁠요.';
-
-  @override
-  String get invalidJsonSyntax => 'JSON 문⁠법⁠이 올⁠바⁠르⁠지 않⁠아⁠요.';
-
-  @override
-  String mustContainExactColors(int count, int found) {
-    return '색⁠이 정⁠확⁠히 $count개⁠여⁠야 해⁠요 (현⁠재 $found개).';
-  }
-
-  @override
-  String invalidHexColor(String item) {
-    return '잘못된 HEX 색: $item';
-  }
-
-  @override
   String get sectionLanguage => '언어';
 
   @override
@@ -619,9 +393,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get localeKo => '한국어';
 
   @override
-  String get themeChristmas => '크리스마스';
-
-  @override
   String get holidayModeTitle => '연말 모드';
 
   @override
@@ -629,9 +400,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get holidayGreeting => '즐거운 연말 보내세요';
-
-  @override
-  String get holidayBackgroundsTitle => '연말 배경';
 
   @override
   String get holidayDialogTitle => '즐거운 연말 보내세요!';

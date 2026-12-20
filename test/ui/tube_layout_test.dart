@@ -10,8 +10,6 @@ TubeLayout _layout(int tubes,
       tubeCount: tubes,
       capacity: 4,
       colorCount: tubes - 2 - extra,
-      tubeSize: 'adaptive',
-      isLight: true,
       extraTubes: extra,
       reservedSlots: reserve,
     );
@@ -121,8 +119,6 @@ void main() {
         tubeCount: level.tubes.length,
         capacity: cap,
         colorCount: level.colorCount,
-        tubeSize: 'adaptive',
-        isLight: true,
         reservedSlots: 1,
       );
       // The liquid fills the tube minus 12px at the top (TubeComponent).

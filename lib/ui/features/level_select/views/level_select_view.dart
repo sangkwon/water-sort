@@ -43,10 +43,10 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.themed(const Color(0xFF1C1C22)),
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.themed(const Color(0xFF222222)),
+                          color: AppColors.surface,
                           width: 1.0,
                         ),
                       ),
@@ -117,8 +117,8 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     required bool isCurrent,
     required bool isLocked,
   }) {
-    Color cardBg = AppColors.themed(const Color(0xFF16161C)).withOpacity(0.85);
-    Color borderColor = AppColors.themed(const Color(0xFF222222));
+    Color cardBg = AppColors.card.withOpacity(0.85);
+    Color borderColor = AppColors.surface;
     Widget content;
     bool isClickable = !isLocked;
 
@@ -145,7 +145,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
               return Icon(
                 Icons.star_rounded,
                 size: 10,
-                color: isStarred ? AppColors.accent : AppColors.themed(const Color(0xFF333333)),
+                color: isStarred ? AppColors.accent : AppColors.border,
               );
             }),
           ),
@@ -153,7 +153,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
       );
     } else if (isCurrent) {
       borderColor = AppColors.accent;
-      cardBg = AppColors.themed(const Color(0xFF1C1C22));
+      cardBg = AppColors.surface;
       content = Text(
         '$levelNumber',
         style: TextStyle(
