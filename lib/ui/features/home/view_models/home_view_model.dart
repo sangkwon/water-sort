@@ -53,6 +53,8 @@ class HomeViewModelState {
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
     this.isSolvabilityIndicatorEnabled = false,
+    this.isPourTargetHintEnabled = false,
+    this.isIdleHintEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
     this.tubeSize = 'medium',
@@ -78,6 +80,10 @@ class HomeViewModelState {
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
   final bool isSolvabilityIndicatorEnabled;
+
+  /// Hint Helper sub-options (#78).
+  final bool isPourTargetHintEnabled;
+  final bool isIdleHintEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
   final String tubeSize;
@@ -105,6 +111,8 @@ class HomeViewModelState {
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
     bool? isSolvabilityIndicatorEnabled,
+    bool? isPourTargetHintEnabled,
+    bool? isIdleHintEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
     String? tubeSize,
@@ -134,6 +142,8 @@ class HomeViewModelState {
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
       isSolvabilityIndicatorEnabled:
           isSolvabilityIndicatorEnabled ?? this.isSolvabilityIndicatorEnabled,
+      isPourTargetHintEnabled: isPourTargetHintEnabled ?? this.isPourTargetHintEnabled,
+      isIdleHintEnabled: isIdleHintEnabled ?? this.isIdleHintEnabled,
       isUndoDecrementsMovesEnabled:
           isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled:
@@ -201,6 +211,9 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final isHintHelperEnabled = _progressRepository.isHintHelperEnabled();
       final isSolvabilityIndicatorEnabled =
           isHintHelperEnabled && _progressRepository.isSolvabilityIndicatorEnabled();
+      final isPourTargetHintEnabled =
+          isHintHelperEnabled && _progressRepository.isPourTargetHintEnabled();
+      final isIdleHintEnabled = isHintHelperEnabled && _progressRepository.isIdleHintEnabled();
       final isUndoDecrementsMovesEnabled = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffectsEnabled = _progressRepository.isSoundEffectsEnabled();
       final tubeSize = _progressRepository.getTubeSize();
@@ -232,6 +245,8 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         isInstantPouringEnabled: isInstantPouringEnabled,
         isHintHelperEnabled: isHintHelperEnabled,
         isSolvabilityIndicatorEnabled: isSolvabilityIndicatorEnabled,
+        isPourTargetHintEnabled: isPourTargetHintEnabled,
+        isIdleHintEnabled: isIdleHintEnabled,
         isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled,
         isSoundEffectsEnabled: isSoundEffectsEnabled,
         tubeSize: tubeSize,
@@ -318,10 +333,26 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     final newValue = !state.isHintHelperEnabled;
     await _progressRepository.setHintHelperEnabled(newValue);
     await _progressRepository.setSolvabilityIndicatorEnabled(false);
+    await _progressRepository.setPourTargetHintEnabled(false);
+    await _progressRepository.setIdleHintEnabled(false);
     state = state.copyWith(
       isHintHelperEnabled: newValue,
       isSolvabilityIndicatorEnabled: false,
+      isPourTargetHintEnabled: false,
+      isIdleHintEnabled: false,
     );
+  }
+
+  Future<void> togglePourTargetHint() async {
+    final newValue = !state.isPourTargetHintEnabled;
+    await _progressRepository.setPourTargetHintEnabled(newValue);
+    state = state.copyWith(isPourTargetHintEnabled: newValue);
+  }
+
+  Future<void> toggleIdleHint() async {
+    final newValue = !state.isIdleHintEnabled;
+    await _progressRepository.setIdleHintEnabled(newValue);
+    state = state.copyWith(isIdleHintEnabled: newValue);
   }
 
   Future<void> toggleSolvabilityIndicator() async {

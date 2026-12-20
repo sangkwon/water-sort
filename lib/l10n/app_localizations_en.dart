@@ -321,6 +321,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Color the hint button green when the level can be solved and red when stuck.';
 
   @override
+  String get settingPourTargetHintTitle => 'Show Where to Pour';
+
+  @override
+  String get settingPourTargetHintDesc =>
+      'When you pick up a tube, softly highlight the tubes it can pour into.';
+
+  @override
+  String get settingIdleHintTitle => 'Auto Hint';
+
+  @override
+  String get settingIdleHintDesc =>
+      'After 10 seconds without a move, a tube is picked up for you. Tap where to pour it.';
+
+  @override
   String get settingSuperHardTitle => 'Super Hard Difficulty';
 
   @override

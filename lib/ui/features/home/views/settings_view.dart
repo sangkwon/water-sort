@@ -331,19 +331,46 @@ class SettingsView extends ConsumerWidget {
                             .read(homeViewModelProvider.notifier)
                             .toggleHintHelper(),
                       ),
-                      if (state.isHintHelperEnabled) ...[
-                        _buildDivider(),
-                        _buildSettingRow(
-                          icon: Icons.check_circle_outline_rounded,
-                          iconColor: const Color(0xFF10B981),
-                          title: l10n.settingSolvabilityIndicatorTitle,
-                          description: l10n.settingSolvabilityIndicatorDesc,
-                          value: state.isSolvabilityIndicatorEnabled,
-                          onTap: () => ref
-                              .read(homeViewModelProvider.notifier)
-                              .toggleSolvabilityIndicator(),
+                      if (state.isHintHelperEnabled)
+                        _buildSubOptionGroup(
+                          children: [
+                            _buildSettingRow(
+                              isSubOption: true,
+                              icon: Icons.check_circle_outline_rounded,
+                              iconColor: const Color(0xFF10B981),
+                              title: l10n.settingSolvabilityIndicatorTitle,
+                              description: l10n.settingSolvabilityIndicatorDesc,
+                              value: state.isSolvabilityIndicatorEnabled,
+                              onTap: () => ref
+                                  .read(homeViewModelProvider.notifier)
+                                  .toggleSolvabilityIndicator(),
+                            ),
+                            _buildSubDivider(),
+                            _buildSettingRow(
+                              isSubOption: true,
+                              icon: Icons.ads_click_rounded,
+                              iconColor: const Color(0xFF4CAF50),
+                              title: l10n.settingPourTargetHintTitle,
+                              description: l10n.settingPourTargetHintDesc,
+                              value: state.isPourTargetHintEnabled,
+                              onTap: () => ref
+                                  .read(homeViewModelProvider.notifier)
+                                  .togglePourTargetHint(),
+                            ),
+                            _buildSubDivider(),
+                            _buildSettingRow(
+                              isSubOption: true,
+                              icon: Icons.hourglass_bottom_rounded,
+                              iconColor: const Color(0xFFFFB300),
+                              title: l10n.settingIdleHintTitle,
+                              description: l10n.settingIdleHintDesc,
+                              value: state.isIdleHintEnabled,
+                              onTap: () => ref
+                                  .read(homeViewModelProvider.notifier)
+                                  .toggleIdleHint(),
+                            ),
+                          ],
                         ),
-                      ],
                       _buildDivider(),
                       _buildSettingRow(
                         icon: Icons.visibility_off_rounded,
@@ -618,6 +645,41 @@ class SettingsView extends ConsumerWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: children);
   }
 
+  /// Hint Helper's options, set in under it with a guide line (#78).
+  Widget _buildSubOptionGroup({required List<Widget> children}) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 34, right: 10, bottom: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.accent.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 3, color: AppColors.accent.withValues(alpha: 0.45)),
+              Expanded(
+                child: Column(mainAxisSize: MainAxisSize.min, children: children),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSubDivider() {
+    return Divider(
+      height: 1,
+      thickness: 1,
+      color: AppColors.themed(Color(0xFF1F1F27)),
+      indent: 52,
+      endIndent: 12,
+    );
+  }
+
   Widget _buildDivider() {
     return Divider(
       height: 1,
@@ -636,7 +698,9 @@ class SettingsView extends ConsumerWidget {
     required bool value,
     required VoidCallback onTap,
     bool isEnabled = true,
+    bool isSubOption = false,
   }) {
+    final double iconBox = isSubOption ? 30 : 38;
     return InkWell(
       onTap: isEnabled
           ? () {
@@ -650,17 +714,19 @@ class SettingsView extends ConsumerWidget {
         duration: const Duration(milliseconds: 200),
         opacity: isEnabled ? 1.0 : 0.38,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: isSubOption
+              ? const EdgeInsets.fromLTRB(12, 10, 12, 10)
+              : const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
               Container(
-                width: 38,
-                height: 38,
+                width: iconBox,
+                height: iconBox,
                 decoration: BoxDecoration(
                   color: (value && isEnabled)
                       ? iconColor.withValues(alpha: 0.16)
                       : AppColors.themed(const Color(0xFF1F1F26)),
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(isSubOption ? 9 : 11),
                   border: Border.all(
                     color: (value && isEnabled)
                         ? iconColor.withValues(alpha: 0.35)
@@ -671,10 +737,10 @@ class SettingsView extends ConsumerWidget {
                 child: Icon(
                   icon,
                   color: (value && isEnabled) ? iconColor : AppColors.subtext,
-                  size: 20,
+                  size: isSubOption ? 16 : 20,
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: isSubOption ? 10 : 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -683,8 +749,8 @@ class SettingsView extends ConsumerWidget {
                       title,
                       style: TextStyle(
                         fontFamily: AppColors.font,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
+                        fontSize: isSubOption ? 15 : 17,
+                        fontWeight: isSubOption ? FontWeight.w700 : FontWeight.w900,
                         color: isEnabled
                             ? AppColors.headingWhite
                             : AppColors.subtext,

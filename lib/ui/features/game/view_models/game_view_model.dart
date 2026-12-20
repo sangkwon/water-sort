@@ -91,6 +91,8 @@ class GameViewModelState {
     this.isInstantPouringEnabled = false,
     this.isHintHelperEnabled = false,
     this.isSolvabilityIndicatorEnabled = false,
+    this.isPourTargetHintEnabled = false,
+    this.isIdleHintEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
     this.tubeSize = 'medium',
@@ -148,6 +150,12 @@ class GameViewModelState {
   final bool isInstantPouringEnabled;
   final bool isHintHelperEnabled;
   final bool isSolvabilityIndicatorEnabled;
+
+  /// Hint Helper sub-option (#78): highlight where the picked-up tube can pour.
+  final bool isPourTargetHintEnabled;
+
+  /// Hint Helper sub-option (#78): after a pause, point at a tube to pick up.
+  final bool isIdleHintEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
   final String tubeSize;
@@ -158,6 +166,20 @@ class GameViewModelState {
   final bool isSolving;
 
   bool get canUndo => moveHistory.isNotEmpty && !isComplete;
+
+  /// Tubes the selected tube can pour into, when [isPourTargetHintEnabled].
+  Set<int> get pourTargetIndices {
+    final from = selectedTubeIndex;
+    final tubes = level?.tubes;
+    if (!isPourTargetHintEnabled || from == null || tubes == null || isComplete) return const {};
+    if (from < 0 || from >= tubes.length) return const {};
+    final color = tubes[from].topColor;
+    if (color == null) return const {};
+    return {
+      for (int i = 0; i < tubes.length; i++)
+        if (i != from && tubes[i].canReceive(color)) i,
+    };
+  }
 
 
   GameViewModelState copyWith({
@@ -187,6 +209,8 @@ class GameViewModelState {
     bool? isInstantPouringEnabled,
     bool? isHintHelperEnabled,
     bool? isSolvabilityIndicatorEnabled,
+    bool? isPourTargetHintEnabled,
+    bool? isIdleHintEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
     String? tubeSize,
@@ -225,6 +249,8 @@ class GameViewModelState {
       isHintHelperEnabled: isHintHelperEnabled ?? this.isHintHelperEnabled,
       isSolvabilityIndicatorEnabled:
           isSolvabilityIndicatorEnabled ?? this.isSolvabilityIndicatorEnabled,
+      isPourTargetHintEnabled: isPourTargetHintEnabled ?? this.isPourTargetHintEnabled,
+      isIdleHintEnabled: isIdleHintEnabled ?? this.isIdleHintEnabled,
       isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled: isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
       tubeSize: tubeSize ?? this.tubeSize,
@@ -245,10 +271,55 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   GameViewModel({
     required this._progressRepository,
     required this._levelGenerator,
-  }) : super(const GameViewModelState());
+    this.idleHintDelay = const Duration(seconds: 10),
+  }) : super(const GameViewModelState()) {
+    addListener(_onStateForIdleHint, fireImmediately: false);
+  }
 
   final ProgressRepository _progressRepository;
   final LevelGenerator _levelGenerator;
+
+  /// How long the board must sit untouched before the auto hint shows (#78).
+  final Duration idleHintDelay;
+
+  Timer? _idleHintTimer;
+  Object? _idleActivityKey;
+
+  /// Restarts the auto-hint countdown whenever the player does something:
+  /// a move, a selection, an undo, an added tube or a new level.
+  void _onStateForIdleHint(GameViewModelState s) {
+    final key = (s.level, s.selectedTubeIndex, s.isComplete, s.isLoading);
+    if (key == _idleActivityKey) return;
+    _idleActivityKey = key;
+    _idleHintTimer?.cancel();
+    _idleHintTimer = null;
+    if (!s.isIdleHintEnabled || s.level == null || s.isLoading || s.isComplete) return;
+    if (s.selectedTubeIndex != null) return;
+    _idleHintTimer = Timer(idleHintDelay, _showIdleHint);
+  }
+
+  /// Picks up the next tube to move for the player, as if they had tapped it:
+  /// their next tap on another tube pours into it. Where to pour isn't shown.
+  Future<void> _showIdleHint() async {
+    _idleHintTimer = null;
+    if (!state.isIdleHintEnabled || state.isComplete || state.isSolving) return;
+    if (state.selectedTubeIndex != null) return;
+    final move = await _nextSolverMove();
+    if (!mounted || move == null) return;
+    if (state.selectedTubeIndex != null || state.isComplete) return;
+    HapticFeedback.lightImpact();
+    state = state.copyWith(
+      selectedTubeIndex: () => move.fromIndex,
+      hintFromIndex: () => null,
+      hintToIndex: () => null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _idleHintTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> loadLevel(int levelNumber) async {
     await _loadLevel(levelNumber);
@@ -315,6 +386,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
           isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
+          isPourTargetHintEnabled: isHintHelper && _progressRepository.isPourTargetHintEnabled(),
+          isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
           tubeSize: tubeSize,
@@ -344,6 +417,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isInstantPouringEnabled: isInstantPouring,
         isHintHelperEnabled: isHintHelper,
         isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
+        isPourTargetHintEnabled: isHintHelper && _progressRepository.isPourTargetHintEnabled(),
+        isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
         isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
         isSoundEffectsEnabled: isSoundEffects,
         tubeSize: tubeSize,
@@ -397,6 +472,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       isInstantPouringEnabled: isInstantPouring,
       isHintHelperEnabled: isHintHelper,
       isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
+      isPourTargetHintEnabled: isHintHelper && _progressRepository.isPourTargetHintEnabled(),
+      isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
       isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
       isSoundEffectsEnabled: isSoundEffects,
       tubeSize: tubeSize,
@@ -459,6 +536,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isInstantPouringEnabled: isInstantPouring,
           isHintHelperEnabled: isHintHelper,
           isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
+          isPourTargetHintEnabled: isHintHelper && _progressRepository.isPourTargetHintEnabled(),
+          isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
           tubeSize: tubeSize,
@@ -546,6 +625,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isInstantPouringEnabled: _progressRepository.isInstantPouringEnabled(),
           isHintHelperEnabled: isHintHelper,
           isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
+          isPourTargetHintEnabled: isHintHelper && _progressRepository.isPourTargetHintEnabled(),
+          isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: _progressRepository.isUndoDecrementsMovesEnabled(),
           isSoundEffectsEnabled: _progressRepository.isSoundEffectsEnabled(),
           tubeSize: _progressRepository.getTubeSize(),
@@ -931,30 +1012,38 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   int _solveGeneration = 0;
   List<WaterSortMove>? _cachedSolution;
 
-  Future<bool> showHint() async {
-    if (state.level == null || state.isComplete || state.isSolving) return false;
+  /// The next move of a solution for the current board, or null if none is
+  /// found (or the board changed while solving). Reuses the cached solution.
+  Future<WaterSortMove?> _nextSolverMove() async {
+    if (state.level == null) return null;
     final currentGen = ++_solveGeneration;
-    state = state.copyWith(isSolving: true);
+    if (_cachedSolution == null || _cachedSolution!.isEmpty) {
+      _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
+    }
+    if (currentGen != _solveGeneration) return null;
 
-    try {
-      if (_cachedSolution == null || _cachedSolution!.isEmpty) {
+    if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
+      final firstMove = _cachedSolution!.first;
+      if (!isValidPour(firstMove.fromIndex, firstMove.toIndex)) {
         _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
       }
+    }
+    if (currentGen != _solveGeneration) return null;
 
-      if (currentGen != _solveGeneration) return false;
+    if (_cachedSolution != null && _cachedSolution!.isNotEmpty) return _cachedSolution!.first;
+    return null;
+  }
 
-      if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
-        final firstMove = _cachedSolution!.first;
-        if (!isValidPour(firstMove.fromIndex, firstMove.toIndex)) {
-          _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
-        }
-      }
+  Future<bool> showHint() async {
+    if (state.level == null || state.isComplete || state.isSolving) return false;
+    state = state.copyWith(isSolving: true);
+    final gen = _solveGeneration + 1;
 
-      if (currentGen != _solveGeneration) return false;
-
-      if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
+    try {
+      final nextMove = await _nextSolverMove();
+      if (gen != _solveGeneration) return false;
+      if (nextMove != null) {
         HapticFeedback.lightImpact();
-        final nextMove = _cachedSolution!.first;
         state = state.copyWith(
           isSolving: false,
           selectedTubeIndex: () => null,
@@ -966,7 +1055,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       state = state.copyWith(isSolving: false);
       return false;
     } catch (_) {
-      if (currentGen == _solveGeneration) {
+      if (gen == _solveGeneration) {
         state = state.copyWith(isSolving: false);
       }
       return false;

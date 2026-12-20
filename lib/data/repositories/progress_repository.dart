@@ -151,6 +151,18 @@ class ProgressRepository {
     await _hiveService.setSolvabilityIndicatorEnabled(enabled);
   }
 
+  bool isPourTargetHintEnabled() => _hiveService.isPourTargetHintEnabled();
+
+  Future<void> setPourTargetHintEnabled(bool enabled) async {
+    await _hiveService.setPourTargetHintEnabled(enabled);
+  }
+
+  bool isIdleHintEnabled() => _hiveService.isIdleHintEnabled();
+
+  Future<void> setIdleHintEnabled(bool enabled) async {
+    await _hiveService.setIdleHintEnabled(enabled);
+  }
+
   bool isUndoDecrementsMovesEnabled() {
     return _hiveService.isUndoDecrementsMovesEnabled();
   }

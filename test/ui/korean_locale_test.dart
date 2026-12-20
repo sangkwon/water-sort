@@ -41,6 +41,8 @@ void main() {
     for (final key in [
       'settingHintHelperDesc',
       'settingSolvabilityIndicatorDesc',
+      'settingPourTargetHintDesc',
+      'settingIdleHintDesc',
       'restartLevel',
       'restartLevelDesc',
     ]) {
