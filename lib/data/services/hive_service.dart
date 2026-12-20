@@ -181,6 +181,29 @@ class HiveService {
     await _settingsBox.put('${profileId}_idle_hint', enabled);
   }
 
+  /// Last random puzzle choice on the home screen (#81).
+  String getRandomDifficulty() {
+    final profileId = _getActiveProfileIdSync();
+    final v = _settingsBox.get('${profileId}_random_difficulty');
+    return v is String ? v : 'Easy';
+  }
+
+  Future<void> setRandomDifficulty(String difficulty) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_random_difficulty', difficulty);
+  }
+
+  int? getRandomCapacity() {
+    final profileId = _getActiveProfileIdSync();
+    final v = _settingsBox.get('${profileId}_random_capacity');
+    return v is int ? v : null;
+  }
+
+  Future<void> setRandomCapacity(int capacity) async {
+    final profileId = _getActiveProfileIdSync();
+    await _settingsBox.put('${profileId}_random_capacity', capacity);
+  }
+
   bool isUndoDecrementsMovesEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_undo_decrements_moves');
@@ -360,6 +383,8 @@ class HiveService {
           'undo_decrements_moves': _settingsBox.get('${profile.id}_undo_decrements_moves'),
           'sound_effects': _settingsBox.get('${profile.id}_sound_effects'),
           'locale': _settingsBox.get('${profile.id}_locale'),
+          'random_difficulty': _settingsBox.get('${profile.id}_random_difficulty'),
+          'random_capacity': _settingsBox.get('${profile.id}_random_capacity'),
         },
       });
     }

@@ -168,11 +168,17 @@ class _HomeViewState extends ConsumerState<HomeView> {
           children: [
             if (state.isHolidayModeEnabled) const SnowfallOverlay(),
             SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 20,
-                ),
+              child: LayoutBuilder(
+                builder: (context, viewport) {
+                  // Tall screens fit everything with the bottle picture;
+                  // short ones drop it and scroll if still needed (#81).
+                  final showBottles = viewport.maxHeight >= 760;
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: viewport.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: Column(
                   children: [
                     Row(
@@ -222,9 +228,13 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           )
                         else
                           const SizedBox.shrink(),
+                        _SettingsButton(
+                          tooltip: l10n.settings,
+                          onTap: () => _push(const SettingsView()),
+                        ),
                       ],
                     ),
-                    const Spacer(flex: 3),
+                    const SizedBox(height: 8),
                     if (state.isHolidayModeEnabled) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -265,9 +275,14 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       ),
                       const SizedBox(height: 8),
                     ],
-                    ..._buildMenu(context, state, l10n),
+                    ..._buildMenu(context, state, l10n, showBottles: showBottles),
                   ],
                 ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -289,6 +304,11 @@ class _HomeViewState extends ConsumerState<HomeView> {
     ref.read(homeViewModelProvider.notifier).loadProgress();
   }
 
+  /// Next Level opens the current level; GameViewModel resumes it if it is
+  /// the saved game (#81).
+  Future<void> _openNextLevel(HomeViewModelState state) =>
+      _pushAndRefresh(GameView(levelNumber: state.progress?.currentLevel ?? 1));
+
   /// Continue resumes whichever game was left unfinished last (#36).
   GameView _continueView(HomeViewModelState state) => GameView.continueFrom(
     ref.read(homeViewModelProvider.notifier).savedGame(),
@@ -300,10 +320,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
   ContinueTarget _continueTarget(HomeViewModelState state) =>
       state.continueTarget ??
       ContinueTarget(level: state.progress?.currentLevel ?? 1);
-
-  bool _hasGameToContinue(HomeViewModelState state) =>
-      _continueTarget(state).isSaved ||
-      (state.progress != null && state.progress!.currentLevel > 1);
 
   /// Opens a page that may start or save a game, then refreshes the home
   /// state so the Continue badge matches the saved game (#59).
@@ -320,14 +336,15 @@ class _HomeViewState extends ConsumerState<HomeView> {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
 
-  /// Home: logo, bottle illustration, big PLAY button with a level
-  /// badge, and a 2x2 grid of secondary actions.
+  /// Home (#81): Continue, today's puzzle, then the level, random and
+  /// multiplayer sections, so every mode starts from here.
   List<Widget> _buildMenu(
     BuildContext context,
     HomeViewModelState state,
-    AppLocalizations l10n,
-  ) {
-    final level = state.progress?.currentLevel;
+    AppLocalizations l10n, {
+    required bool showBottles,
+  }) {
+    final target = _continueTarget(state);
     return [
       CafeLogo(text: l10n.appTitle.toUpperCase()),
       const SizedBox(height: 6),
@@ -342,280 +359,275 @@ class _HomeViewState extends ConsumerState<HomeView> {
           letterSpacing: 1.4,
         ),
       ),
-      const Spacer(flex: 2),
-      // Shrinks first when the daily card leaves too little height (#76).
-      // Too small to read as bottles: leave the room to the spacers.
-      Flexible(
-        flex: 6,
-        child: LayoutBuilder(
-          builder: (context, constraints) => constraints.maxHeight < 50
-              ? const SizedBox(width: 200)
-              : ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 110, maxWidth: 200),
-                  child: const AspectRatio(
-                    aspectRatio: 200 / 110,
-                    child: CustomPaint(painter: CafeBottlesPainter()),
-                  ),
-                ),
+      const Spacer(),
+      if (showBottles) ...[
+        const SizedBox(height: 8),
+        const SizedBox(
+          width: 160,
+          height: 88,
+          child: CustomPaint(painter: CafeBottlesPainter()),
         ),
-      ),
-      const Spacer(flex: 2),
-      if (state.daily != null) ...[
-        DailyPuzzleCard(summary: state.daily!, onTap: _openDaily),
-        const SizedBox(height: 20),
       ],
-      Stack(
-        clipBehavior: Clip.none,
-        children: [
-          TangibleButton(
-            key: const Key('home_play_button'),
-            text: _hasGameToContinue(state)
-                ? l10n.continueGame
-                : l10n.startGame,
-            height: 72,
-            fontSize: 28,
-            onPressed: state.isLoading ? null : () => _openGame(state),
-          ),
-          if (level != null)
+      const SizedBox(height: 16),
+      if (target.isSaved) ...[
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            TangibleButton(
+              key: const Key('home_play_button'),
+              text: l10n.continueGame,
+              icon: Icons.play_arrow_rounded,
+              height: 64,
+              fontSize: 24,
+              color: _orange,
+              lipColor: _orangeDark,
+              onPressed: state.isLoading ? null : () => _openGame(state),
+            ),
             Positioned(
               right: -8,
               top: -14,
               child: IgnorePointer(
-                child: _continueTarget(state).isRandom
+                child: target.isRandom
                     ? const CafeLevelBadge.random()
-                    : CafeLevelBadge(level: _continueTarget(state).level),
+                    : CafeLevelBadge(level: target.level),
               ),
             ),
-        ],
-      ),
-      const SizedBox(height: 20),
-      Row(
-        children: [
-          Expanded(
-            child: CafeMenuTile(
-              icon: Icons.sports_esports_rounded,
-              iconColor: const Color(0xFF7C8AA5),
-              label: l10n.gameModes,
-              onTap: () => _showGameModesSheet(context),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: CafeMenuTile(
-              icon: Icons.settings_rounded,
-              iconColor: const Color(0xFF8C8C8C),
-              label: l10n.settings,
-              onTap: () => _push(const SettingsView()),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: 14),
+      ],
+      if (state.daily != null) ...[
+        DailyPuzzleCard(summary: state.daily!, onTap: _openDaily),
+        const SizedBox(height: 12),
+      ],
+      _levelSection(state, l10n),
+      const SizedBox(height: 12),
+      _randomSection(state, l10n),
+      const SizedBox(height: 12),
+      _multiplayerSection(l10n),
     ];
   }
 
-  void _showGameModesSheet(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  static const _orange = Color(0xFFF5A33C);
+  static const _orangeDark = Color(0xFFD9822B);
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.card,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: AppColors.border, width: 1.0),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  l10n.gameModesTitle,
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.headingWhite,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TangibleButton(
-                  key: const Key('modes_daily_button'),
-                  text: l10n.dailyPuzzle,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _openDaily();
-                  },
-                ),
-                const SizedBox(height: 12),
-                TangibleButton(
-                  text: l10n.selectLevel,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _pushAndRefresh(const LevelSelectView());
-                  },
-                ),
-                const SizedBox(height: 12),
-                TangibleButton(
-                  text: l10n.randomPuzzle,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _showDifficultyDialog(context);
-                  },
-                ),
-                const SizedBox(height: 12),
-                TangibleButton(
-                  text: l10n.multiplayer,
-                  isSecondary: true,
-                  onPressed: () {
-                    Navigator.pop(sheetContext);
-                    _pushAndRefresh(const MultiplayerView());
-                  },
-                ),
-              ],
-            ),
+  Widget _section({required Widget child, EdgeInsets? padding}) => Container(
+    padding: padding ?? const EdgeInsets.fromLTRB(14, 12, 14, 14),
+    decoration: BoxDecoration(
+      color: AppColors.card,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.borderStrong, width: 1.5),
+    ),
+    child: child,
+  );
+
+  TextStyle get _sectionTitle => TextStyle(
+    fontFamily: AppColors.font,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: AppColors.headingWhite,
+  );
+
+  /// Next level (big) and Select Level (small) (#81).
+  Widget _levelSection(HomeViewModelState state, AppLocalizations l10n) {
+    final level = state.progress?.currentLevel ?? 1;
+    return _section(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.emoji_events_rounded, size: 20, color: _orange),
+              const SizedBox(width: 6),
+              Flexible(child: Text(l10n.levelGame, style: _sectionTitle, overflow: TextOverflow.ellipsis)),
+            ],
           ),
-        );
-      },
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    TangibleButton(
+                      key: const Key('home_next_level_button'),
+                      text: level == 1 && state.progress?.highestLevelCompleted == 0
+                          ? l10n.startGame
+                          : l10n.nextLevel,
+                      height: 60,
+                      fontSize: 20,
+                      onPressed: state.isLoading ? null : () => _openNextLevel(state),
+                    ),
+                    Positioned(
+                      right: -6,
+                      top: -16,
+                      child: IgnorePointer(
+                        child: Transform.scale(
+                          scale: 0.8,
+                          child: CafeLevelBadge(level: level),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: TangibleButton(
+                  key: const Key('home_select_level_button'),
+                  text: l10n.selectLevel,
+                  height: 48,
+                  fontSize: 15,
+                  color: _orange,
+                  lipColor: _orangeDark,
+                  onPressed: () => _pushAndRefresh(const LevelSelectView()),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  void _showDifficultyDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
+  Widget _chip(String label, bool selected, VoidCallback onTap, {Key? key}) {
+    return GestureDetector(
+      key: key,
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFFFD9A8) : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? _orange : AppColors.border,
+            width: selected ? 1.5 : 1.0,
+          ),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontFamily: AppColors.font,
+            fontSize: 13,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: AppColors.headingWhite,
+          ),
+        ),
+      ),
+    );
+  }
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        String selectedDifficulty = 'Easy';
-        int selectedCapacity = 4;
-
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Dialog(
-              backgroundColor: AppColors.card,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: AppColors.surface, width: 1.0),
-              ),
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+  /// Difficulty and tube size picked right on the home screen; the choice is
+  /// kept for next time (#81). Always starts a new puzzle.
+  Widget _randomSection(HomeViewModelState state, AppLocalizations l10n) {
+    final vm = ref.read(homeViewModelProvider.notifier);
+    final label = TextStyle(
+      fontFamily: AppColors.font,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: AppColors.subtext,
+    );
+    return _section(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.casino_rounded, size: 20, color: _orange),
+              const SizedBox(width: 6),
+              Flexible(child: Text(l10n.randomPuzzle, style: _sectionTitle, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final d in randomDifficulties)
+                _chip(
+                  _difficultyLabel(context, d),
+                  state.randomDifficulty == d,
+                  () => vm.selectRandomDifficulty(d),
+                  key: Key('home_random_difficulty_$d'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                // Shrinks rather than overflows with large fonts.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
                     children: [
-                      const SizedBox(height: 12),
-                      ...[
-                        {'value': 'Easy', 'defaultCap': 4},
-                        {'value': 'Medium', 'defaultCap': 4},
-                        {'value': 'Hard', 'defaultCap': 5},
-                        {'value': 'Super Hard', 'defaultCap': 5},
-                        {'value': 'Super Duper Hard', 'defaultCap': 6},
-                      ].map((diff) {
-                        final diffValue = diff['value'] as String;
-                        final isSelected = selectedDifficulty == diffValue;
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: TangibleButton(
-                            text: _difficultyLabel(context, diffValue),
-                            isSecondary: !isSelected,
-                            onPressed: () {
-                              setState(() {
-                                selectedDifficulty = diffValue;
-                                selectedCapacity = diff['defaultCap'] as int;
-                              });
-                            },
-                          ),
-                        );
-                      }),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.tubeCapacity,
-                            style: TextStyle(
-                              fontFamily: AppColors.font,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.headingWhite,
-                            ),
-                          ),
-                          Text(
-                            '$selectedCapacity',
-                            style: TextStyle(
-                              fontFamily: AppColors.font,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Slider(
-                        value: selectedCapacity.toDouble(),
-                        min: 4,
-                        max: 6,
-                        divisions: 2,
-                        activeColor: AppColors.accent,
-                        inactiveColor: AppColors.surface,
-                        onChanged: (val) {
-                          setState(() {
-                            selectedCapacity = val.round();
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      TangibleButton(
-                        text: l10n.playPuzzle,
-                        onPressed: () {
-                          Navigator.pop(context);
-                          _pushAndRefresh(
-                            GameView(
-                              levelNumber: 0,
-                              isRandom: true,
-                              randomDifficulty: selectedDifficulty,
-                              randomCapacity: selectedCapacity,
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          l10n.cancelUpper,
-                          style: TextStyle(
-                            fontFamily: AppColors.font,
-                            color: AppColors.subtext,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
+                      Text(l10n.tubeSizeShort, style: label),
+                      const SizedBox(width: 8),
+                      for (final c in const [4, 5, 6]) ...[
+                        _chip(
+                          l10n.tubeSizeCells(c),
+                          state.randomCapacity == c,
+                          () => vm.selectRandomCapacity(c),
+                          key: Key('home_random_capacity_$c'),
                         ),
-                      ),
+                        const SizedBox(width: 6),
+                      ],
                     ],
                   ),
                 ),
               ),
-            );
-          },
-        );
-      },
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 96,
+                child: TangibleButton(
+                  key: const Key('home_random_start_button'),
+                  text: l10n.startShort,
+                  height: 42,
+                  fontSize: 16,
+                  color: _orange,
+                  lipColor: _orangeDark,
+                  onPressed: () => _pushAndRefresh(
+                    GameView(
+                      levelNumber: 0,
+                      isRandom: true,
+                      randomDifficulty: state.randomDifficulty,
+                      randomCapacity: state.randomCapacity,
+                      // A new seed so a saved puzzle with the same settings
+                      // is not resumed.
+                      randomSeed: DateTime.now().millisecondsSinceEpoch,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _multiplayerSection(AppLocalizations l10n) {
+    return GestureDetector(
+      key: const Key('home_multiplayer_card'),
+      onTap: () => _pushAndRefresh(const MultiplayerView()),
+      behavior: HitTestBehavior.opaque,
+      child: _section(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        child: Row(
+          children: [
+            const Icon(Icons.people_alt_rounded, size: 22, color: _orange),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.multiplayer, style: _sectionTitle)),
+            Icon(Icons.chevron_right_rounded, color: AppColors.subtext),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1187,88 +1199,30 @@ class CafeLevelBadge extends StatelessWidget {
   }
 }
 
-/// Square-ish cream card with an icon and a label (cafe home menu).
-class CafeMenuTile extends StatefulWidget {
-  const CafeMenuTile({
-    super.key,
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-    required this.onTap,
-  });
+/// Small round settings button at the top right of home (#81).
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton({required this.tooltip, required this.onTap});
 
-  final IconData icon;
-  final Color iconColor;
-  final String label;
+  final String tooltip;
   final VoidCallback onTap;
 
   @override
-  State<CafeMenuTile> createState() => _CafeMenuTileState();
-}
-
-class _CafeMenuTileState extends State<CafeMenuTile> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    const double lip = 4.0;
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        widget.onTap();
-      },
-      child: SizedBox(
-        height: 92,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              top: lip,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.borderStrong,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-              ),
-            ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 80),
-              left: 0,
-              right: 0,
-              top: _pressed ? lip : 0,
-              bottom: _pressed ? 0 : lip,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.borderStrong, width: 1.5),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(widget.icon, size: 30, color: widget.iconColor),
-                    const SizedBox(height: 6),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(
-                        widget.label,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: AppColors.font,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.headingWhite,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        key: const Key('home_settings_button'),
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.borderStrong, width: 1.5),
+          ),
+          child: Icon(Icons.settings_rounded, size: 24, color: AppColors.subtext),
         ),
       ),
     );

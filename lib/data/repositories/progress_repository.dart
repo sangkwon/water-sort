@@ -153,6 +153,11 @@ class ProgressRepository {
     await _hiveService.setIdleHintEnabled(enabled);
   }
 
+  String getRandomDifficulty() => _hiveService.getRandomDifficulty();
+  Future<void> setRandomDifficulty(String d) => _hiveService.setRandomDifficulty(d);
+  int? getRandomCapacity() => _hiveService.getRandomCapacity();
+  Future<void> setRandomCapacity(int c) => _hiveService.setRandomCapacity(c);
+
   bool isUndoDecrementsMovesEnabled() {
     return _hiveService.isUndoDecrementsMovesEnabled();
   }

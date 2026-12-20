@@ -7,6 +7,8 @@ import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/main.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
 import 'package:watersort/ui/features/home/views/home_view.dart';
+import 'package:watersort/ui/features/home/views/settings_view.dart';
+import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,28 +40,107 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('a new player sees Start Game and the main menu', (tester) async {
+  Future<void> openSettings(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('home_settings_button')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a new player sees every mode on the home screen (#81)', (tester) async {
     await pumpApp(tester);
     expect(find.text('Start Game'), findsOneWidget);
-    expect(find.text('Game Modes'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+    expect(find.text('Select Level'), findsOneWidget);
+    expect(find.text('Random Puzzle'), findsOneWidget);
+    expect(find.text('Multiplayer'), findsOneWidget);
+    expect(find.byKey(const Key('home_settings_button')), findsOneWidget);
+    expect(find.text('Game Modes'), findsNothing);
   });
 
-  testWidgets('a returning player sees Continue with a level badge', (tester) async {
-    await hive.repository().saveProgress(const UserProgress(currentLevel: 4));
+  testWidgets('a returning player sees Next Level with a level badge', (tester) async {
+    await hive.repository().saveProgress(const UserProgress(currentLevel: 4, highestLevelCompleted: 3));
     await pumpApp(tester);
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Next Level'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
     expect(
       find.descendant(of: find.byType(CafeLevelBadge), matching: find.text('4')),
       findsOneWidget,
     );
   });
 
-  testWidgets('home shows Game Modes and Settings tiles only (#75)', (tester) async {
+  testWidgets('the settings button opens Settings (#81)', (tester) async {
     await pumpApp(tester);
-    expect(find.byType(CafeMenuTile), findsNWidgets(2));
-    expect(find.text('Customization'), findsNothing);
-    expect(find.text('How to Play'), findsNothing);
+    await openSettings(tester);
+    expect(find.byType(SettingsView), findsOneWidget);
+  });
+
+  testWidgets('Select Level opens the level list (#81)', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('home_select_level_button')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LevelSelectView), findsOneWidget);
+  });
+
+  testWidgets('Next Level opens the current level, not a saved random puzzle (#81)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 6, highestLevelCompleted: 5));
+    await repo.saveActiveLevelState({
+      'levelNumber': -1,
+      'isRandomMode': true,
+      'randomDifficulty': 'Hard',
+      'randomSeed': 4242,
+      'randomColorCount': 2,
+      'randomCapacity': 2,
+      'moveCount': 3,
+      'tubes': [
+        {'colors': [0xFFFF0000, 0xFF0000FF], 'capacity': 2},
+        {'colors': [0xFF0000FF, 0xFFFF0000], 'capacity': 2},
+        {'colors': <int>[], 'capacity': 2},
+      ],
+      'moveHistory': <Map<String, dynamic>>[],
+    });
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('home_next_level_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await waitForGame(tester);
+    expect(gameState(tester).isRandomMode, isFalse);
+    expect(gameState(tester).level!.levelNumber, 6);
+  });
+
+  testWidgets('the random choice starts from home and is remembered (#81)', (tester) async {
+    final repo = hive.repository();
+    await pumpApp(tester);
+
+    await tester.tap(find.byKey(const Key('home_random_difficulty_Hard')));
+    await tester.pump();
+    expect(repo.getRandomDifficulty(), 'Hard');
+    expect(repo.getRandomCapacity(), 5);
+    await tester.tap(find.byKey(const Key('home_random_capacity_6')));
+    await tester.pump();
+    expect(repo.getRandomCapacity(), 6);
+
+    await tester.ensureVisible(find.byKey(const Key('home_random_start_button')));
+    await tester.tap(find.byKey(const Key('home_random_start_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await waitForGame(tester);
+    final state = gameState(tester);
+    expect(state.isRandomMode, isTrue);
+    expect(state.randomDifficulty, 'Hard');
+    expect(state.level!.tubes.first.capacity, 6);
+
+    Navigator.of(tester.element(find.byType(GameView))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // A fresh home screen shows the same choice.
+    await tester.pumpWidget(const SizedBox());
+    await pumpApp(tester);
+    final chip = tester.widget<Text>(find.descendant(
+      of: find.byKey(const Key('home_random_capacity_6')),
+      matching: find.byType(Text),
+    ));
+    expect(chip.style!.fontWeight, FontWeight.w700);
   });
 
   testWidgets('Start Game opens level 1', (tester) async {
@@ -78,8 +159,7 @@ void main() {
     await repo.saveExtraTubeCharges(ExtraTubeCharges(charges: 1, anchor: DateTime.now()));
     await pumpApp(tester);
 
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     final item = find.text('Reset Extra Tubes');
     await tester.scrollUntilVisible(item, 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(item);
@@ -93,8 +173,7 @@ void main() {
   testWidgets('Licenses in settings shows the GPL notice', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     final item = find.text('Licenses');
     await tester.scrollUntilVisible(item, 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(item);
@@ -181,10 +260,14 @@ void main() {
     expect(state.level!.tubes.length, 3);
   });
 
-  testWidgets('Continue opens the current level when nothing is saved', (tester) async {
+  testWidgets('Next Level opens the current level when nothing is saved', (tester) async {
     await hive.repository().saveProgress(const UserProgress(currentLevel: 6));
     await pumpApp(tester);
-    await tapContinue(tester);
+    expect(find.text('Continue'), findsNothing);
+    await tester.tap(find.byKey(const Key('home_next_level_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await waitForGame(tester);
     final state = gameState(tester);
     expect(state.isRandomMode, isFalse);
     expect(state.level!.levelNumber, 6);
@@ -200,7 +283,8 @@ void main() {
     await repo.saveActiveLevelState(savedGame(levelNumber: 2));
     await pumpApp(tester);
     expect(badgeText('2'), findsOneWidget);
-    expect(badgeText('6'), findsNothing);
+    // The other 6 is the Next Level badge (#81).
+    expect(badgeText('6'), findsOneWidget);
   });
 
   testWidgets('the badge marks a saved random puzzle (#59)', (tester) async {
@@ -209,28 +293,27 @@ void main() {
     await repo.saveActiveLevelState(savedGame(levelNumber: -1, isRandom: true));
     await pumpApp(tester);
     expect(badgeText('RANDOM'), findsOneWidget);
-    expect(badgeText('6'), findsNothing);
+    // The other 6 is the Next Level badge (#81).
+    expect(badgeText('6'), findsOneWidget);
   });
 
   testWidgets('a saved level 1 game shows Continue (#59)', (tester) async {
     await hive.repository().saveActiveLevelState(savedGame(levelNumber: 1));
     await pumpApp(tester);
     expect(find.text('Continue'), findsOneWidget);
-    expect(badgeText('1'), findsOneWidget);
+    // Continue and Next Level both point at level 1 (#81).
+    expect(badgeText('1'), findsNWidgets(2));
   });
 
-  testWidgets('the badge refreshes after a random puzzle from Game Modes (#59)', (tester) async {
+  testWidgets('the badge refreshes after a random puzzle from home (#59)', (tester) async {
     final repo = hive.repository();
     await repo.saveProgress(const UserProgress(currentLevel: 6));
     await repo.saveActiveLevelState(savedGame(levelNumber: 2));
     await pumpApp(tester);
     expect(badgeText('2'), findsOneWidget);
 
-    await tester.tap(find.text('Game Modes'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Random Puzzle'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Play Puzzle'));
+    await tester.ensureVisible(find.byKey(const Key('home_random_start_button')));
+    await tester.tap(find.byKey(const Key('home_random_start_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(GameView), findsOneWidget);
@@ -248,8 +331,7 @@ void main() {
     final repo = hive.repository();
     await pumpApp(tester);
 
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
 
     expect(find.text('Hint Helper'), findsOneWidget);
     expect(find.text('Solvability Indicator'), findsNothing);
@@ -274,8 +356,7 @@ void main() {
     final repo = hive.repository();
     await pumpApp(tester);
 
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
+    await openSettings(tester);
     expect(find.text('Show Where to Pour'), findsNothing);
     expect(find.text('Auto Hint'), findsNothing);
 

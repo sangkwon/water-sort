@@ -39,6 +39,15 @@ class ContinueTarget {
   final bool isSaved;
 }
 
+/// Random puzzle difficulties in menu order (#81).
+const randomDifficulties = ['Easy', 'Medium', 'Hard', 'Super Hard', 'Super Duper Hard'];
+
+int defaultRandomCapacity(String difficulty) => switch (difficulty) {
+      'Hard' || 'Super Hard' => 5,
+      'Super Duper Hard' => 6,
+      _ => 4,
+    };
+
 class HomeViewModelState {
   const HomeViewModelState({
     this.progress,
@@ -59,6 +68,8 @@ class HomeViewModelState {
     this.localeCode,
     this.continueTarget,
     this.daily,
+    this.randomDifficulty = 'Easy',
+    this.randomCapacity = 4,
   });
 
   final UserProgress? progress;
@@ -84,6 +95,10 @@ class HomeViewModelState {
   /// Today's puzzle and streak for the home entry (#76).
   final DailySummary? daily;
 
+  /// Random puzzle choice on the home screen, kept between visits (#81).
+  final String randomDifficulty;
+  final int randomCapacity;
+
   HomeViewModelState copyWith({
     UserProgress? progress,
     UserProfile? Function()? activeProfile,
@@ -103,6 +118,8 @@ class HomeViewModelState {
     String? Function()? localeCode,
     ContinueTarget? continueTarget,
     DailySummary? daily,
+    String? randomDifficulty,
+    int? randomCapacity,
   }) {
     return HomeViewModelState(
       progress: progress ?? this.progress,
@@ -129,6 +146,8 @@ class HomeViewModelState {
       localeCode: localeCode != null ? localeCode() : this.localeCode,
       continueTarget: continueTarget ?? this.continueTarget,
       daily: daily ?? this.daily,
+      randomDifficulty: randomDifficulty ?? this.randomDifficulty,
+      randomCapacity: randomCapacity ?? this.randomCapacity,
     );
   }
 }
@@ -187,6 +206,9 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
           !isHolidayMode &&
           !_progressRepository.hasShownHolidayGreeting();
       final localeCode = _progressRepository.getLocale();
+      final randomDifficulty = randomDifficulties.contains(_progressRepository.getRandomDifficulty())
+          ? _progressRepository.getRandomDifficulty()
+          : randomDifficulties.first;
       state = state.copyWith(
         progress: progress,
         activeProfile: () => activeProfile,
@@ -205,11 +227,28 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         localeCode: () => localeCode,
         continueTarget: _continueTarget(progress),
         daily: _progressRepository.getDailySummary(),
+        randomDifficulty: randomDifficulty,
+        randomCapacity: _progressRepository.getRandomCapacity() ??
+            defaultRandomCapacity(randomDifficulty),
         isLoading: false,
       );
     } catch (e) {
       state = state.copyWith(isLoading: false);
     }
+  }
+
+  /// Picking a difficulty also resets the tube capacity to its default,
+  /// as the old difficulty dialog did.
+  Future<void> selectRandomDifficulty(String difficulty) async {
+    final capacity = defaultRandomCapacity(difficulty);
+    await _progressRepository.setRandomDifficulty(difficulty);
+    await _progressRepository.setRandomCapacity(capacity);
+    state = state.copyWith(randomDifficulty: difficulty, randomCapacity: capacity);
+  }
+
+  Future<void> selectRandomCapacity(int capacity) async {
+    await _progressRepository.setRandomCapacity(capacity);
+    state = state.copyWith(randomCapacity: capacity);
   }
 
   Future<void> toggleHolidayMode() async {

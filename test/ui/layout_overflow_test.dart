@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Key;
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
@@ -127,6 +128,7 @@ void main() {
       await repo.setSolvabilityIndicatorEnabled(true);
       await pumpApp(tester, width, scale);
 
+      await tester.ensureVisible(find.text('Start Game'));
       await tester.tap(find.text('Start Game'));
       await pumpFor(tester, const Duration(milliseconds: 600));
       expect(find.byType(GameView), findsOneWidget);
@@ -145,14 +147,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final menu in ['Game Modes', 'Settings']) {
-      testWidgets('$menu fits at ${width}dp, font x$scale', (tester) async {
-        await pumpApp(tester, width, scale);
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.text(menu));
-        await pumpFor(tester, const Duration(milliseconds: 800));
-        expect(tester.takeException(), isNull);
-      });
-    }
+    testWidgets('home fits at ${width}dp, font x$scale', (tester) async {
+      await pumpApp(tester, width, scale);
+      expect(tester.takeException(), isNull);
+      // Every section can be reached by scrolling on short screens (#81).
+      await tester.ensureVisible(find.byKey(const Key('home_multiplayer_card')));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Settings fits at ${width}dp, font x$scale', (tester) async {
+      await pumpApp(tester, width, scale);
+      await tester.tap(find.byKey(const Key('home_settings_button')));
+      await pumpFor(tester, const Duration(milliseconds: 800));
+      expect(tester.takeException(), isNull);
+    });
   }
 }

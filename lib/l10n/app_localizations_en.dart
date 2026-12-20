@@ -21,13 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueGame => 'Continue';
 
   @override
-  String get gameModes => 'Game Modes';
-
-  @override
   String get settings => 'Settings';
-
-  @override
-  String get gameModesTitle => 'Game Modes';
 
   @override
   String get selectLevel => 'Select Level';
@@ -36,13 +30,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get randomPuzzle => 'Random Puzzle';
 
   @override
+  String get levelGame => 'Level Game';
+
+  @override
+  String get tubeSizeShort => 'Size';
+
+  @override
+  String get startShort => 'Start';
+
+  @override
+  String tubeSizeCells(int count) {
+    return '$count';
+  }
+
+  @override
   String get multiplayer => 'Multiplayer';
-
-  @override
-  String get tubeCapacity => 'Tube Capacity';
-
-  @override
-  String get playPuzzle => 'Play Puzzle';
 
   @override
   String get selectProfileTitle => 'Select Profile';

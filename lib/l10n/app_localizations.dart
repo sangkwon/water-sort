@@ -121,23 +121,11 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueGame;
 
-  /// No description provided for @gameModes.
-  ///
-  /// In en, this message translates to:
-  /// **'Game Modes'**
-  String get gameModes;
-
   /// No description provided for @settings.
   ///
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
-
-  /// No description provided for @gameModesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Game Modes'**
-  String get gameModesTitle;
 
   /// No description provided for @selectLevel.
   ///
@@ -151,23 +139,35 @@ abstract class AppLocalizations {
   /// **'Random Puzzle'**
   String get randomPuzzle;
 
+  /// No description provided for @levelGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Level Game'**
+  String get levelGame;
+
+  /// No description provided for @tubeSizeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get tubeSizeShort;
+
+  /// No description provided for @startShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startShort;
+
+  /// No description provided for @tubeSizeCells.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String tubeSizeCells(int count);
+
   /// No description provided for @multiplayer.
   ///
   /// In en, this message translates to:
   /// **'Multiplayer'**
   String get multiplayer;
-
-  /// No description provided for @tubeCapacity.
-  ///
-  /// In en, this message translates to:
-  /// **'Tube Capacity'**
-  String get tubeCapacity;
-
-  /// No description provided for @playPuzzle.
-  ///
-  /// In en, this message translates to:
-  /// **'Play Puzzle'**
-  String get playPuzzle;
 
   /// No description provided for @selectProfileTitle.
   ///

@@ -21,13 +21,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get continueGame => 'Fortsetzen';
 
   @override
-  String get gameModes => 'Spielmodi';
-
-  @override
   String get settings => 'Einstellungen';
-
-  @override
-  String get gameModesTitle => 'Spielmodi';
 
   @override
   String get selectLevel => 'Level auswählen';
@@ -36,13 +30,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get randomPuzzle => 'Zufälliges Rätsel';
 
   @override
+  String get levelGame => 'Level-Spiel';
+
+  @override
+  String get tubeSizeShort => 'Größe';
+
+  @override
+  String get startShort => 'Start';
+
+  @override
+  String tubeSizeCells(int count) {
+    return '$count';
+  }
+
+  @override
   String get multiplayer => 'Mehrspieler';
-
-  @override
-  String get tubeCapacity => 'Röhrchen-Kapazität';
-
-  @override
-  String get playPuzzle => 'Rätsel spielen';
 
   @override
   String get selectProfileTitle => 'Profil auswählen';

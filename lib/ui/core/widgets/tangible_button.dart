@@ -10,6 +10,8 @@ class TangibleButton extends StatefulWidget {
     this.height = 56,
     this.icon,
     this.fontSize,
+    this.color,
+    this.lipColor,
   });
 
   final String text;
@@ -22,6 +24,10 @@ class TangibleButton extends StatefulWidget {
 
   /// Overrides the label size.
   final double? fontSize;
+
+  /// Overrides the fill and lip colors of a primary button.
+  final Color? color;
+  final Color? lipColor;
 
   @override
   State<TangibleButton> createState() => _TangibleButtonState();
@@ -61,10 +67,10 @@ class _TangibleButtonState extends State<TangibleButton> {
 
     final Color fill = widget.isSecondary
         ? AppColors.card
-        : (isInteractive ? AppColors.accent : const Color(0xFFBFD9B2));
+        : (isInteractive ? widget.color ?? AppColors.accent : const Color(0xFFBFD9B2));
     final Color lipColor = widget.isSecondary
         ? AppColors.borderStrong
-        : (isInteractive ? AppColors.accentDark : const Color(0xFFA3C095));
+        : (isInteractive ? widget.lipColor ?? AppColors.accentDark : const Color(0xFFA3C095));
     final Color textColor =
         widget.isSecondary ? AppColors.headingWhite : AppColors.onAccent;
 
