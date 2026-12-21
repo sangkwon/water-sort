@@ -318,6 +318,10 @@ class HiveService {
   Future<void> saveLevelStars(int levelNumber, int stars) async {
     final profileId = _getActiveProfileIdSync();
     final starsMap = Map<dynamic, dynamic>.from(getAllLevelStars());
+    // Keep the best result: replaying a level must never lower its stars.
+    final previous = starsMap[levelNumber] ?? starsMap[levelNumber.toString()];
+    if (previous is int && previous >= stars) return;
+    starsMap.remove(levelNumber.toString());
     starsMap[levelNumber] = stars;
     await _settingsBox.put('${profileId}_level_stars', starsMap);
   }
