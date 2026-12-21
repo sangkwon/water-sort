@@ -158,8 +158,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
     }
-    expect(gameState(tester).hintFromIndex, isNotNull);
-    expect(gameState(tester).hintToIndex, isNotNull);
+    expect(gameState(tester).selectedTubeIndex, isNotNull);
 
     await pour(tester, 3, 2);
     await settle(tester);

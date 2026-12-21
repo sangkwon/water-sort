@@ -94,8 +94,6 @@ class GameViewModelState {
     this.isIdleHintEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
-    this.hintFromIndex,
-    this.hintToIndex,
     this.isHolidayModeEnabled = false,
     this.isSolving = false,
   });
@@ -154,8 +152,6 @@ class GameViewModelState {
   final bool isIdleHintEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
-  final int? hintFromIndex;
-  final int? hintToIndex;
   final bool isHolidayModeEnabled;
   final bool isSolving;
 
@@ -206,8 +202,6 @@ class GameViewModelState {
     bool? isIdleHintEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
-    int? Function()? hintFromIndex,
-    int? Function()? hintToIndex,
     bool? isHolidayModeEnabled,
     bool? isSolving,
   }) {
@@ -243,10 +237,6 @@ class GameViewModelState {
       isIdleHintEnabled: isIdleHintEnabled ?? this.isIdleHintEnabled,
       isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled: isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
-      hintFromIndex:
-          hintFromIndex != null ? hintFromIndex() : this.hintFromIndex,
-      hintToIndex:
-          hintToIndex != null ? hintToIndex() : this.hintToIndex,
       isHolidayModeEnabled: isHolidayModeEnabled ?? this.isHolidayModeEnabled,
       isSolving: isSolving ?? this.isSolving,
     );
@@ -293,12 +283,15 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     final move = await _nextSolverMove();
     if (!mounted || move == null) return;
     if (state.selectedTubeIndex != null || state.isComplete) return;
+    _pickUpHintTube(move);
+  }
+
+  /// Picks up the tube a hint's [move] starts from, as if the player had
+  /// tapped it. Shared by the hint button and the auto hint, so their next
+  /// tap on another tube pours into it.
+  void _pickUpHintTube(WaterSortMove move) {
     HapticFeedback.lightImpact();
-    state = state.copyWith(
-      selectedTubeIndex: () => move.fromIndex,
-      hintFromIndex: () => null,
-      hintToIndex: () => null,
-    );
+    state = state.copyWith(selectedTubeIndex: () => move.fromIndex);
   }
 
   @override
@@ -685,13 +678,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       return;
     }
 
-    if (state.hintFromIndex != null || state.hintToIndex != null) {
-      state = state.copyWith(
-        hintFromIndex: () => null,
-        hintToIndex: () => null,
-      );
-    }
-
     if (state.selectedTubeIndex == null) {
       if (!state.level!.tubes[index].isEmpty) {
         HapticFeedback.lightImpact();
@@ -879,8 +865,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isComplete: false,
         isStuck: _shouldDetectStuck ? isLevelStuck(restoredLevel) : false,
         moveHistory: newHistory,
-        hintFromIndex: () => null,
-        hintToIndex: () => null,
       );
 
     _saveCurrentState();
@@ -924,8 +908,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       level: newLevel,
       moveHistory: newHistory,
       selectedTubeIndex: () => null,
-      hintFromIndex: () => null,
-      hintToIndex: () => null,
       isStuck: _shouldDetectStuck ? isLevelStuck(newLevel) : false,
       extraTubesAdded: state.extraTubesAdded + 1,
       extraTubeCharges: spent.charges,
@@ -1005,13 +987,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       final nextMove = await _nextSolverMove();
       if (gen != _solveGeneration) return false;
       if (nextMove != null) {
-        HapticFeedback.lightImpact();
-        state = state.copyWith(
-          isSolving: false,
-          selectedTubeIndex: () => null,
-          hintFromIndex: () => nextMove.fromIndex,
-          hintToIndex: () => nextMove.toIndex,
-        );
+        state = state.copyWith(isSolving: false);
+        _pickUpHintTube(nextMove);
         return true;
       }
       state = state.copyWith(isSolving: false);

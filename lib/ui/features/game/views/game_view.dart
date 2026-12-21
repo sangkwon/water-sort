@@ -237,8 +237,6 @@ class _GameViewState extends ConsumerState<GameView> {
           s.isSolving,
           s.isHintHelperEnabled,
           s.isSolvabilityIndicatorEnabled,
-          s.hintFromIndex,
-          s.hintToIndex,
           s.isHolidayModeEnabled,
           s.moveHistory.length,
           s.extraTubeCharges,
@@ -264,8 +262,6 @@ class _GameViewState extends ConsumerState<GameView> {
               prev?.selectedTubeIndex != next.selectedTubeIndex ||
               !identical(prev?.lastPour, next.lastPour) ||
               !identical(prev?.lastBlockedTap, next.lastBlockedTap) ||
-              prev?.hintFromIndex != next.hintFromIndex ||
-              prev?.hintToIndex != next.hintToIndex ||
               prev?.isComplete != next.isComplete ||
               prev?.isInstantPouringEnabled != next.isInstantPouringEnabled ||
               prev?.isSoundEffectsEnabled != next.isSoundEffectsEnabled ||
