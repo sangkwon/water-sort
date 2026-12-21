@@ -426,7 +426,6 @@ void main() {
       expect(idleVm.state.selectedTubeIndex, isNull);
       await waitForPick();
       expect(idleVm.state.selectedTubeIndex, isNotNull);
-      expect(idleVm.state.hintToIndex, isNull);
     });
 
     test('the next tap on another tube pours into it', () async {
@@ -464,6 +463,38 @@ void main() {
       await open(enabled: false);
       await Future<void>.delayed(const Duration(milliseconds: 400));
       expect(idleVm.state.selectedTubeIndex, isNull);
+    });
+  });
+
+  group('hint button', () {
+    setUp(() async {
+      await repo.setHintHelperEnabled(true);
+      await vm.loadLevel(1);
+    });
+
+    test('picks up the tube to move, like the idle hint', () async {
+      expect(await vm.showHint(), isTrue);
+      expect(vm.state.selectedTubeIndex, isNotNull);
+      expect(vm.state.isSolving, isFalse);
+    });
+
+    test('the next tap on another tube pours into it', () async {
+      await vm.showHint();
+      final from = vm.state.selectedTubeIndex!;
+      final to = [0, 1, 2].firstWhere((i) => i != from && vm.isValidPour(from, i));
+      vm.selectTube(to);
+      expect(vm.state.moveCount, 1);
+      expect(vm.state.lastPour?.fromIndex, from);
+      expect(vm.state.lastPour?.toIndex, to);
+    });
+
+    test('replaces a tube the player is already holding', () async {
+      vm.selectTube(0);
+      await vm.showHint();
+      final from = vm.state.selectedTubeIndex!;
+      final to = [0, 1, 2].firstWhere((i) => i != from && vm.isValidPour(from, i));
+      vm.selectTube(to);
+      expect(vm.state.lastPour?.fromIndex, from);
     });
   });
 }

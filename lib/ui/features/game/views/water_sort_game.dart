@@ -141,8 +141,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
-        _tubes[i].isHintSource = _state.hintFromIndex == i;
-        _tubes[i].isHintTarget = _state.hintToIndex == i;
         _tubes[i].isPourTarget = pourTargets.contains(i);
       }
     }
@@ -290,8 +288,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         )
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
-          ..isHintSource = _state.hintFromIndex == i
-          ..isHintTarget = _state.hintToIndex == i
           ..isPourTarget = _state.pourTargetIndices.contains(i);
         _tubes.add(comp);
         add(comp);
@@ -548,8 +544,6 @@ class TubeComponent extends PositionComponent {
   bool isSelected;
   bool isSuperHardModeEnabled = false;
   bool isInstantPouringEnabled = false;
-  bool isHintSource = false;
-  bool isHintTarget = false;
 
   /// The selected tube can pour here (#78): drawn as a soft, steady glow.
   bool isPourTarget = false;
@@ -668,8 +662,6 @@ class TubeComponent extends PositionComponent {
 
     if (isSelected) {
       position.y = originalPosition.y - 18 + 3.0 * math.sin(time * 6.0);
-    } else if (isHintSource) {
-      position.y = originalPosition.y - 14 + 2.5 * math.sin(time * 6.0);
     } else if (position.y != originalPosition.y) {
       position.y = originalPosition.y;
     }
@@ -724,20 +716,12 @@ class TubeComponent extends PositionComponent {
 
     _renderGlass3d(canvas, outerRRect, innerRRect);
 
-    final glowBorderWidth = isSelected || isHintSource || isHintTarget ? 2.8 : borderWidth;
+    final glowBorderWidth = isSelected ? 2.8 : borderWidth;
     const Color idleBorder = _cafeGlassBorder;
     if (isSelected) {
       _borderPaint
         ..color = _cafeSelected
         ..strokeWidth = 3.0;
-    } else if (isHintSource) {
-      _borderPaint
-        ..color = const Color(0xFFFFB300)
-        ..strokeWidth = glowBorderWidth;
-    } else if (isHintTarget) {
-      _borderPaint
-        ..color = const Color(0xFF4CAF50)
-        ..strokeWidth = glowBorderWidth;
     } else if (_capProgress > 0) {
       // Completed tube: tint the outline with its color.
       _borderPaint
@@ -757,13 +741,6 @@ class TubeComponent extends PositionComponent {
                 : 0.35 + 0.15 * math.sin(time * 5.0))
         ..strokeWidth = glowBorderWidth + 4.0;
       canvas.drawRRect(outerRRect, _glowPaint);
-    } else if (isHintSource || isHintTarget) {
-      final hintColor = isHintSource ? const Color(0xFFFFB300) : const Color(0xFF4CAF50);
-      _glowPaint
-        ..color = hintColor.withValues(
-            alpha: 0.35 + 0.15 * math.sin(time * 5.0))
-        ..strokeWidth = glowBorderWidth + 4.0;
-      canvas.drawRRect(outerRRect, _glowPaint);
     } else if (isPourTarget) {
       _glowPaint
         ..color = _pourTargetColor.withValues(alpha: 0.30)
@@ -778,34 +755,6 @@ class TubeComponent extends PositionComponent {
       _renderCork3d(canvas);
     } else {
       _renderRim3d(canvas);
-    }
-
-    _renderHintArrow(canvas);
-  }
-
-  void _renderHintArrow(Canvas canvas) {
-    if (isHintSource) {
-      final pulse = math.sin(time * 6.0);
-      final arrowPaint = Paint()
-        ..color = const Color(0xFFFFB300)
-        ..style = PaintingStyle.fill;
-      final arrowPath = Path()
-        ..moveTo(size.x / 2, -6.0 + pulse * 2.0)
-        ..lineTo(size.x / 2 - 5.5, -14.0 + pulse * 2.0)
-        ..lineTo(size.x / 2 + 5.5, -14.0 + pulse * 2.0)
-        ..close();
-      canvas.drawPath(arrowPath, arrowPaint);
-    } else if (isHintTarget) {
-      final pulse = math.sin(time * 6.0);
-      final arrowPaint = Paint()
-        ..color = const Color(0xFF4CAF50)
-        ..style = PaintingStyle.fill;
-      final arrowPath = Path()
-        ..moveTo(size.x / 2, -6.0 - pulse * 2.0)
-        ..lineTo(size.x / 2 - 5.5, -14.0 - pulse * 2.0)
-        ..lineTo(size.x / 2 + 5.5, -14.0 - pulse * 2.0)
-        ..close();
-      canvas.drawPath(arrowPath, arrowPaint);
     }
   }
 
@@ -1013,13 +962,7 @@ class TubeComponent extends PositionComponent {
     canvas.restore();
   }
 
-  Color get _rimBorderColor => isSelected
-      ? _cafeSelected
-      : isHintSource
-          ? const Color(0xFFFFB300)
-          : isHintTarget
-              ? const Color(0xFF4CAF50)
-              : _cafeGlassBorder;
+  Color get _rimBorderColor => isSelected ? _cafeSelected : _cafeGlassBorder;
 
   /// Mouth of the tube as a flat glass ring seen from above.
   void _renderRim3d(Canvas canvas) {
@@ -1048,7 +991,7 @@ class TubeComponent extends PositionComponent {
       lip,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = isSelected || isHintSource || isHintTarget ? 1.6 : 1.4
+        ..strokeWidth = isSelected ? 1.6 : 1.4
         ..color = _rimBorderColor,
     );
     // Shine on the front of the lip.
