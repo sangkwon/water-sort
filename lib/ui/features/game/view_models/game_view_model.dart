@@ -815,7 +815,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         stars: stars,
       );
       await _progressRepository.addRandomLevelMoves(state.moveCount);
-      final summary = _progressRepository.getDailySummary();
+      // The puzzle's own day, which is yesterday when finished past midnight.
+      final summary = _progressRepository.getDailySummary(dateKey);
       state = state.copyWith(
         dailyResult: () => DailyCompletion(
           summary: summary,

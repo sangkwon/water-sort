@@ -237,6 +237,13 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     }
   }
 
+  /// Moves the daily card on to today's puzzle if the date has changed.
+  void refreshDaily() {
+    final shown = state.daily;
+    if (shown == null || shown.puzzle.dateKey == DailyPuzzle.today().dateKey) return;
+    state = state.copyWith(daily: _progressRepository.getDailySummary());
+  }
+
   /// Picking a difficulty also resets the tube capacity to its default,
   /// as the old difficulty dialog did.
   Future<void> selectRandomDifficulty(String difficulty) async {

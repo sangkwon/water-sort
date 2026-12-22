@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,11 +25,41 @@ class HomeView extends ConsumerStatefulWidget {
 }
 
 class _HomeViewState extends ConsumerState<HomeView> {
+  late final AppLifecycleListener _lifecycleListener;
+  Timer? _midnightTimer;
+
   @override
   void initState() {
     super.initState();
+    _lifecycleListener = AppLifecycleListener(onResume: _refreshDaily);
+    _scheduleMidnightRefresh();
     Future.microtask(
       () => ref.read(homeViewModelProvider.notifier).loadProgress(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _midnightTimer?.cancel();
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  /// Shows the new day's puzzle once the date has changed. Timers may not run
+  /// while the app is in the background, so this also runs on resume.
+  void _refreshDaily() {
+    ref.read(homeViewModelProvider.notifier).refreshDaily();
+    _scheduleMidnightRefresh();
+  }
+
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = DailyPuzzle.clock();
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    // A second late, so the date has surely changed when it fires.
+    _midnightTimer = Timer(
+      midnight.difference(now) + const Duration(seconds: 1),
+      _refreshDaily,
     );
   }
 

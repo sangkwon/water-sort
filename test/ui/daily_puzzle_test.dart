@@ -152,6 +152,11 @@ void main() {
       // On the 21st, yesterday's solve keeps the streak alive.
       expect(repo.getDailySummary().streak, 1);
       expect(repo.getDailySummary().isSolvedToday, isFalse);
+      // The complete dialog is about the puzzle that was solved.
+      final summary = vm.state.dailyResult!.summary;
+      expect(summary.puzzle.dateKey, 20261220);
+      expect(summary.todayRecord!.moves, 3);
+      expect(summary.streak, 1);
     });
 
     test('restart starts the same daily puzzle over', () async {
@@ -216,6 +221,74 @@ void main() {
       expect(find.text('Sunday · Expert'), findsOneWidget);
       expect(find.text('🔥 Solve today for 3 days'), findsOneWidget);
       expect(find.text('Play'), findsOneWidget);
+    });
+
+    testWidgets('the home card moves to the new day on resume', (tester) async {
+      await tester.runAsync(() => repo.recordDailyCompletion(20261220, moves: 9, stars: 2));
+      await pumpApp(tester);
+      expect(find.text('Daily · Dec 20'), findsOneWidget);
+      expect(find.text('Play Again'), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      now = DateTime(2026, 12, 21, 0, 5);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Daily · Dec 21'), findsOneWidget);
+      expect(find.text('Monday · Easy'), findsOneWidget);
+      expect(find.text('🔥 Solve today for 2 days'), findsOneWidget);
+      expect(find.text('Play'), findsOneWidget);
+    });
+
+    testWidgets('the home card moves to the new day at midnight', (tester) async {
+      now = DateTime(2026, 12, 20, 23, 59, 50);
+      await pumpApp(tester);
+      expect(find.text('Daily · Dec 20'), findsOneWidget);
+      now = DateTime(2026, 12, 21, 0, 0, 1);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pump();
+      expect(find.text('Daily · Dec 21'), findsOneWidget);
+    });
+
+    testWidgets('a game open at midnight stays, and its result keeps its date', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byKey(const Key('home_daily_card')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await waitForGame(tester);
+
+      now = DateTime(2026, 12, 21, 0, 5);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Daily · Dec 20'), findsOneWidget);
+
+      for (final (from, to) in [(0, 2), (1, 0), (1, 2)]) {
+        await pour(tester, from, to);
+        await pumpFor(tester, const Duration(milliseconds: 1500));
+      }
+      await pumpFor(tester, const Duration(milliseconds: 1500));
+      expect(find.text('Daily Puzzle Complete!'), findsOneWidget);
+      // The next puzzle is already open.
+      expect(find.byKey(const Key('daily_countdown')), findsNothing);
+
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      });
+      await tester.tap(find.byKey(const Key('daily_copy_result')));
+      await tester.pump();
+      expect(copied, 'Water Sort Daily 12/20 ⭐⭐⭐ 3 moves 🔥1');
+
+      await tester.tap(find.text('Home'));
+      await pumpFor(tester, const Duration(milliseconds: 800));
+      expect(find.text('Daily · Dec 21'), findsOneWidget);
     });
 
     testWidgets('solving from the home card shows the complete dialog', (tester) async {
