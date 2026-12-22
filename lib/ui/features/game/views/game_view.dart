@@ -829,7 +829,7 @@ class _GameViewState extends ConsumerState<GameView> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const DailyCountdown(),
+                  DailyCountdown(dateKey: state.dailyDate!),
                 ],
               );
             },

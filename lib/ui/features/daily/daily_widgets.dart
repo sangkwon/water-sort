@@ -61,9 +61,13 @@ class DailyText {
   }
 }
 
-/// "Next puzzle in 6:12:30", ticking every second.
+/// "Next puzzle in 6:12:30", ticking every second. Empty once the day of
+/// [dateKey] is over, because the next puzzle is already open.
 class DailyCountdown extends StatefulWidget {
-  const DailyCountdown({super.key, this.style});
+  const DailyCountdown({super.key, required this.dateKey, this.style});
+
+  /// The puzzle the player just finished.
+  final int dateKey;
 
   final TextStyle? style;
 
@@ -90,9 +94,11 @@ class _DailyCountdownState extends State<DailyCountdown> {
 
   @override
   Widget build(BuildContext context) {
+    final now = DailyPuzzle.clock();
+    if (DailyPuzzle.keyOf(now) != widget.dateKey) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     return Text(
-      l10n.dailyNextIn(DailyText.untilMidnight(DailyPuzzle.clock())),
+      l10n.dailyNextIn(DailyText.untilMidnight(now)),
       key: const Key('daily_countdown'),
       textAlign: TextAlign.center,
       maxLines: 1,

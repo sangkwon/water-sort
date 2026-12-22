@@ -85,9 +85,10 @@ class ProgressRepository {
     return true;
   }
 
-  /// Today's puzzle, its record and the streaks, as of [DailyPuzzle.clock].
-  DailySummary getDailySummary() {
-    final puzzle = DailyPuzzle.today();
+  /// The puzzle of [dateKey], its record and the streaks as of that day.
+  /// Defaults to today by [DailyPuzzle.clock].
+  DailySummary getDailySummary([int? dateKey]) {
+    final puzzle = dateKey == null ? DailyPuzzle.today() : DailyPuzzle.forKey(dateKey);
     final records = getDailyRecords();
     final keys = records.keys.toSet();
     final saved = getDailySavedState();
