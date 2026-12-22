@@ -1,22 +1,20 @@
 # Water Sort
 
-A relaxing and addictive color-sorting puzzle game built with Flutter.
+A cute, casual color-sorting puzzle game for Android, built with Flutter.
+
+> This is an independent fork of [sidhant947/water-sort](https://github.com/sidhant947/water-sort), modified since December 2026. It has its own design, features and app ID, and is developed separately from the original.
 
 ---
 
-[![AI-DECLARATION: pair](https://img.shields.io/badge/䷼%20AI--DECLARATION-pair-ffedd5?labelColor=ffedd5)](AI-DECLARATION.md)
+[![AI-DECLARATION: copilot](https://img.shields.io/badge/䷼%20AI--DECLARATION-copilot-fee2e2?labelColor=fee2e2)](AI-DECLARATION.md)
 
 ---
 
-| Google Play | F-Droid |
-| :---: | :---: |
-| <a href="https://play.google.com/store/apps/details?id=com.sidhant.watersort"><img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play" height="40" /></a> | <a href="https://f-droid.org/packages/com.sidhant.watersort"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="60" /></a> |
+## Screenshots
 
----
-
-<a href="https://ko-fi.com/M4M01C1R6J" target="_blank">
-  <img src="https://storage.ko-fi.com/cdn/kofi2.png?v=6" alt="Buy Me a Coffee at ko-fi.com" height="36" />
-</a>
+| Home | Game | Daily Puzzle |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" alt="Home screen" width="240" /> | <img src="docs/screenshots/game.png" alt="Game screen" width="240" /> | <img src="docs/screenshots/daily.png" alt="Daily Puzzle screen" width="240" /> |
 
 ## About
 
@@ -25,15 +23,34 @@ Sort the colored water in the tubes until each tube contains only one color. Sim
 ## Features
 
 - **Infinite Levels** — Endless procedurally generated puzzles. No level cap, no waiting, no energy system. Play as long as you want.
-- **100% Offline** — Works entirely offline. No internet required, no data collected.
-- **Zero Tracking** — No analytics, no trackers, no fingerprints. Your gameplay stays on your device.
+- **Casual Game Design** — A warm, bright look with glossy glass tubes and cork stoppers.
+- **100% Offline** — Works entirely offline. No internet required.
+- **Zero Tracking** — No analytics, no trackers, no fingerprints.
 - **Ad-Free** — No banner ads, no interstitials, no rewarded videos. Just pure gameplay.
-- **Privacy First** — No permissions required beyond basic storage. No network access. Your data never leaves your phone.
-- ~**Clean UI** — Minimalist design with smooth animations and a relaxing color palette.~
+- **Privacy First** — The app never sends your data anywhere. Progress is saved on your device, and no storage or internet permission is needed.
 
----
+### Added in this fork
 
+- **Daily Puzzle** — A new puzzle every day, the same for everyone, with a streak to keep up.
+- **Extra Tubes** — Stuck, or finding a level too hard? Add an empty tube to get moving again, once per level. You hold up to 5, and one comes back every 30 minutes.
+- **Stuck Detection** — The game tells you when a puzzle can no longer be solved and offers undo or restart.
+- **More Hints** — Optionally highlight where a tube can be poured, or have a tube picked up for you after 10 seconds.
+- **Pour Without Waiting** — Start the next pour while the last one is still flowing.
+- **Continue** — Pick up the last game you were playing.
+- **One-Tap Home** — Start every mode straight from the home screen.
+- **Korean** — Available in Korean, alongside English and German.
+
+## Support the original author
+
+This link goes to **[sidhant947](https://github.com/sidhant947), the author of the original game**, not to the maintainer of this fork.
+
+<a href="https://ko-fi.com/M4M01C1R6J" target="_blank">
+  <img src="https://storage.ko-fi.com/cdn/kofi2.png?v=6" alt="Buy the original author a coffee at ko-fi.com" height="36" />
+</a>
 
 ## License
 
-GPL v3
+Released under the [GNU General Public License v3.0](LICENSE), the same license as the original.
+
+- Copyright (C) 2026 sidhant947 (original author)
+- Copyright (C) 2026 Commit101 Labs (changes in this fork, since December 2026)
