@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Key, Scrollable;
+import 'package:material_ui/material_ui.dart' show Key, Scrollable, SizedBox;
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
@@ -146,15 +146,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('home fits at ${width}dp, font x$scale', (tester) async {
-      await pumpApp(tester, width, scale);
-      expect(tester.takeException(), isNull);
-      // Home never scrolls: the last section is on screen (#81).
-      final bottom = tester.getRect(find.byKey(const Key('home_multiplayer_card'))).bottom;
-      expect(bottom, lessThanOrEqualTo(tester.view.physicalSize.height / tester.view.devicePixelRatio));
-      expect(find.byType(Scrollable), findsNothing);
-    });
-
     testWidgets('Settings fits at ${width}dp, font x$scale', (tester) async {
       await pumpApp(tester, width, scale);
       await tester.tap(find.byKey(const Key('home_settings_button')));
@@ -162,4 +153,62 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // Every language, also the smallest phone with large fonts.
+  for (final lang in ['en', 'ko', 'de']) {
+    for (final (width, scale) in [...sizes, (320.0, 1.3), (360.0, 1.6), (360.0, 2.0)]) {
+      testWidgets('home is not scaled down at ${width}dp, font x$scale, $lang (#88)', (tester) async {
+        await hive.repository().setLocale(lang);
+        await pumpApp(tester, width, scale);
+        expect(tester.takeException(), isNull);
+        // Home never scrolls (#81).
+        expect(find.byType(Scrollable), findsNothing);
+
+        // The menu is drawn at its real size, all of it on screen.
+        final menu = find.byKey(const Key('home_menu'));
+        final content = find.descendant(of: menu, matching: find.byType(SizedBox)).first;
+        expect(tester.getSize(menu), tester.getSize(content));
+        final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+        final last = tester.getRect(find.byKey(const Key('home_multiplayer_card')));
+        expect(last.bottom, lessThanOrEqualTo(screen.height));
+
+        // Same margin on both sides.
+        for (final key in ['home_play_button', 'home_daily_card', 'home_level_card', 'home_random_card', 'home_multiplayer_card']) {
+          final rect = tester.getRect(find.byKey(Key(key)));
+          expect(rect.left, moreOrLessEquals(20), reason: key);
+          expect(screen.width - rect.right, moreOrLessEquals(20), reason: key);
+        }
+      });
+
+      testWidgets('level and random pages fit at ${width}dp, font x$scale, $lang (#88)', (tester) async {
+        await hive.repository().setLocale(lang);
+        await pumpApp(tester, width, scale);
+        for (final card in ['home_level_card', 'home_random_card']) {
+          await tester.tap(find.byKey(Key(card)));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: card);
+          await tester.tap(find.byKey(const Key('page_back_button')));
+          await tester.pumpAndSettle();
+        }
+      });
+    }
+  }
+
+  testWidgets('home shrinks evenly in split screen instead of overflowing (#88)', (tester) async {
+    tester.view.physicalSize = const Size(360 * 3, 340 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hiveServiceProvider.overrideWithValue(hive.service)],
+        child: const WaterSortApp(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    final rect = tester.getRect(find.byKey(const Key('home_multiplayer_card')));
+    expect(rect.bottom, lessThanOrEqualTo(340));
+    expect(rect.left, moreOrLessEquals(360 - rect.right));
+  });
 }

@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/core/widgets/page_header.dart';
+import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
+import 'package:watersort/ui/features/home/views/home_view.dart' show CafeLevelBadge;
 import 'package:watersort/ui/providers.dart';
 
 class LevelSelectView extends ConsumerStatefulWidget {
@@ -22,6 +25,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(homeViewModelProvider);
     final highestCompleted = state.progress?.highestLevelCompleted ?? 0;
     final currentLevel = state.progress?.currentLevel ?? 1;
@@ -33,54 +37,50 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header Bar
+            PageHeader(title: l10n.levelGame),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.surface,
-                          width: 1.0,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 18,
-                        color: AppColors.headingWhite,
-                      ),
-                    ),
+                  TangibleButton(
+                    key: const Key('level_next_button'),
+                    text: highestCompleted == 0 && currentLevel == 1
+                        ? l10n.startGame
+                        : l10n.nextLevel,
+                    icon: Icons.play_arrow_rounded,
+                    height: 64,
+                    fontSize: 24,
+                    onPressed: state.isLoading ? null : () => _openLevel(currentLevel),
                   ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        AppLocalizations.of(context)!.levelsTitle,
-                        style: TextStyle(
-                          fontFamily: AppColors.font,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.headingWhite,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                    ),
+                  Positioned(
+                    right: -8,
+                    top: -14,
+                    child: IgnorePointer(child: CafeLevelBadge(level: currentLevel)),
                   ),
-                  // Balanced invisible spacer to perfectly center the text
-                  const SizedBox(width: 44),
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.selectLevel,
+                  style: TextStyle(
+                    fontFamily: AppColors.font,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.subtext,
+                  ),
+                ),
               ),
             ),
 
             // Grid of levels
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
                   crossAxisSpacing: 14,
@@ -108,6 +108,18 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
         ),
       ),
     );
+  }
+
+  Future<void> _openLevel(int levelNumber) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => GameView(levelNumber: levelNumber),
+      ),
+    );
+    if (!mounted) return;
+    // Refresh when returning to update completions
+    ref.read(homeViewModelProvider.notifier).loadProgress();
   }
 
   Widget _buildLevelCard(
@@ -174,16 +186,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
 
     return GestureDetector(
       onTap: isClickable
-          ? () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => GameView(levelNumber: levelNumber),
-                ),
-              );
-              // Refresh when returning to update completions
-              ref.read(homeViewModelProvider.notifier).loadProgress();
-            }
+          ? () => _openLevel(levelNumber)
           : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),

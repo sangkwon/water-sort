@@ -145,6 +145,12 @@ abstract class AppLocalizations {
   /// **'Level Game'**
   String get levelGame;
 
+  /// No description provided for @difficultyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get difficultyTitle;
+
   /// No description provided for @tubeSizeShort.
   ///
   /// In en, this message translates to:
@@ -216,12 +222,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Changes'**
   String get saveChanges;
-
-  /// No description provided for @levelsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Levels'**
-  String get levelsTitle;
 
   /// No description provided for @multiplayerTitle.
   ///
