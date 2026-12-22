@@ -49,11 +49,13 @@ void main() {
     await pumpApp(tester);
     expect(find.text('Start Game'), findsOneWidget);
     expect(find.text('Continue'), findsNothing);
-    expect(find.text('Select Level'), findsOneWidget);
+    expect(find.text('Level Game'), findsOneWidget);
     expect(find.text('Random Puzzle'), findsOneWidget);
     expect(find.text('Multiplayer'), findsOneWidget);
     expect(find.byKey(const Key('home_settings_button')), findsOneWidget);
-    expect(find.text('Game Modes'), findsNothing);
+    // Level and difficulty are picked on their own pages (#88).
+    expect(find.text('Select Level'), findsNothing);
+    expect(find.text('Easy'), findsNothing);
   });
 
   testWidgets('a returning player sees Next Level with a level badge', (tester) async {
@@ -73,11 +75,17 @@ void main() {
     expect(find.byType(SettingsView), findsOneWidget);
   });
 
-  testWidgets('Select Level opens the level list (#81)', (tester) async {
-    await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('home_select_level_button')));
+  Future<void> openPage(WidgetTester tester, String card) async {
+    await tester.tap(find.byKey(Key(card)));
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('Level Game opens Next Level and the level list (#88)', (tester) async {
+    await pumpApp(tester);
+    await openPage(tester, 'home_level_card');
     expect(find.byType(LevelSelectView), findsOneWidget);
+    expect(find.byKey(const Key('level_next_button')), findsOneWidget);
+    expect(find.text('Select Level'), findsOneWidget);
   });
 
   testWidgets('Next Level opens the current level, not a saved random puzzle (#81)', (tester) async {
@@ -99,7 +107,8 @@ void main() {
       'moveHistory': <Map<String, dynamic>>[],
     });
     await pumpApp(tester);
-    await tester.tap(find.byKey(const Key('home_next_level_button')));
+    await openPage(tester, 'home_level_card');
+    await tester.tap(find.byKey(const Key('level_next_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await waitForGame(tester);
@@ -107,19 +116,20 @@ void main() {
     expect(gameState(tester).level!.levelNumber, 6);
   });
 
-  testWidgets('the random choice starts from home and is remembered (#81)', (tester) async {
+  testWidgets('the random choice starts a puzzle and is remembered (#81, #88)', (tester) async {
     final repo = hive.repository();
     await pumpApp(tester);
+    await openPage(tester, 'home_random_card');
 
-    await tester.tap(find.byKey(const Key('home_random_difficulty_Hard')));
+    await tester.tap(find.byKey(const Key('random_difficulty_Hard')));
     await tester.pump();
     expect(repo.getRandomDifficulty(), 'Hard');
     expect(repo.getRandomCapacity(), 5);
-    await tester.tap(find.byKey(const Key('home_random_capacity_6')));
+    await tester.tap(find.byKey(const Key('random_capacity_6')));
     await tester.pump();
     expect(repo.getRandomCapacity(), 6);
 
-    await tester.tap(find.byKey(const Key('home_random_start_button')));
+    await tester.tap(find.byKey(const Key('random_start_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await waitForGame(tester);
@@ -132,11 +142,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    // A fresh home screen shows the same choice.
+    // A fresh start shows the same choice.
     await tester.pumpWidget(const SizedBox());
     await pumpApp(tester);
+    await openPage(tester, 'home_random_card');
     final chip = tester.widget<Text>(find.descendant(
-      of: find.byKey(const Key('home_random_capacity_6')),
+      of: find.byKey(const Key('random_capacity_6')),
       matching: find.byType(Text),
     ));
     expect(chip.style!.fontWeight, FontWeight.w700);
@@ -263,7 +274,7 @@ void main() {
     await hive.repository().saveProgress(const UserProgress(currentLevel: 6));
     await pumpApp(tester);
     expect(find.text('Continue'), findsNothing);
-    await tester.tap(find.byKey(const Key('home_next_level_button')));
+    await tester.tap(find.byKey(const Key('home_play_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await waitForGame(tester);
@@ -282,8 +293,7 @@ void main() {
     await repo.saveActiveLevelState(savedGame(levelNumber: 2));
     await pumpApp(tester);
     expect(badgeText('2'), findsOneWidget);
-    // The other 6 is the Next Level badge (#81).
-    expect(badgeText('6'), findsOneWidget);
+    expect(badgeText('6'), findsNothing);
   });
 
   testWidgets('the badge marks a saved random puzzle (#59)', (tester) async {
@@ -292,16 +302,14 @@ void main() {
     await repo.saveActiveLevelState(savedGame(levelNumber: -1, isRandom: true));
     await pumpApp(tester);
     expect(badgeText('RANDOM'), findsOneWidget);
-    // The other 6 is the Next Level badge (#81).
-    expect(badgeText('6'), findsOneWidget);
+    expect(badgeText('6'), findsNothing);
   });
 
   testWidgets('a saved level 1 game shows Continue (#59)', (tester) async {
     await hive.repository().saveActiveLevelState(savedGame(levelNumber: 1));
     await pumpApp(tester);
     expect(find.text('Continue'), findsOneWidget);
-    // Continue and Next Level both point at level 1 (#81).
-    expect(badgeText('1'), findsNWidgets(2));
+    expect(badgeText('1'), findsOneWidget);
   });
 
   testWidgets('the badge refreshes after a random puzzle from home (#59)', (tester) async {
@@ -311,7 +319,8 @@ void main() {
     await pumpApp(tester);
     expect(badgeText('2'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('home_random_start_button')));
+    await openPage(tester, 'home_random_card');
+    await tester.tap(find.byKey(const Key('random_start_button')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(GameView), findsOneWidget);
@@ -320,8 +329,9 @@ void main() {
     // The random game is the unfinished one now.
     await repo.saveActiveLevelState(savedGame(levelNumber: -1, isRandom: true));
     Navigator.of(tester.element(find.byType(GameView))).pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('page_back_button')));
+    await tester.pumpAndSettle();
     expect(badgeText('RANDOM'), findsOneWidget);
   });
 

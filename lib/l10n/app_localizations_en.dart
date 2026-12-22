@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get levelGame => 'Level Game';
 
   @override
+  String get difficultyTitle => 'Difficulty';
+
+  @override
   String get tubeSizeShort => 'Size';
 
   @override
@@ -69,9 +72,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveChanges => 'Save Changes';
-
-  @override
-  String get levelsTitle => 'Levels';
 
   @override
   String get multiplayerTitle => 'Multiplayer';

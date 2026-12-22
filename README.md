@@ -37,7 +37,7 @@ Sort the colored water in the tubes until each tube contains only one color. Sim
 - **More Hints** — Optionally highlight where a tube can be poured, or have a tube picked up for you after 10 seconds.
 - **Pour Without Waiting** — Start the next pour while the last one is still flowing.
 - **Continue** — Pick up the last game you were playing.
-- **One-Tap Home** — Start every mode straight from the home screen.
+- **Simple Home** — One button to keep playing, today's puzzle, and an entry to each mode, all on one screen.
 - **Korean** — Available in Korean, alongside English and German.
 
 ## Support the original author

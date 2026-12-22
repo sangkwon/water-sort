@@ -33,6 +33,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get levelGame => '레벨 게임';
 
   @override
+  String get difficultyTitle => '난이도';
+
+  @override
   String get tubeSizeShort => '용량';
 
   @override
@@ -69,9 +72,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveChanges => '변경 사항 저장';
-
-  @override
-  String get levelsTitle => '레벨';
 
   @override
   String get multiplayerTitle => '멀티플레이';
