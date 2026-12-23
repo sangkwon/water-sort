@@ -85,5 +85,14 @@ void main() {
       expect([0, 1, 2, 3].map((h) => l.calculateStars(13, hintsUsed: h)), [2, 1, 1, 1]);
       expect([0, 1, 3].map((h) => l.calculateStars(14, hintsUsed: h)), [1, 1, 1]);
     });
+
+    test('an added empty tube always leaves 1 star (#114)', () {
+      final l = level([]);
+      for (final moves in [1, 10, 13, 14]) {
+        for (final hints in [0, 1, 3]) {
+          expect(l.calculateStars(moves, hintsUsed: hints, extraTubesAdded: 1), 1);
+        }
+      }
+    });
   });
 }

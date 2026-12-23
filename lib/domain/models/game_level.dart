@@ -26,8 +26,10 @@ class GameLevel {
   bool get isComplete => tubes.every((t) => t.isSolved || t.isEmpty);
 
   /// Stars for [moves], less one for 1-2 hints and two for 3 or more (#110).
+  /// Adding an empty tube leaves one star whatever else happened (#114).
   /// A finished level always gets at least one.
-  int calculateStars(int moves, {int hintsUsed = 0}) {
+  int calculateStars(int moves, {int hintsUsed = 0, int extraTubesAdded = 0}) {
+    if (extraTubesAdded > 0) return 1;
     final int stars;
     if (moves <= optimalMoves) {
       stars = 3;

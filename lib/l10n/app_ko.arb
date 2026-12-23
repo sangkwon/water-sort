@@ -56,6 +56,7 @@
   "hint": "힌트",
   "hintsUsed": "힌트 {count}번 사용",
   "@hintsUsed": {"placeholders": {"count": {"type": "int"}}},
+  "extraTubeUsed": "빈 병 추가함",
   "noSolutionPossible": "지\u2060금 상\u2060태\u2060로\u2060는 풀 수 없\u2060어\u2060요. 몇 수 되\u2060돌\u2060려 보\u2060세\u2060요!",
   "levelComplete": "레벨 완료!",
   "levelCompleteRandomDesc": "{difficulty} 퍼\u2060즐\u2060을 {moveCount}번 만\u2060에 풀\u2060었\u2060어\u2060요.",

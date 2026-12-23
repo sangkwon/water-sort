@@ -137,6 +137,21 @@ void main() {
     expect(gameState(tester).canAddTube, isTrue);
   });
 
+  testWidgets('the complete dialog tells that a tube was added (#114)', (tester) async {
+    await openLevel(tester, easyLevel);
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await settle(tester);
+    await tester.tap(find.text('Yes'));
+    await settle(tester);
+    await pour(tester, 0, 2);
+    await pour(tester, 1, 0);
+    await pour(tester, 1, 2);
+    await settle(tester);
+    expect(find.text('Level Complete!'), findsOneWidget);
+    expect(find.text('Empty tube added'), findsOneWidget);
+    expect(gameState(tester).earnedStars, 1);
+  });
+
   testWidgets('add tube: YES adds one tube, then the button is disabled', (tester) async {
     await openLevel(tester, easyLevel);
     await tester.tap(find.byIcon(Icons.add_rounded));

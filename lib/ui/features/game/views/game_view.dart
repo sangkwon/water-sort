@@ -653,7 +653,7 @@ class _GameViewState extends ConsumerState<GameView> {
                   height: 1.2,
                 ),
               ),
-              if (state.hintsUsed > 0) _buildHintsUsedLabel(state.hintsUsed, l10n),
+              ..._buildStarReasons(state, l10n),
               const SizedBox(height: 28),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -707,19 +707,41 @@ class _GameViewState extends ConsumerState<GameView> {
     );
   }
 
-  /// Tells on a complete dialog why there are fewer stars (#110).
-  Widget _buildHintsUsedLabel(int count, AppLocalizations l10n) {
+  /// Tells on a complete dialog why there are fewer stars (#110, #114).
+  List<Widget> _buildStarReasons(GameViewModelState state, AppLocalizations l10n) => [
+        if (state.hintsUsed > 0)
+          _buildStarReason(
+            key: const Key('hints_used_label'),
+            icon: Icons.lightbulb_rounded,
+            color: const Color(0xFFFFB300),
+            text: l10n.hintsUsed(state.hintsUsed),
+          ),
+        if (state.extraTubesAdded > 0)
+          _buildStarReason(
+            key: const Key('extra_tube_label'),
+            icon: Icons.add_circle_rounded,
+            color: const Color(0xFF6CC04A),
+            text: l10n.extraTubeUsed,
+          ),
+      ];
+
+  Widget _buildStarReason({
+    required Key key,
+    required IconData icon,
+    required Color color,
+    required String text,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
-        key: const Key('hints_used_label'),
+        key: key,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.lightbulb_rounded, size: 16, color: Color(0xFFFFB300)),
+          Icon(icon, size: 16, color: color),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              l10n.hintsUsed(count),
+              text,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: AppColors.font,
@@ -800,7 +822,7 @@ class _GameViewState extends ConsumerState<GameView> {
                       height: 1.2,
                     ),
                   ),
-                  if (state.hintsUsed > 0) _buildHintsUsedLabel(state.hintsUsed, l10n),
+                  ..._buildStarReasons(state, l10n),
                   const SizedBox(height: 18),
                   if (result != null) ...[
                     DailyStreakLabel(count: result.summary.streak, fontSize: 20),

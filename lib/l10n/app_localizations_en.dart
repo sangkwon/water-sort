@@ -150,6 +150,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get extraTubeUsed => 'Empty tube added';
+
+  @override
   String get noSolutionPossible =>
       'No solution possible from current state. Try undoing some moves!';
 
