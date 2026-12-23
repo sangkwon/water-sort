@@ -18,6 +18,10 @@ import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
 import 'package:watersort/ui/features/multiplayer/views/multiplayer_view.dart';
 
+/// Tells [HomeView] when the page above it closes. Must be one of the app
+/// navigator's observers.
+final homeRouteObserver = RouteObserver<PageRoute<dynamic>>();
+
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({super.key});
 
@@ -25,14 +29,14 @@ class HomeView extends ConsumerStatefulWidget {
   ConsumerState<HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends ConsumerState<HomeView> {
+class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
   late final AppLifecycleListener _lifecycleListener;
   Timer? _midnightTimer;
 
   @override
   void initState() {
     super.initState();
-    _lifecycleListener = AppLifecycleListener(onResume: _refreshDaily);
+    _lifecycleListener = AppLifecycleListener(onResume: _refresh);
     _scheduleMidnightRefresh();
     Future.microtask(
       () => ref.read(homeViewModelProvider.notifier).loadProgress(),
@@ -40,14 +44,35 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute) homeRouteObserver.subscribe(this, route);
+  }
+
+  /// Home is shown again. Awaiting the push instead would miss games opened
+  /// with the Next Level button: it replaces the route, which ends that wait
+  /// before the next level is played (#93).
+  @override
+  void didPopNext() => _refresh();
+
+  @override
   void dispose() {
+    homeRouteObserver.unsubscribe(this);
     _midnightTimer?.cancel();
     _lifecycleListener.dispose();
     super.dispose();
   }
 
-  /// Shows the new day's puzzle once the date has changed. Timers may not run
-  /// while the app is in the background, so this also runs on resume.
+  /// Re-reads everything home shows: saved game, progress and daily puzzle.
+  /// Timers may not run while the app is in the background, so the midnight
+  /// one is set again too.
+  void _refresh() {
+    ref.read(homeViewModelProvider.notifier).loadProgress();
+    _scheduleMidnightRefresh();
+  }
+
+  /// Shows the new day's puzzle once the date has changed.
   void _refreshDaily() {
     ref.read(homeViewModelProvider.notifier).refreshDaily();
     _scheduleMidnightRefresh();
@@ -328,16 +353,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
 
   /// Opens today's puzzle (#76). The date is fixed when it opens, so a game
   /// that runs past midnight still counts for the day it started.
-  Future<void> _openDaily() =>
-      _pushAndRefresh(GameView.daily(dateKey: DailyPuzzle.today().dateKey));
+  void _openDaily() =>
+      _push(GameView.daily(dateKey: DailyPuzzle.today().dateKey));
 
-  Future<void> _openGame(HomeViewModelState state) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => _continueView(state)),
-    );
-    ref.read(homeViewModelProvider.notifier).loadProgress();
-  }
+  void _openGame(HomeViewModelState state) => _push(_continueView(state));
 
   /// Continue resumes whichever game was left unfinished last (#36).
   GameView _continueView(HomeViewModelState state) => GameView.continueFrom(
@@ -351,17 +370,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       state.continueTarget ??
       ContinueTarget(level: state.progress?.currentLevel ?? 1);
 
-  /// Opens a page that may start or save a game, then refreshes the home
-  /// state so the Continue badge matches the saved game (#59).
-  Future<void> _pushAndRefresh(Widget page) async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
-    if (!mounted) return;
-    ref.read(homeViewModelProvider.notifier).loadProgress();
-  }
-
+  /// Opens a page. [didPopNext] refreshes home when it closes.
   void _push(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (context) => page));
   }
@@ -492,7 +501,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }) {
     return GestureDetector(
       key: key,
-      onTap: () => _pushAndRefresh(page),
+      onTap: () => _push(page),
       behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 13, 12, 13),

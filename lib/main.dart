@@ -57,6 +57,7 @@ class WaterSortApp extends ConsumerWidget {
           child: child!,
         ),
       ),
+      navigatorObservers: [homeRouteObserver],
       home: const HomeView(),
       debugShowCheckedModeBanner: false,
     );
