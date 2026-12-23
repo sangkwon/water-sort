@@ -107,6 +107,35 @@ void main() {
     });
   });
 
+  group('rows fill up from the top (#108)', () {
+    test('15 tubes are drawn 6+6+3, then 6+6+4 with an added tube', () {
+      final before = _layout(15, reserve: 1);
+      final after = _layout(16, extra: 1, reserve: 1);
+      expect(before.rowCounts, [6, 6, 3]);
+      expect(after.rowCounts, [6, 6, 4]);
+      expect(after.tubeWidth, before.tubeWidth);
+      expect(after.tubeHeight, before.tubeHeight);
+      expect(after.startY, before.startY);
+      expect(after.startX(411), before.startX(411));
+    });
+
+    for (final h in [560.0, 640.0, 760.0, 1000.0]) {
+      test('only the last row is short on a ${h.toInt()}dp tall board', () {
+        for (var n = 4; n <= 19; n++) {
+          for (final extra in [0, 1]) {
+            final l = _layout(n + extra, extra: extra, reserve: 1, h: h);
+            final rows = l.rowCounts;
+            expect(rows.fold<int>(0, (a, b) => a + b), n + extra, reason: '$n+$extra tubes');
+            for (final r in rows.take(rows.length - 1)) {
+              expect(r, l.columns, reason: '$n+$extra tubes: $rows');
+            }
+            expect(rows.last, inInclusiveRange(1, l.columns), reason: '$n+$extra tubes: $rows');
+          }
+        }
+      });
+    }
+  });
+
   test('every level keeps cells tall enough to tap (#56)', () {
     // Board of a 411dp-wide phone with a short game area.
     final generator = LevelGenerator();

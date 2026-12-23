@@ -56,6 +56,9 @@ const double kTubeScale = 0.9;
 /// laid out as 4+4+3 slots and drawn 4+4+2. A reservation is skipped when it
 /// would cost the board a row (4 tubes stay in one row instead of 3+2).
 ///
+/// Rows fill up from the top, so only the last one may be short: 15 tubes are
+/// drawn 6+6+3, not 6+5+4 (#108).
+///
 /// Added tubes beyond the reserved slots keep the column count and fill the
 /// last row's free slots or start a new row; only then do tubes shrink.
 ///
@@ -80,7 +83,7 @@ TubeLayout computeTubeLayout({
         colorCount: colorCount,
       );
 
-  final base = fit([for (final r in _candidateRowCounts(own, capacity)) _evenRows(own, r)]);
+  final base = fit([for (final r in _candidateRowCounts(own, capacity)) _fullRows(own, r)]);
 
   // Slots for the level's own tubes plus the reserved ones, in as many rows
   // as the level needs on its own.
@@ -92,7 +95,7 @@ TubeLayout computeTubeLayout({
     // One row holds at most 4 tubes; past that the reservation would need a
     // second row, so skip it. Larger boards keep their row count.
     if (rows > 1 || _candidateRowCounts(own + reserve, capacity).first == 1) {
-      slots = _evenRows(own + reserve, rows);
+      slots = _fullRows(own + reserve, rows);
       layout = fit([slots]);
     }
   }
@@ -136,11 +139,13 @@ List<int> _candidateRowCounts(int tubeCount, int capacity) {
   return [4, 5];
 }
 
-/// [tubeCount] tubes in [rows] rows; leftovers go to the top rows.
-List<int> _evenRows(int tubeCount, int rows) {
-  final base = tubeCount ~/ rows;
-  final rem = tubeCount % rows;
-  return List.generate(rows, (i) => base + (i < rem ? 1 : 0));
+/// [tubeCount] tubes in at most [rows] rows, each as wide as the first; the
+/// rows fill up from the top and only the last one may be short (#108).
+List<int> _fullRows(int tubeCount, int rows) {
+  final cols = (tubeCount / rows).ceil();
+  return [
+    for (int left = tubeCount; left > 0; left -= cols) math.min(cols, left),
+  ];
 }
 
 TubeLayout _fit({
