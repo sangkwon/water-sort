@@ -355,7 +355,9 @@ void main() {
     /// Leaves a random game with one move in the Continue slot.
     Future<Map<dynamic, dynamic>> saveRandomGame() async {
       await vm.loadRandomLevel('Easy');
-      final from = vm.state.level!.tubes.indexWhere((t) => !t.isEmpty);
+      // The seed is the clock, and some seeds start with a completed tube,
+      // which can't be picked up.
+      final from = vm.state.level!.tubes.indexWhere((t) => !t.isEmpty && !t.isSolved);
       final to = vm.state.level!.tubes.indexWhere((t) => t.isEmpty);
       pour(from, to);
       await settle();
