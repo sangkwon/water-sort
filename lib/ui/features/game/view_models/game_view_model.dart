@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,6 +77,7 @@ class GameViewModelState {
     this.extraTubeCharges = ExtraTubeCharges.max,
     this.nextExtraTubeIn,
     this.moveCount = 0,
+    this.hintsUsed = 0,
     this.error,
     this.isRandomMode = false,
     this.randomDifficulty,
@@ -123,6 +125,12 @@ class GameViewModelState {
       !isExtraTubeLimitReached &&
       extraTubeCharges > 0;
   final int moveCount;
+
+  /// Hints used on this board; they lower the stars (#110). Undo keeps them.
+  final int hintsUsed;
+
+  /// Stars this game earns with its moves and hints so far.
+  int get earnedStars => level?.calculateStars(moveCount, hintsUsed: hintsUsed) ?? 1;
   final String? error;
   final bool isRandomMode;
   final String? randomDifficulty;
@@ -184,6 +192,7 @@ class GameViewModelState {
     int? extraTubeCharges,
     Duration? Function()? nextExtraTubeIn,
     int? moveCount,
+    int? hintsUsed,
     String? error,
     bool? isRandomMode,
     String? randomDifficulty,
@@ -218,6 +227,7 @@ class GameViewModelState {
       extraTubeCharges: extraTubeCharges ?? this.extraTubeCharges,
       nextExtraTubeIn: nextExtraTubeIn != null ? nextExtraTubeIn() : this.nextExtraTubeIn,
       moveCount: moveCount ?? this.moveCount,
+      hintsUsed: hintsUsed ?? this.hintsUsed,
       error: error,
       isRandomMode: isRandomMode ?? this.isRandomMode,
       randomDifficulty: randomDifficulty ?? this.randomDifficulty,
@@ -264,6 +274,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   /// Restarts the auto-hint countdown whenever the player does something:
   /// a move, a selection, an undo, an added tube or a new level.
   void _onStateForIdleHint(GameViewModelState s) {
+    if (s.selectedTubeIndex != _autoHintTube) _autoHintTube = null;
+    if (s.isLoading) _hintedBoard = null;
     final key = (s.level, s.selectedTubeIndex, s.isComplete, s.isLoading);
     if (key == _idleActivityKey) return;
     _idleActivityKey = key;
@@ -284,6 +296,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (!mounted || move == null) return;
     if (state.selectedTubeIndex != null || state.isComplete) return;
     _pickUpHintTube(move);
+    _autoHintTube = move.fromIndex;
   }
 
   /// Picks up the tube a hint's [move] starts from, as if the player had
@@ -292,6 +305,25 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   void _pickUpHintTube(WaterSortMove move) {
     HapticFeedback.lightImpact();
     state = state.copyWith(selectedTubeIndex: () => move.fromIndex);
+  }
+
+  /// The tube the auto hint picked up, while it is still held. The player
+  /// didn't ask for it, so it counts as a hint only once poured (#110).
+  int? _autoHintTube;
+
+  /// The board the hint button was last counted on: asking again before the
+  /// board changes shows the same hint, so it isn't counted twice.
+  List<Tube>? _hintedBoard;
+
+  bool get _isBoardHinted => listEquals(state.level?.tubes, _hintedBoard);
+
+  void _countButtonHint() {
+    if (_isBoardHinted) return;
+    _hintedBoard = state.level!.tubes;
+    state = state.copyWith(hintsUsed: state.hintsUsed + 1);
+    // Save right away, so leaving without a move doesn't lose the hint. Before
+    // the first move another game may still own the Continue slot (#95).
+    if (state.isDailyMode || !_isOtherGameSaved()) _saveCurrentState();
   }
 
   @override
@@ -356,6 +388,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         state = GameViewModelState(
           level: level,
           moveCount: savedMap['moveCount'] as int,
+          hintsUsed: savedMap['hintsUsed'] as int? ?? 0,
           moveHistory: savedHistory,
           isStuck: (isHintHelper && isSolvabilityIndicator) ? isLevelStuck(level) : false,
           extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
@@ -489,6 +522,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           randomColorCount: savedColorCount,
           randomCapacity: savedCapacity,
           moveCount: savedMap['moveCount'] as int,
+          hintsUsed: savedMap['hintsUsed'] as int? ?? 0,
           moveHistory: savedHistory,
           isStuck: (isHintHelper && isSolvabilityIndicator) ? isLevelStuck(level) : false,
           extraTubesAdded: savedMap['extraTubesAdded'] as int? ?? 0,
@@ -599,6 +633,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         state = base().copyWith(
           level: level,
           moveCount: saved['moveCount'] as int? ?? 0,
+          hintsUsed: saved['hintsUsed'] as int? ?? 0,
           moveHistory: _historyFrom(saved['moveHistory'] as List? ?? const []),
           extraTubesAdded: saved['extraTubesAdded'] as int? ?? 0,
           isStuck: isSolvabilityIndicator ? isLevelStuck(level) : false,
@@ -776,9 +811,14 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       }
     }
 
+    // Pouring the tube the auto hint picked up is following it. When the hint
+    // button already counted this board, it is the same hint.
+    final followsAutoHint = fromIndex == _autoHintTube && !_isBoardHinted;
+
     state = state.copyWith(
       level: newLevel,
       moveCount: state.moveCount + 1,
+      hintsUsed: followsAutoHint ? state.hintsUsed + 1 : state.hintsUsed,
       selectedTubeIndex: () => null,
       lastPour: () => PourEvent(
         id: ++_pourSeq,
@@ -803,7 +843,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       if (state.level == null || !state.isComplete || state.isProgressSaved) return;
       state = state.copyWith(isProgressSaved: true);
       _clearSavedState();
-      final filledStars = state.level!.calculateStars(state.moveCount);
+      final filledStars = state.earnedStars;
       if (state.isDailyMode) {
         await _completeDaily(filledStars);
         return;
@@ -943,6 +983,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'randomCapacity': state.randomCapacity,
       if (state.isDailyMode) 'dailyDate': state.dailyDate,
       'moveCount': state.moveCount,
+      'hintsUsed': state.hintsUsed,
       'optimalMoves': level.optimalMoves,
       'extraTubesAdded': state.extraTubesAdded,
       'tubes': level.tubes.map((t) => {
@@ -1000,6 +1041,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       if (nextMove != null) {
         state = state.copyWith(isSolving: false);
         _pickUpHintTube(nextMove);
+        _countButtonHint();
         return true;
       }
       state = state.copyWith(isSolving: false);

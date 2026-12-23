@@ -594,4 +594,166 @@ void main() {
       expect(vm.state.lastPour?.fromIndex, from);
     });
   });
+
+  group('hints lower the stars (#110)', () {
+    setUp(() async {
+      await repo.setHintHelperEnabled(true);
+      await vm.loadLevel(1);
+    });
+
+    void pour(GameViewModel m, int from, int to) {
+      m.selectTube(from);
+      m.selectTube(to);
+    }
+
+    Future<void> solve(GameViewModel m) async {
+      pour(m, 0, 2);
+      pour(m, 1, 0);
+      pour(m, 1, 2);
+      await settle();
+      expect(m.state.isComplete, isTrue);
+    }
+
+    Future<GameViewModel> openIdle() async {
+      await repo.setIdleHintEnabled(true);
+      final m = GameViewModel(
+        progressRepository: repo,
+        levelGenerator: generator,
+        idleHintDelay: const Duration(milliseconds: 100),
+      );
+      addTearDown(m.dispose);
+      await m.loadLevel(1);
+      for (int i = 0; i < 100 && m.state.selectedTubeIndex == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(m.state.selectedTubeIndex, isNotNull);
+      return m;
+    }
+
+    test('no hint keeps 3 stars', () async {
+      await solve(vm);
+      expect(vm.state.earnedStars, 3);
+      expect(repo.getAllLevelStars()[1], 3);
+    });
+
+    test('the button counts once shown, and the saved stars match', () async {
+      await vm.showHint();
+      expect(vm.state.hintsUsed, 1);
+      vm.selectTube(vm.state.selectedTubeIndex!); // put it back: seen is seen
+      await solve(vm);
+      expect(vm.state.earnedStars, 2);
+      expect(repo.getAllLevelStars()[1], 2);
+    });
+
+    test('asking again on the same board counts once, also after undo', () async {
+      await vm.showHint();
+      await vm.showHint();
+      expect(vm.state.hintsUsed, 1);
+      vm.selectTube(vm.state.selectedTubeIndex!);
+      pour(vm, 0, 2);
+      expect(vm.state.moveCount, 1);
+      vm.undoMove();
+      expect(vm.state.hintsUsed, 1);
+      await vm.showHint();
+      expect(vm.state.hintsUsed, 1);
+    });
+
+    test('a hint on each new board counts', () async {
+      for (var i = 1; i <= 3; i++) {
+        await vm.showHint();
+        expect(vm.state.hintsUsed, i);
+        final from = vm.state.selectedTubeIndex!;
+        vm.selectTube([0, 1, 2].firstWhere((t) => t != from && vm.isValidPour(from, t)));
+      }
+      await settle();
+      expect(vm.state.isComplete, isTrue);
+      expect(vm.state.earnedStars, 1);
+    });
+
+    test('no solution, no hint counted', () async {
+      generator.level = const GameLevel(levelNumber: 1, optimalMoves: 1, tubes: [
+        Tube(colors: [r, g], capacity: 2),
+        Tube(colors: [g, r], capacity: 2),
+      ]);
+      await vm.loadLevel(1);
+      expect(await vm.showHint(), isFalse);
+      expect(vm.state.hintsUsed, 0);
+    });
+
+    test('restart clears the count, and a hint counts again', () async {
+      await vm.showHint();
+      vm.resetLevel();
+      await settle();
+      expect(vm.state.hintsUsed, 0);
+      await vm.showHint();
+      expect(vm.state.hintsUsed, 1);
+    });
+
+    test('a hint survives leaving without a move', () async {
+      await vm.showHint();
+      await settle();
+      final again = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      addTearDown(again.dispose);
+      await again.loadLevel(1);
+      expect(again.state.hintsUsed, 1);
+    });
+
+    test('a hint before the first move leaves another saved game alone (#95)', () async {
+      await repo.saveActiveLevelState({'levelNumber': 7, 'isRandomMode': false, 'tubes': []});
+      await vm.showHint();
+      await settle();
+      expect(repo.getSavedLevelState()!['levelNumber'], 7);
+      vm.selectTube(vm.state.selectedTubeIndex!);
+      pour(vm, 0, 2);
+      await settle();
+      expect(repo.getSavedLevelState()!['levelNumber'], 1);
+      expect(repo.getSavedLevelState()!['hintsUsed'], 1);
+    });
+
+    test('a save from before #110 reads as no hints', () async {
+      pour(vm, 0, 2);
+      await settle();
+      final saved = Map<String, dynamic>.from(repo.getSavedLevelState()!)..remove('hintsUsed');
+      await repo.saveActiveLevelState(saved);
+      final again = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      addTearDown(again.dispose);
+      await again.loadLevel(1);
+      expect(again.state.moveCount, 1);
+      expect(again.state.hintsUsed, 0);
+    });
+
+    test('random games keep the count too', () async {
+      await vm.loadRandomLevel('Easy', colorCount: 3, capacity: 4, seed: 5);
+      await vm.showHint();
+      await settle();
+      final again = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      addTearDown(again.dispose);
+      await again.loadRandomLevel('Easy', colorCount: 3, capacity: 4, seed: 5);
+      expect(again.state.hintsUsed, 1);
+    });
+
+    test('the auto hint counts only when its tube is poured', () async {
+      final m = await openIdle();
+      expect(m.state.hintsUsed, 0);
+      final from = m.state.selectedTubeIndex!;
+      m.selectTube([0, 1, 2].firstWhere((t) => t != from && m.isValidPour(from, t)));
+      expect(m.state.hintsUsed, 1);
+    });
+
+    test('putting the auto hint tube down does not count', () async {
+      final m = await openIdle();
+      m.selectTube(m.state.selectedTubeIndex!);
+      pour(m, 0, 2);
+      expect(m.state.moveCount, 1);
+      expect(m.state.hintsUsed, 0);
+    });
+
+    test('button then pour of the auto hint tube is one hint', () async {
+      final m = await openIdle();
+      await m.showHint();
+      final from = m.state.selectedTubeIndex!;
+      m.selectTube([0, 1, 2].firstWhere((t) => t != from && m.isValidPour(from, t)));
+      expect(m.state.hintsUsed, 1);
+    });
+  });
 }

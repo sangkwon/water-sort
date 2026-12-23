@@ -138,6 +138,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hint => '힌트';
 
   @override
+  String hintsUsed(int count) {
+    return '힌트 $count번 사용';
+  }
+
+  @override
   String get noSolutionPossible => '지⁠금 상⁠태⁠로⁠는 풀 수 없⁠어⁠요. 몇 수 되⁠돌⁠려 보⁠세⁠요!';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'tube.dart';
@@ -23,13 +25,19 @@ class GameLevel {
 
   bool get isComplete => tubes.every((t) => t.isSolved || t.isEmpty);
 
-  int calculateStars(int moves) {
+  /// Stars for [moves], less one for 1-2 hints and two for 3 or more (#110).
+  /// A finished level always gets at least one.
+  int calculateStars(int moves, {int hintsUsed = 0}) {
+    final int stars;
     if (moves <= optimalMoves) {
-      return 3;
+      stars = 3;
     } else if (moves <= (optimalMoves * 1.3).round()) {
-      return 2;
+      stars = 2;
+    } else {
+      stars = 1;
     }
-    return 1;
+    final penalty = hintsUsed >= 3 ? 2 : (hintsUsed >= 1 ? 1 : 0);
+    return max(1, stars - penalty);
   }
 
 

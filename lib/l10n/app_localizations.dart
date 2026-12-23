@@ -343,6 +343,12 @@ abstract class AppLocalizations {
   /// **'Hint'**
   String get hint;
 
+  /// No description provided for @hintsUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hint used} other{{count} hints used}}'**
+  String hintsUsed(int count);
+
   /// No description provided for @noSolutionPossible.
   ///
   /// In en, this message translates to:

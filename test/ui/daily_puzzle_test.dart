@@ -135,6 +135,19 @@ void main() {
       expect(progress.highestLevelCompleted, 0);
     });
 
+    test('hints lower the recorded stars and survive leaving (#110)', () async {
+      await repo.setHintHelperEnabled(true);
+      await vm.loadDailyPuzzle(20261220);
+      await vm.showHint();
+      await settle();
+      vm.dispose();
+      vm = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      await vm.loadDailyPuzzle(20261220);
+      expect(vm.state.hintsUsed, 1);
+      await solve();
+      expect(repo.getDailyRecords()[20261220]!.stars, 2);
+    });
+
     test('a replay keeps the first record', () async {
       await repo.recordDailyCompletion(20261220, moves: 30, stars: 1);
       await vm.loadDailyPuzzle(20261220);
