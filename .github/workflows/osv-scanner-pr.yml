@@ -1,0 +1,23 @@
+name: OSV-Scanner PR
+
+# PR이 라이브러리 취약점을 새로 들여오는지 main과 비교해 검사한다.
+# main에 이미 있던 취약점은 실패로 치지 않는다(주간 검사가 알려준다).
+# pubspec.lock만 검사된다. Gradle 쪽은 lockfile이 없어 대상이 아니다.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+  # 검사 결과를 Security > Code scanning에 올리는 데 필요
+  security-events: write
+
+concurrency:
+  group: osv-scanner-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
