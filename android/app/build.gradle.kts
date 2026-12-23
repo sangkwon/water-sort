@@ -34,7 +34,8 @@ android {
         applicationId = "com.github.sangkwon.watersort"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Android 13. Set explicitly instead of following the Flutter default.
+        minSdk = 33
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
