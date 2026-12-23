@@ -143,6 +143,9 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get extraTubeUsed => '빈 병 추가함';
+
+  @override
   String get noSolutionPossible => '지⁠금 상⁠태⁠로⁠는 풀 수 없⁠어⁠요. 몇 수 되⁠돌⁠려 보⁠세⁠요!';
 
   @override

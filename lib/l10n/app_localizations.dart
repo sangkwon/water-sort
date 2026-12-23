@@ -349,6 +349,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 hint used} other{{count} hints used}}'**
   String hintsUsed(int count);
 
+  /// No description provided for @extraTubeUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty tube added'**
+  String get extraTubeUsed;
+
   /// No description provided for @noSolutionPossible.
   ///
   /// In en, this message translates to:

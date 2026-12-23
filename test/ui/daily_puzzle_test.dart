@@ -148,6 +148,17 @@ void main() {
       expect(repo.getDailyRecords()[20261220]!.stars, 2);
     });
 
+    test('an added empty tube records 1 star, also after leaving (#114)', () async {
+      await vm.loadDailyPuzzle(20261220);
+      expect(vm.addEmptyTube(), isTrue);
+      await settle();
+      vm.dispose();
+      vm = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      await vm.loadDailyPuzzle(20261220);
+      await solve();
+      expect(repo.getDailyRecords()[20261220]!.stars, 1);
+    });
+
     test('a replay keeps the first record', () async {
       await repo.recordDailyCompletion(20261220, moves: 30, stars: 1);
       await vm.loadDailyPuzzle(20261220);

@@ -150,6 +150,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get extraTubeUsed => 'Leeres Glas hinzugefügt';
+
+  @override
   String get noSolutionPossible =>
       'Aus dem aktuellen Zustand ist keine Lösung möglich. Versuche, einige Züge rückgängig zu machen!';
 

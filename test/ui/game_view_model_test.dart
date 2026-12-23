@@ -756,4 +756,61 @@ void main() {
       expect(m.state.hintsUsed, 1);
     });
   });
+
+  group('an added empty tube leaves 1 star (#114)', () {
+    void pour(GameViewModel m, int from, int to) {
+      m.selectTube(from);
+      m.selectTube(to);
+    }
+
+    Future<void> solve(GameViewModel m) async {
+      pour(m, 0, 2);
+      pour(m, 1, 0);
+      pour(m, 1, 2);
+      await settle();
+      expect(m.state.isComplete, isTrue);
+    }
+
+    test('saves 1 star, also after undo', () async {
+      await vm.loadLevel(1);
+      pour(vm, 0, 2);
+      expect(vm.addEmptyTube(), isTrue);
+      vm.undoMove();
+      expect(vm.state.moveCount, lessThanOrEqualTo(1));
+      await solve(vm);
+      expect(vm.state.earnedStars, 1);
+      expect(repo.getAllLevelStars()[1], 1);
+    });
+
+    test('stays after leaving and continuing', () async {
+      await vm.loadLevel(1);
+      vm.addEmptyTube();
+      await settle();
+      final again = GameViewModel(progressRepository: repo, levelGenerator: generator);
+      addTearDown(again.dispose);
+      await again.loadLevel(1);
+      expect(again.state.extraTubesAdded, 1);
+      await solve(again);
+      expect(repo.getAllLevelStars()[1], 1);
+    });
+
+    test('restart gives the stars back', () async {
+      await vm.loadLevel(1);
+      vm.addEmptyTube();
+      await settle();
+      vm.resetLevel();
+      await settle();
+      await solve(vm);
+      expect(repo.getAllLevelStars()[1], 3);
+    });
+
+    test('a better earlier record stays (#84)', () async {
+      await repo.saveLevelStars(1, 3);
+      await vm.loadLevel(1);
+      vm.addEmptyTube();
+      await solve(vm);
+      expect(vm.state.earnedStars, 1);
+      expect(repo.getAllLevelStars()[1], 3);
+    });
+  });
 }

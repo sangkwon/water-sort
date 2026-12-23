@@ -57,6 +57,7 @@
   "hint": "Hint",
   "hintsUsed": "{count, plural, =1{1 hint used} other{{count} hints used}}",
   "@hintsUsed": {"placeholders": {"count": {"type": "int"}}},
+  "extraTubeUsed": "Empty tube added",
   "noSolutionPossible": "No solution possible from current state. Try undoing some moves!",
   "levelComplete": "Level Complete!",
   "levelCompleteRandomDesc": "You sorted this {difficulty} puzzle in {moveCount} moves.",

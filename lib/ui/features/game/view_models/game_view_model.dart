@@ -129,8 +129,14 @@ class GameViewModelState {
   /// Hints used on this board; they lower the stars (#110). Undo keeps them.
   final int hintsUsed;
 
-  /// Stars this game earns with its moves and hints so far.
-  int get earnedStars => level?.calculateStars(moveCount, hintsUsed: hintsUsed) ?? 1;
+  /// Stars this game earns with its moves, hints and added tubes so far.
+  int get earnedStars =>
+      level?.calculateStars(
+        moveCount,
+        hintsUsed: hintsUsed,
+        extraTubesAdded: extraTubesAdded,
+      ) ??
+      1;
   final String? error;
   final bool isRandomMode;
   final String? randomDifficulty;
