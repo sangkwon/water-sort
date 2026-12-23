@@ -142,7 +142,7 @@
   "settingPourTargetHintTitle": "부을 곳 표시",
   "settingPourTargetHintDesc": "병\u2060을 집\u2060으\u2060면 물\u2060을 부\u2060을 수 있\u2060는 병\u2060을 살\u2060짝 표\u2060시\u2060합\u2060니\u2060다.",
   "settingIdleHintTitle": "자동 힌트",
-  "settingIdleHintDesc": "10초 동\u2060안 움\u2060직\u2060이\u2060지 않\u2060으\u2060면 옮\u2060길 병\u2060을 대\u2060신 집\u2060어 줍\u2060니\u2060다. 어\u2060디\u2060에 부\u2060을\u2060지\u2060는 직\u2060접 고\u2060릅\u2060니\u2060다.",
+  "settingIdleHintDesc": "20초 동\u2060안 움\u2060직\u2060이\u2060지 않\u2060으\u2060면 옮\u2060길 병\u2060을 대\u2060신 집\u2060어 줍\u2060니\u2060다. 어\u2060디\u2060에 부\u2060을\u2060지\u2060는 직\u2060접 고\u2060릅\u2060니\u2060다.",
   "settingSuperHardTitle": "초고난도",
   "settingSuperHardDesc": "맨 위 색\u2060만 보\u2060이\u2060고 그 아\u2060래 숨\u2060은 물\u2060은 모\u2060두 흰\u2060색\u2060으\u2060로 보\u2060여\u2060요.",
   "settingDecrementMovesTitle": "되돌리면 이동 수 줄이기",

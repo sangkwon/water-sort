@@ -119,7 +119,7 @@
   "settingPourTargetHintTitle": "Show Where to Pour",
   "settingPourTargetHintDesc": "When you pick up a tube, softly highlight the tubes it can pour into.",
   "settingIdleHintTitle": "Auto Hint",
-  "settingIdleHintDesc": "After 10 seconds without a move, a tube is picked up for you. Tap where to pour it.",
+  "settingIdleHintDesc": "After 20 seconds without a move, a tube is picked up for you. Tap where to pour it.",
   "settingSuperHardTitle": "Super Hard Difficulty",
   "settingSuperHardDesc": "Only reveal the topmost color; all hidden liquid segments beneath are pure white.",
   "settingDecrementMovesTitle": "Decrement Moves on Undo",

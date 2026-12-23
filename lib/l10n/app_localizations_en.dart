@@ -284,7 +284,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingIdleHintDesc =>
-      'After 10 seconds without a move, a tube is picked up for you. Tap where to pour it.';
+      'After 20 seconds without a move, a tube is picked up for you. Tap where to pour it.';
 
   @override
   String get settingSuperHardTitle => 'Super Hard Difficulty';

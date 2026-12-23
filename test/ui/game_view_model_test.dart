@@ -514,8 +514,8 @@ void main() {
       }
     }
 
-    test('defaults to 10 seconds', () {
-      expect(vm.idleHintDelay, const Duration(seconds: 10));
+    test('defaults to 20 seconds', () {
+      expect(vm.idleHintDelay, const Duration(seconds: 20));
     });
 
     test('after a pause, picks up the tube to move without showing where to pour', () async {
