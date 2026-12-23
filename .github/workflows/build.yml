@@ -1,7 +1,7 @@
 name: Build Release
 
 # 수동 실행 전용. 실행한 커밋에 날짜 버전 태그(vYYYY.MM.DD.N)를 붙이고
-# 서명된 release APK/AAB를 빌드해 draft Release에 올린다.
+# 서명된 release 통합 APK와 AAB를 빌드해 draft Release에 올린다.
 # draft는 저장소 쓰기 권한이 있는 사람만 볼 수 있고, 공개는 Release 화면에서 직접 한다.
 on:
   workflow_dispatch:
@@ -32,8 +32,7 @@ jobs:
             echo "::error::Too many builds today ($N)"; exit 1
           fi
           NAME="${DATE}.${N}"
-          # versionCode = YYMMDDNN. split-per-abi APK는 x10 + ABI 코드를 쓰므로
-          # Play 상한(2,100,000,000) 안에 들어간다.
+          # versionCode = YYMMDDNN. Play 상한(2,100,000,000) 안에 들어간다.
           CODE=$(( 10#$(TZ=Asia/Seoul date +%y%m%d) * 100 + N ))
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
@@ -81,15 +80,11 @@ jobs:
           BUILD_ARGS: --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
         run: |
           flutter build apk $BUILD_ARGS
-          flutter build apk $BUILD_ARGS --split-per-abi
           flutter build appbundle $BUILD_ARGS
           cd build/app/outputs
           V=${{ steps.version.outputs.name }}
           mkdir -p ../dist
-          for f in flutter-apk/app-*release.apk; do
-            b=$(basename "$f" .apk)
-            cp "$f" "../dist/watersort-${V}-${b#app-}.apk"
-          done
+          cp flutter-apk/app-release.apk "../dist/watersort-${V}-release.apk"
           cp bundle/release/app-release.aab "../dist/watersort-${V}-release.aab"
           ls -l ../dist
 
