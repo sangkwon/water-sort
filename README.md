@@ -45,7 +45,7 @@ Sort the colored water in the tubes until each tube contains only one color. Sim
 This link goes to **[sidhant947](https://github.com/sidhant947), the author of the original game**, not to the maintainer of this fork.
 
 <a href="https://ko-fi.com/M4M01C1R6J" target="_blank">
-  <img src="https://storage.ko-fi.com/cdn/kofi2.png?v=6" alt="Buy the original author a coffee at ko-fi.com" height="36" />
+  <img src="https://img.shields.io/badge/Buy_the_original_author_a_coffee-FF5E5B?logo=kofi&logoColor=white" alt="Buy the original author a coffee at ko-fi.com" height="28" />
 </a>
 
 ## License
