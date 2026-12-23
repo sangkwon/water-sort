@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -573,19 +574,22 @@ class SettingsView extends ConsumerWidget {
                         ),
                       ),
                       _buildDivider(),
-                      _buildActionRow(
-                        icon: Icons.science_rounded,
-                        iconColor: const Color(0xFF38BDF8),
-                        title: l10n.actionResetExtraTubesTitle,
-                        description: l10n.actionResetExtraTubesDesc,
-                        onTap: () => _resetExtraTubes(context, ref),
-                        trailing: Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: AppColors.subtext,
-                          size: 14,
+                      // Testing aid: hidden in release builds, where it would be a cheat.
+                      if (kDebugMode) ...[
+                        _buildActionRow(
+                          icon: Icons.science_rounded,
+                          iconColor: const Color(0xFF38BDF8),
+                          title: l10n.actionResetExtraTubesTitle,
+                          description: l10n.actionResetExtraTubesDesc,
+                          onTap: () => _resetExtraTubes(context, ref),
+                          trailing: Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColors.subtext,
+                            size: 14,
+                          ),
                         ),
-                      ),
-                      _buildDivider(),
+                        _buildDivider(),
+                      ],
                       _buildActionRow(
                         icon: Icons.restart_alt_rounded,
                         iconColor: Colors.redAccent,
