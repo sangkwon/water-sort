@@ -351,6 +351,103 @@ void main() {
     expect(vm2.state.extraTubesAdded, 1);
   });
 
+  group('opening another game keeps the saved one until the first move (#95)', () {
+    /// Leaves a random game with one move in the Continue slot.
+    Future<Map<dynamic, dynamic>> saveRandomGame() async {
+      await vm.loadRandomLevel('Easy');
+      final from = vm.state.level!.tubes.indexWhere((t) => !t.isEmpty);
+      final to = vm.state.level!.tubes.indexWhere((t) => t.isEmpty);
+      pour(from, to);
+      await settle();
+      final saved = repo.getSavedLevelState()!;
+      expect(saved['isRandomMode'], isTrue);
+      expect(saved['moveCount'], 1);
+      return saved;
+    }
+
+    test('a level', () async {
+      final saved = await saveRandomGame();
+      await vm.loadLevel(7);
+      await settle();
+      expect(vm.state.moveCount, 0);
+      expect(repo.getSavedLevelState(), saved);
+
+      // The kept game resumes where it was left.
+      await vm.loadRandomLevel(
+        'Easy',
+        colorCount: saved['randomColorCount'] as int,
+        capacity: saved['randomCapacity'] as int,
+        seed: saved['randomSeed'] as int,
+      );
+      expect(vm.state.randomSeed, saved['randomSeed']);
+      expect(vm.state.moveCount, 1);
+    });
+
+    test('a random game', () async {
+      final saved = await saveRandomGame();
+      await vm.loadRandomLevel('Medium');
+      await settle();
+      expect(vm.state.moveCount, 0);
+      expect(repo.getSavedLevelState(), saved);
+    });
+
+    test('the daily puzzle', () async {
+      final saved = await saveRandomGame();
+      await vm.loadDailyPuzzle(20261220);
+      await settle();
+      expect(repo.getSavedLevelState(), saved);
+    });
+
+    test('the first move replaces it', () async {
+      await saveRandomGame();
+      await vm.loadLevel(7);
+      pour(0, 2);
+      await settle();
+      expect(repo.getSavedLevelState()!['levelNumber'], 7);
+      expect(repo.getSavedLevelState()!['isRandomMode'], isFalse);
+    });
+
+    test('restarting before the first move keeps it too', () async {
+      final saved = await saveRandomGame();
+      await vm.loadLevel(7);
+      vm.resetLevel();
+      await settle();
+      expect(vm.state.level!.levelNumber, 7);
+      expect(repo.getSavedLevelState(), saved);
+    });
+
+    test('it does not come back once the new game is finished', () async {
+      await saveRandomGame();
+      await vm.loadLevel(7);
+      pour(0, 2);
+      pour(1, 0);
+      pour(1, 2);
+      await settle();
+      expect(vm.state.isComplete, isTrue);
+      expect(repo.getSavedLevelState(), isNull);
+    });
+
+    test('restarting a game drops its own save, also after undoing every move', () async {
+      await vm.loadLevel(7);
+      pour(0, 2);
+      vm.undoMove();
+      await settle();
+      expect(repo.getSavedLevelState(), isNotNull);
+      vm.resetLevel();
+      await settle();
+      expect(vm.state.moveCount, 0);
+      expect(vm.state.canUndo, isFalse);
+      expect(repo.getSavedLevelState(), isNull);
+
+      final saved = await saveRandomGame();
+      vm.resetLevel();
+      await settle();
+      expect(vm.state.randomSeed, saved['randomSeed']);
+      expect(vm.state.moveCount, 0);
+      expect(repo.getSavedLevelState(), isNull);
+    });
+  });
+
   test('a save from before the timer was removed still continues (#39)', () async {
     await vm.loadLevel(5);
     pour(0, 2);
