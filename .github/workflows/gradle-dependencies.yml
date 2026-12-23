@@ -1,0 +1,64 @@
+name: Gradle Dependencies
+
+# Android(Gradle) 라이브러리 목록을 GitHub 의존성 그래프에 제출한다.
+# 취약점이 있으면 Dependabot 알림으로 표시된다(Security > Dependabot).
+# OSV-Scanner는 pubspec.lock만 보므로 Gradle 쪽은 여기서 맡는다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pubspec.lock'
+      - 'android/**'
+      - '.github/workflows/gradle-dependencies.yml'
+  workflow_dispatch:
+
+permissions:
+  # 의존성 그래프 제출에 필요
+  contents: write
+
+concurrency:
+  group: gradle-dependencies-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.50.3'
+          cache: true
+
+      # gradlew와 local.properties는 저장소에 없고 Flutter가 만든다.
+      - name: Generate Gradle Files
+        run: |
+          flutter pub get
+          flutter build apk --config-only
+
+      - name: Submit Dependency Graph
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        env:
+          # build.gradle.kts는 CI에서 서명 키가 없으면 멈춘다. 여기서는 APK를 만들지 않는다.
+          CI: 'false'
+        with:
+          build-root-directory: android
+          # 앱에 실제로 들어가는 라이브러리만. 빌드 도구와, integration_test처럼
+          # 플러그인 모듈이 따로 끌어오는 테스트용 라이브러리는 뺀다.
+          dependency-graph-include-projects: ':app'
+          dependency-graph-include-configurations: 'releaseRuntimeClasspath'
+          cache-disabled: true
