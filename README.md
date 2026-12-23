@@ -34,7 +34,7 @@ Sort the colored water in the tubes until each tube contains only one color. Sim
 - **Daily Puzzle** — A new puzzle every day, the same for everyone, with a streak to keep up.
 - **Extra Tubes** — Stuck, or finding a level too hard? Add an empty tube to get moving again, once per level. You hold up to 5, and one comes back every 30 minutes.
 - **Stuck Detection** — The game tells you when a puzzle can no longer be solved and offers undo or restart.
-- **More Hints** — Optionally highlight where a tube can be poured, or have a tube picked up for you after 10 seconds.
+- **More Hints** — Optionally highlight where a tube can be poured, or have a tube picked up for you after 20 seconds.
 - **Pour Without Waiting** — Start the next pour while the last one is still flowing.
 - **Continue** — Pick up the last game you were playing.
 - **Simple Home** — One button to keep playing, today's puzzle, and an entry to each mode, all on one screen.

@@ -247,7 +247,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   GameViewModel({
     required this._progressRepository,
     required this._levelGenerator,
-    this.idleHintDelay = const Duration(seconds: 10),
+    this.idleHintDelay = const Duration(seconds: 20),
   }) : super(const GameViewModelState()) {
     addListener(_onStateForIdleHint, fireImmediately: false);
   }
