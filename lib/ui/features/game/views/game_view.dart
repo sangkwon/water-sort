@@ -614,7 +614,7 @@ class _GameViewState extends ConsumerState<GameView> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(3, (index) {
-                  final filledStars = state.level?.calculateStars(state.moveCount) ?? 1;
+                  final filledStars = state.earnedStars;
                   final isFilled = index < filledStars;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -653,6 +653,7 @@ class _GameViewState extends ConsumerState<GameView> {
                   height: 1.2,
                 ),
               ),
+              if (state.hintsUsed > 0) _buildHintsUsedLabel(state.hintsUsed, l10n),
               const SizedBox(height: 28),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -706,12 +707,40 @@ class _GameViewState extends ConsumerState<GameView> {
     );
   }
 
+  /// Tells on a complete dialog why there are fewer stars (#110).
+  Widget _buildHintsUsedLabel(int count, AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        key: const Key('hints_used_label'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.lightbulb_rounded, size: 16, color: Color(0xFFFFB300)),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              l10n.hintsUsed(count),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: AppColors.font,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.subtext,
+                height: 1.2,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Complete dialog of the daily puzzle: stars, streak, this week, copy
   /// result and the time until the next puzzle (#76).
   void _showDailyCompleteDialog() {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.read(gameViewModelProvider);
-    final filledStars = state.level?.calculateStars(state.moveCount) ?? 1;
+    final filledStars = state.earnedStars;
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -771,6 +800,7 @@ class _GameViewState extends ConsumerState<GameView> {
                       height: 1.2,
                     ),
                   ),
+                  if (state.hintsUsed > 0) _buildHintsUsedLabel(state.hintsUsed, l10n),
                   const SizedBox(height: 18),
                   if (result != null) ...[
                     DailyStreakLabel(count: result.summary.streak, fontSize: 20),

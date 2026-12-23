@@ -78,5 +78,12 @@ void main() {
       expect(l.calculateStars(13), 2);
       expect(l.calculateStars(14), 1);
     });
+
+    test('hints take stars away: one for 1-2, two for 3+, never below 1 (#110)', () {
+      final l = level([]);
+      expect([0, 1, 2, 3, 9].map((h) => l.calculateStars(10, hintsUsed: h)), [3, 2, 2, 1, 1]);
+      expect([0, 1, 2, 3].map((h) => l.calculateStars(13, hintsUsed: h)), [2, 1, 1, 1]);
+      expect([0, 1, 3].map((h) => l.calculateStars(14, hintsUsed: h)), [1, 1, 1]);
+    });
   });
 }

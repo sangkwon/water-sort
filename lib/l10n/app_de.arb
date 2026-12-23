@@ -54,6 +54,8 @@
   "undo": "Rückgängig",
   "moves": "Züge",
   "hint": "Hinweis",
+  "hintsUsed": "{count, plural, =1{1 Hinweis genutzt} other{{count} Hinweise genutzt}}",
+  "@hintsUsed": {"placeholders": {"count": {"type": "int"}}},
   "noSolutionPossible": "Aus dem aktuellen Zustand ist keine Lösung möglich. Versuche, einige Züge rückgängig zu machen!",
   "levelComplete": "Level abgeschlossen!",
   "levelCompleteRandomDesc": "Du hast dieses {difficulty}-Rätsel in {moveCount} Zügen gelöst.",

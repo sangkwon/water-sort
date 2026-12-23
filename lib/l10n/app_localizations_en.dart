@@ -139,6 +139,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hint => 'Hint';
 
   @override
+  String hintsUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hints used',
+      one: '1 hint used',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noSolutionPossible =>
       'No solution possible from current state. Try undoing some moves!';
 

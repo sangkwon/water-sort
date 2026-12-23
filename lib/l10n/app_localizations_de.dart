@@ -139,6 +139,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hint => 'Hinweis';
 
   @override
+  String hintsUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Hinweise genutzt',
+      one: '1 Hinweis genutzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noSolutionPossible =>
       'Aus dem aktuellen Zustand ist keine Lösung möglich. Versuche, einige Züge rückgängig zu machen!';
 

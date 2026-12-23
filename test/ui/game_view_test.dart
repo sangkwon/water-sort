@@ -99,6 +99,29 @@ void main() {
     expect(gameState(tester).isComplete, isTrue);
     await settle(tester);
     expect(find.text('Level Complete!'), findsOneWidget);
+    expect(find.byKey(const Key('hints_used_label')), findsNothing);
+  });
+
+  testWidgets('the complete dialog tells how many hints were used (#110)', (tester) async {
+    await hive.repository().setHintHelperEnabled(true);
+    await openLevel(tester, easyLevel);
+    await tester.tap(find.text('Hint'));
+    await tester.pump();
+    for (var i = 0; i < 40 && gameState(tester).isSolving; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Hint')); // same board: still one hint
+    await tester.pump();
+    await settle(tester);
+    await tapTube(tester, gameState(tester).selectedTubeIndex!); // put it back
+    await pour(tester, 0, 2);
+    await pour(tester, 1, 0);
+    await pour(tester, 1, 2);
+    await settle(tester);
+    expect(find.text('Level Complete!'), findsOneWidget);
+    expect(find.text('1 hint used'), findsOneWidget);
+    expect(gameState(tester).earnedStars, 2);
   });
 
   testWidgets('add tube asks first; NO keeps the board as is', (tester) async {
