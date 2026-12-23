@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:watersort/app_license.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
+import 'package:watersort/domain/models/game_level.dart';
+import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/main.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
@@ -14,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../helpers/app_harness.dart';
 import '../helpers/fake_audio.dart';
+import '../helpers/fixed_level_generator.dart';
 import '../helpers/test_hive.dart';
 
 void main() {
@@ -333,6 +336,103 @@ void main() {
     await tester.tap(find.byKey(const Key('page_back_button')));
     await tester.pumpAndSettle();
     expect(badgeText('RANDOM'), findsOneWidget);
+  });
+
+  group('coming back to home (#93)', () {
+    const r = Color(0xFFFF0000);
+    const g = Color(0xFF00FF00);
+    const level = GameLevel(levelNumber: 1, optimalMoves: 3, tubes: [
+      Tube(colors: [r, r, g, g]),
+      Tube(colors: [g, g, r, r]),
+      Tube(colors: []),
+    ]);
+
+    // Fake sound players never finish, which would keep frames coming.
+    setUp(() => hive.repository().setSoundEffectsEnabled(false));
+
+    Future<void> run(WidgetTester tester, int ms) async {
+      for (var t = 0; t < ms; t += 50) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    Future<void> pumpFixedApp(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1600, 3200);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          hiveServiceProvider.overrideWithValue(hive.service),
+          levelGeneratorProvider.overrideWithValue(FixedLevelGenerator(level)),
+        ],
+        child: const WaterSortApp(),
+      ));
+      await run(tester, 300);
+    }
+
+    /// Solves the open level and goes on with the dialog's Next Level button.
+    Future<void> solveAndGoNext(WidgetTester tester) async {
+      await waitForGame(tester);
+      for (final (from, to) in [(0, 2), (1, 0), (1, 2)]) {
+        await pour(tester, from, to);
+        await run(tester, 1500);
+      }
+      await run(tester, 1500);
+      expect(find.text('Level Complete!'), findsOneWidget);
+      await tester.tap(find.text('Next Level'));
+      await run(tester, 800);
+      await waitForGame(tester);
+    }
+
+    Future<void> leaveGame(WidgetTester tester) async {
+      Navigator.of(tester.element(find.byType(GameView))).pop();
+      await run(tester, 800);
+    }
+
+    testWidgets('a game left after going on to the next level shows Continue', (tester) async {
+      await pumpFixedApp(tester);
+      await tester.tap(find.byKey(const Key('home_play_button')));
+      await run(tester, 800);
+      await solveAndGoNext(tester);
+      expect(gameState(tester).level!.levelNumber, 2);
+      await pour(tester, 0, 2);
+      await run(tester, 1500);
+      await leaveGame(tester);
+
+      expect(find.text('Continue'), findsOneWidget);
+      expect(badgeText('2'), findsOneWidget);
+
+      await tapContinue(tester);
+      expect(gameState(tester).level!.levelNumber, 2);
+      expect(gameState(tester).moveCount, 1);
+    });
+
+    testWidgets('the same through the level list', (tester) async {
+      await pumpFixedApp(tester);
+      await openPage(tester, 'home_level_card');
+      await tester.tap(find.byKey(const Key('level_next_button')));
+      await run(tester, 800);
+      await solveAndGoNext(tester);
+      await pour(tester, 0, 2);
+      await run(tester, 1500);
+      await leaveGame(tester);
+      await tester.tap(find.byKey(const Key('page_back_button')));
+      await run(tester, 800);
+
+      expect(find.text('Continue'), findsOneWidget);
+      expect(badgeText('2'), findsOneWidget);
+    });
+
+    testWidgets('home re-reads the saved game when the app resumes', (tester) async {
+      await pumpFixedApp(tester);
+      expect(find.text('Continue'), findsNothing);
+      await hive.repository().saveActiveLevelState(savedGame(levelNumber: 3));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await run(tester, 100);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(badgeText('3'), findsOneWidget);
+    });
   });
 
   testWidgets('Solvability Indicator setting only shows while Hint Helper is enabled', (tester) async {
