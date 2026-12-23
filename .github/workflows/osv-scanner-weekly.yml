@@ -1,0 +1,19 @@
+name: OSV-Scanner Weekly
+
+# main의 라이브러리 전체를 매주 월요일 09:17(한국 시간)에 검사한다.
+# 알려진 취약점이 하나라도 있으면 실패한다. Actions 탭에서 수동 실행도 가능.
+on:
+  schedule:
+    - cron: '17 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  # 검사 결과를 Security > Code scanning에 올리는 데 필요
+  security-events: write
+
+jobs:
+  scan:
+    name: Scan
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
