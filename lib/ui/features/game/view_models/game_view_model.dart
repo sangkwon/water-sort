@@ -300,6 +300,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     super.dispose();
   }
 
+  /// Opening a level leaves another game in the Continue slot alone: the first
+  /// move replaces it (#95).
   Future<void> loadLevel(int levelNumber) async {
     await _loadLevel(levelNumber);
     refreshExtraTubeCharges();
@@ -392,8 +394,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isSoundEffectsEnabled: isSoundEffects,
         isHolidayModeEnabled: isHolidayMode,
       );
-
-      _progressRepository.clearActiveLevelState();
     } catch (e) {
       state = state.copyWith(isLoading: false, error: 'Failed to load level: $e');
     }
@@ -550,8 +550,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         randomColorCount: finalColorCount,
         randomCapacity: finalCapacity,
       );
-
-      _progressRepository.clearActiveLevelState();
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -636,6 +634,18 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           moveCount: hMap['moveCount'] as int,
         );
       }).toList();
+
+  /// Whether the Continue slot holds another game than the open one, which
+  /// stays there until the first move (#95).
+  bool _isOtherGameSaved() {
+    final level = state.level;
+    final saved = _progressRepository.getSavedLevelState();
+    if (level == null || saved == null) return false;
+    if (state.isRandomMode != (saved['isRandomMode'] == true)) return true;
+    return state.isRandomMode
+        ? saved['randomSeed'] != state.randomSeed
+        : saved['levelNumber'] != level.levelNumber;
+  }
 
   /// Clears the save slot of the current mode.
   void _clearSavedState() {
@@ -829,7 +839,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     void resetLevel() {
       _solveGeneration++;
       _cachedSolution = null;
-      _clearSavedState();
+      if (state.isDailyMode || !_isOtherGameSaved()) _clearSavedState();
       if (state.level != null) {
         if (state.isDailyMode) {
           loadDailyPuzzle(state.dailyDate!);
