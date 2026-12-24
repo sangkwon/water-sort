@@ -183,6 +183,54 @@ void main() {
     expect(find.text('Extra tubes refilled to 5.'), findsOneWidget);
   });
 
+  Future<void> openResetDialog(WidgetTester tester) async {
+    await openSettings(tester);
+    final item = find.text('Reset All Progress');
+    await tester.scrollUntilVisible(item, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(item);
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Progress?'), findsOneWidget);
+  }
+
+  testWidgets('Reset in settings clears levels, stars and the saved game (#126)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 4, highestLevelCompleted: 3));
+    await repo.saveLevelStars(3, 2);
+    await repo.saveActiveLevelState({'levelNumber': 4, 'tubes': <dynamic>[]});
+    await pumpApp(tester);
+    await openResetDialog(tester);
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Reset'));
+    await tester.pumpAndSettle();
+
+    final saved = hive.repository();
+    expect((await saved.getProgress()).highestLevelCompleted, 0);
+    expect(saved.getAllLevelStars(), isEmpty);
+    expect(saved.getSavedLevelState(), isNull);
+
+    // Home shows a new game right away.
+    final home = ProviderScope.containerOf(tester.element(find.byType(SettingsView)))
+        .read(homeViewModelProvider);
+    expect(home.levelStars, isEmpty);
+    expect(home.progress!.currentLevel, 1);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Start Game'), findsOneWidget);
+  });
+
+  testWidgets('Cancel in the reset dialog keeps everything (#126)', (tester) async {
+    final repo = hive.repository();
+    await repo.saveProgress(const UserProgress(currentLevel: 4, highestLevelCompleted: 3));
+    await repo.saveLevelStars(3, 2);
+    await pumpApp(tester);
+    await openResetDialog(tester);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
+    await tester.pumpAndSettle();
+
+    final saved = hive.repository();
+    expect((await saved.getProgress()).highestLevelCompleted, 3);
+    expect(saved.getAllLevelStars(), {3: 2});
+  });
+
   testWidgets('Licenses in settings shows the GPL notice', (tester) async {
     await pumpApp(tester);
 

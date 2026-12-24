@@ -18,9 +18,18 @@ class HiveService {
   late Box<dynamic> _settingsBox;
 
   /// Opens the boxes. [inMemory] keeps them in memory only, starting empty,
-  /// so tests never touch the app's saved data or the file system.
-  Future<void> init({@visibleForTesting bool inMemory = false}) async {
-    if (!inMemory) await Hive.initFlutter();
+  /// so tests never touch the app's saved data or the file system. [path]
+  /// keeps them in that folder instead of the app's own, so tests can close
+  /// and reopen a save.
+  Future<void> init({
+    @visibleForTesting bool inMemory = false,
+    @visibleForTesting String? path,
+  }) async {
+    if (path != null) {
+      Hive.init(path);
+    } else if (!inMemory) {
+      await Hive.initFlutter();
+    }
     
     if (!Hive.isAdapterRegistered(0)) {
       Hive.registerAdapter(UserProgressAdapter());
@@ -94,8 +103,15 @@ class HiveService {
     await _progressBox.put('progress_$profileId', progress);
   }
 
+  /// Erases what the reset dialog promises: completed levels, stars and the
+  /// unfinished games. Settings, extra-tube charges and daily records stay.
   Future<void> clearProgress(String profileId) async {
     await _progressBox.delete('progress_$profileId');
+    await _settingsBox.deleteAll([
+      '${profileId}_level_stars',
+      '${profileId}_saved_level_state',
+      '${profileId}_daily_state',
+    ]);
   }
 
   String _getActiveProfileIdSync() {
