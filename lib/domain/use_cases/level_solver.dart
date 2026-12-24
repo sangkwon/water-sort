@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/covered_tubes.dart';
 import 'package:watersort/domain/models/ice_tubes.dart';
+import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/models/tube.dart';
 
 class WaterSortMove {
@@ -14,7 +15,7 @@ class WaterSortMove {
 class LevelSolver {
   /// [iceTubes] are the tubes that started frozen (#138), [covers] those that
   /// started covered with the colour on each cloth (#139), [onlyColors] those
-  /// that take one colour only (#140).
+  /// that take one colour only (#140), the long tube among them (#149).
   List<WaterSortMove>? solve(
     List<Tube> initialTubes, {
     Set<int> iceTubes = const {},
@@ -23,6 +24,7 @@ class LevelSolver {
     int maxVisited = 150000,
   }) {
     final visited = <String>{};
+    final longColor = LongTube.colorIn(initialTubes, onlyColors);
     List<WaterSortMove>? result;
 
     String serializeState(List<Tube> tubes) {
@@ -41,7 +43,7 @@ class LevelSolver {
     }
 
     bool isComplete(List<Tube> tubes) {
-      return tubes.every((t) => t.isEmpty || t.isSolved);
+      return tubes.every((t) => t.isEmpty || LongTube.isCompleted(t, longColor));
     }
 
     bool dfs(List<Tube> currentTubes, List<WaterSortMove> path) {
@@ -128,6 +130,7 @@ class LevelSolver {
       for (final i in iceTubes.followedBy(covers.keys))
         if (_isLocked(i, tubes, iceTubes, covers)) i,
     };
+    final longColor = LongTube.colorIn(tubes, onlyColors);
     final moves = <_ScoredMove>[];
     int firstEmptyIndex = -1;
     for (int i = 0; i < tubes.length; i++) {
@@ -139,7 +142,8 @@ class LevelSolver {
 
     for (int i = 0; i < tubes.length; i++) {
       final fromTube = tubes[i];
-      if (fromTube.isEmpty || fromTube.isSolved || locked.contains(i)) continue;
+      if (fromTube.isEmpty || LongTube.isCompleted(fromTube, longColor) || locked.contains(i)) continue;
+      if (LongTube.isLong(fromTube)) continue;
 
       final colorToMove = fromTube.topColor!;
       int countToMove = 0;
@@ -158,6 +162,12 @@ class LevelSolver {
         final toTube = tubes[j];
 
         if (toTube.isFull) continue;
+
+        // Water for the long tube is never of use elsewhere and always fits, so
+        // no other move has to be tried.
+        if (LongTube.isLong(toTube) && onlyColors[j] == colorToMove) {
+          return [WaterSortMove(fromIndex: i, toIndex: j)];
+        }
 
         if (toTube.isEmpty) {
           if (onlyColors.containsKey(j)) {

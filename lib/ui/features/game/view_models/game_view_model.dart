@@ -14,6 +14,7 @@ import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/hidden_water.dart';
 import 'package:watersort/domain/models/ice_tubes.dart';
+import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/domain/use_cases/level_solver.dart';
@@ -804,12 +805,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (fromIndex == toIndex) return false;
     if (fromIndex < 0 || fromIndex >= state.level!.tubes.length) return false;
     if (toIndex < 0 || toIndex >= state.level!.tubes.length) return false;
-    if (state.level!.isLocked(fromIndex)) return false;
+    if (!state.level!.canPourFrom(fromIndex)) return false;
 
     final fromTube = state.level!.tubes[fromIndex];
     final toTube = state.level!.tubes[toIndex];
 
-    if (fromTube.isEmpty || toTube.isFull) return false;
+    if (toTube.isFull) return false;
 
     final colorToMove = fromTube.topColor!;
     return state.level!.canReceive(toIndex, colorToMove);
@@ -823,13 +824,14 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
     // A completed (capped), frozen (#138) or covered (#139) tube can't be picked up or poured
     // into: refuse the tap with error feedback and leave the current selection as it is.
-    // So is an empty colour-only tube (#140), unless water of its colour is held.
+    // So is an empty colour-only tube (#140), or the long one however full (#149),
+    // unless water of its colour is held.
     final tapped = state.level!.tubes[index];
     final held = state.selectedTubeIndex;
-    final refusesColor = tapped.isEmpty &&
-        state.level!.onlyColors.containsKey(index) &&
+    final refusesColor = (LongTube.isLong(tapped) ||
+            tapped.isEmpty && state.level!.onlyColors.containsKey(index)) &&
         (held == null || !isValidPour(held, index));
-    if ((tapped.isSolved && !tapped.isEmpty) || state.level!.isLocked(index) || refusesColor) {
+    if (state.level!.isCompleted(index) || state.level!.isLocked(index) || refusesColor) {
       HapticFeedback.heavyImpact();
       state = state.copyWith(
         lastBlockedTap: () => BlockedTapEvent(id: ++_blockedTapSeq, tubeIndex: index),

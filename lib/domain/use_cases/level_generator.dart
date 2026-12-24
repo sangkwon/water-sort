@@ -7,7 +7,9 @@ import 'package:watersort/domain/models/color_only_tubes.dart';
 import 'package:watersort/domain/models/covered_tubes.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/ice_tubes.dart';
+import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/models/tube.dart';
+import 'package:watersort/domain/use_cases/level_solver.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 
 class LevelGenerator {
@@ -25,6 +27,7 @@ class LevelGenerator {
   static const int _hardVacant = 2;
 
   GameLevel generate(int levelNumber) {
+    if (LongTube.appliesTo(levelNumber)) return _generateLong(levelNumber);
     final random = Random(levelNumber);
     final capacity = _getCapacity(levelNumber);
     final colorCount = _capColors(_getColorCount(levelNumber), capacity);
@@ -55,6 +58,42 @@ class LevelGenerator {
       onlyColors: onlyColors,
       optimalMoves: _getPredefinedOptimalMoves(colorCount, capacity, levelNumber),
     );
+  }
+
+  /// Boards searched per deal of a long tube level before trying another one.
+  static const int _longTubeSearchLimit = 3000;
+
+  /// A level with the long tube (#149): every ordinary tube starts full, so the
+  /// first move has to go into the long one.
+  GameLevel _generateLong(int levelNumber) {
+    const tubeCapacity = 4;
+    final random = Random(levelNumber);
+    final colors = _pickColors(LongTube.colorCount, random);
+    final longColor = colors.firstWhere((c) => !ColorOnlyTubes.excludedColors.contains(c));
+    final cells = [
+      for (final color in colors)
+        for (int i = 0; i < (color == longColor ? LongTube.capacity : tubeCapacity); i++) color,
+    ];
+    final filled = cells.length ~/ tubeCapacity;
+    final onlyColors = {filled: longColor};
+    while (true) {
+      cells.shuffle(random);
+      final tubes = [
+        for (int i = 0; i < cells.length; i += tubeCapacity)
+          Tube(colors: cells.sublist(i, i + tubeCapacity), capacity: tubeCapacity),
+        const Tube(colors: [], capacity: LongTube.capacity),
+      ];
+      if (tubes.any((t) => t.isSolved)) continue;
+      final moves =
+          LevelSolver().solve(tubes, onlyColors: onlyColors, maxVisited: _longTubeSearchLimit);
+      if (moves == null) continue;
+      return GameLevel(
+        levelNumber: levelNumber,
+        tubes: tubes,
+        onlyColors: onlyColors,
+        optimalMoves: _getPredefinedOptimalMoves(filled, tubeCapacity, levelNumber),
+      );
+    }
   }
 
   int _getCapacity(int levelNumber) {

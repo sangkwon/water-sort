@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/ui/features/game/views/tube_layout.dart';
 
@@ -130,6 +131,29 @@ void main() {
     }
   });
 
+  group('the long tube (#149)', () {
+    for (final (w, h) in [(360.0, 462.0), (360.0, 560.0), (411.0, 700.0), (411.0, 860.0), (600.0, 1000.0)]) {
+      test('fits a ${w.toInt()}x${h.toInt()} board without shrinking the others', () {
+        final l = _layout(15, reserve: 1, w: w, h: h);
+        expect(l.rowCounts, [5, 5, 5]);
+        final long = l.longTube(w);
+        final first = l.slot(0, 0, w), last = l.slot(2, 0, w);
+        expect(long.top, first.top);
+        expect(long.bottom, closeTo(last.bottom, 0.001));
+        // It widens to the left only, and stays on the board with its rings.
+        expect(long.right, first.right);
+        expect(long.width, closeTo(l.tubeWidth * kLongTubeWidth, 0.001));
+        expect(long.left - 5, greaterThanOrEqualTo(4));
+        expect(l.slot(0, 1, w).left - long.right, greaterThan(5));
+        // An added tube stands at the right end and moves nothing.
+        final added = _layout(16, extra: 1, reserve: 1, w: w, h: h);
+        expect(added.rowCounts, [5, 5, 6]);
+        expect(added.longTube(w), long);
+        expect(added.slot(2, 5, w).right, lessThanOrEqualTo(w - kAddedTubeMargin + 0.001));
+      });
+    }
+  });
+
   test('every level keeps cells tall enough to tap (#56)', () {
     // Board of a 411dp-wide phone with a short game area.
     final generator = LevelGenerator();
@@ -139,7 +163,8 @@ void main() {
       final l = computeTubeLayout(
         width: 411,
         height: 560,
-        tubeCount: level.tubes.length,
+        // The long tube takes three places (#149).
+        tubeCount: level.tubes.length + (LongTube.appliesTo(n) ? LongTube.rows - 1 : 0),
         capacity: cap,
         colorCount: level.colorCount,
         reservedSlots: 1,

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show Rect;
 
 /// Where the tubes go on the board: how many per row, their size, the gaps
 /// between them and the top of the first row.
@@ -33,6 +34,32 @@ class TubeLayout {
   /// Width of [count] tubes side by side.
   double rowWidth(int count) => count * tubeWidth + (count - 1) * spacingX;
 
+  /// Distance from the top of one row to the next.
+  double get rowPitch => tubeHeight + spacingY;
+
+  /// The place in row [row] and column [column] on a board [boardWidth] wide.
+  Rect slot(int row, int column, double boardWidth) => Rect.fromLTWH(
+        startX(boardWidth) + column * (tubeWidth + spacingX),
+        startY + row * rowPitch,
+        tubeWidth,
+        tubeHeight,
+      );
+
+  /// How much wider than its column the long tube is; it grows into the left
+  /// margin, so no other tube moves (#149).
+  double get longTubeOverhang => tubeWidth * (kLongTubeWidth - 1);
+
+  /// The long tube (#149), standing in the whole first column.
+  Rect longTube(double boardWidth) {
+    final top = slot(0, 0, boardWidth);
+    return Rect.fromLTRB(
+      top.left - longTubeOverhang,
+      top.top,
+      top.right,
+      slot(rowCounts.length - 1, 0, boardWidth).bottom,
+    );
+  }
+
   TubeLayout withRows(List<int> rows, int columns) => TubeLayout(
         rowCounts: rows,
         tubeWidth: tubeWidth,
@@ -47,6 +74,9 @@ class TubeLayout {
 /// Tubes are drawn a little smaller than the largest size that fits, so the
 /// board has breathing room (issue #29).
 const double kTubeScale = 0.9;
+
+/// Width of the long tube (#149) in ordinary tubes.
+const double kLongTubeWidth = 1.3;
 
 /// An added tube to the right of a full grid stays this far from the edge.
 const double kAddedTubeMargin = 8.0;

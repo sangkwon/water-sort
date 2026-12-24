@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/domain/use_cases/level_solver.dart';
@@ -80,7 +81,7 @@ void main() {
       expect(generator.generate(33).colorCount, 13);
       expect(empty(33), 3);
       // Colours of the 4-cell levels; 2 empty tubes from level 34 on.
-      const colors = {34: 14, 36: 14, 37: 15, 39: 15, 41: 16, 44: 16, 99: 16};
+      const colors = {34: 14, 36: 14, 37: 15, 38: 15, 41: 16, 44: 16, 98: 16};
       colors.forEach((n, count) {
         expect(generator.generate(n).colorCount, count, reason: 'level $n');
       });
@@ -88,6 +89,8 @@ void main() {
       expect(generator.generate(35).colorCount, 10);
       expect(generator.generate(40).colorCount, 9);
       for (var n = 34; n <= 60; n++) {
+        // Easier on purpose: only the long tube is empty (#149).
+        if (LongTube.appliesTo(n)) continue;
         expect(empty(n), 2, reason: 'level $n');
       }
     });
@@ -105,7 +108,8 @@ void main() {
         return h;
       }
 
-      expect(hash([for (var n = 1; n <= 33; n++) generator.generate(n).tubes]), 610593939);
+      // Level 29 has the long tube since #149.
+      expect(hash([for (var n = 1; n <= 33; n++) if (n != 29) generator.generate(n).tubes]), 432619238);
       expect(
         hash([
           for (final (c, cap) in [(3, 4), (6, 4), (9, 5), (12, 5), (16, 6)])
