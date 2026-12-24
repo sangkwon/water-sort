@@ -13,6 +13,10 @@ class HiveService {
   static const String _activeProfileKey = 'active_profile_id';
   static const String _legacyProgressKey = 'progress';
 
+  /// Leaves room for the longest key made from a profile id: Hive keys can be
+  /// 255 characters.
+  static const int _maxProfileIdLength = 200;
+
   late Box<UserProgress> _progressBox;
   late Box<UserProfile> _profilesBox;
   late Box<dynamic> _settingsBox;
@@ -416,39 +420,42 @@ class HiveService {
     };
   }
 
+  /// Restores [data] from [exportBackup]. The whole backup is read before
+  /// anything is saved, so one that is refused (false) or cannot be read
+  /// (throws) leaves the save as it was.
   Future<bool> importBackup(Map<String, dynamic> data) async {
     final rawProfiles = data['profiles'];
     if (rawProfiles is! List || rawProfiles.isEmpty) {
       return false;
     }
+    final profiles = <String, UserProfile>{};
+    final progress = <String, UserProgress>{};
+    final settings = <String, dynamic>{};
     for (final item in rawProfiles) {
-      if (item is! Map) continue;
+      if (item is! Map) return false;
       final profMap = item['profile'];
-      if (profMap is! Map) continue;
+      if (profMap is! Map) return false;
       final id = profMap['id']?.toString();
       final name = profMap['name']?.toString() ?? 'Player';
-      if (id == null || id.isEmpty) continue;
+      if (id == null || id.isEmpty || id.length > _maxProfileIdLength) return false;
       DateTime createdAt = DateTime.now();
       if (profMap['createdAt'] != null) {
         createdAt = DateTime.tryParse(profMap['createdAt'].toString()) ?? DateTime.now();
       }
       final avatarEmoji = profMap['avatarEmoji']?.toString() ?? '🧪';
-      await saveProfile(UserProfile(
+      profiles[id] = UserProfile(
         id: id,
         name: name,
         createdAt: createdAt,
         avatarEmoji: avatarEmoji,
-      ));
+      );
 
       final progMap = item['progress'];
       if (progMap is Map) {
-        await saveProgress(
-          id,
-          UserProgress(
-            currentLevel: (progMap['currentLevel'] as num?)?.toInt() ?? 1,
-            highestLevelCompleted: (progMap['highestLevelCompleted'] as num?)?.toInt() ?? 0,
-            totalMoves: (progMap['totalMoves'] as num?)?.toInt() ?? 0,
-          ),
+        progress['progress_$id'] = UserProgress(
+          currentLevel: (progMap['currentLevel'] as num?)?.toInt() ?? 1,
+          highestLevelCompleted: (progMap['highestLevelCompleted'] as num?)?.toInt() ?? 0,
+          totalMoves: (progMap['totalMoves'] as num?)?.toInt() ?? 0,
         );
       }
 
@@ -461,26 +468,31 @@ class HiveService {
             stars[kInt] = v.toInt();
           }
         });
-        await _settingsBox.put('${id}_level_stars', stars);
+        settings['${id}_level_stars'] = stars;
       }
 
       final dailyMap = item['daily_records'];
       if (dailyMap is Map) {
-        final records = <dynamic, dynamic>{
+        settings['${id}_daily_records'] = <dynamic, dynamic>{
           for (final e in _parseDailyRecords(dailyMap).entries) e.key: e.value.toMap(),
         };
-        await _settingsBox.put('${id}_daily_records', records);
       }
 
       final settMap = item['settings'];
       if (settMap is Map) {
         for (final entry in settMap.entries) {
           if (entry.value != null) {
-            await _settingsBox.put('${id}_${entry.key}', entry.value);
+            settings['${id}_${entry.key}'] = entry.value;
           }
         }
       }
     }
+
+    // Settings go first: their keys come from the file, and Hive refuses one
+    // it cannot store before writing any of them.
+    await _settingsBox.putAll(settings);
+    await _progressBox.putAll(progress);
+    await _profilesBox.putAll(profiles);
 
     final activeId = data['activeProfileId']?.toString();
     if (activeId != null && _profilesBox.containsKey(activeId)) {
