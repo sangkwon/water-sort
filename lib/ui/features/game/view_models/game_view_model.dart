@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -9,6 +10,7 @@ import 'package:watersort/data/repositories/progress_repository.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
+import 'package:watersort/domain/models/hidden_water.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/domain/use_cases/level_solver.dart';
@@ -67,6 +69,7 @@ class DailyCompletion {
 class GameViewModelState {
   const GameViewModelState({
     this.level,
+    this.hiddenCounts = const [],
     this.isLoading = false,
     this.isComplete = false,
     this.selectedTubeIndex,
@@ -101,6 +104,14 @@ class GameViewModelState {
   });
 
   final GameLevel? level;
+
+  /// How many of the lowest cells of each tube still show `?` (#137). Empty
+  /// in modes without hidden water.
+  final List<int> hiddenCounts;
+
+  /// Hidden cells at the bottom of tube [index].
+  int hiddenCountOf(int index) => index < hiddenCounts.length ? hiddenCounts[index] : 0;
+
   final bool isLoading;
   final bool isComplete;
   final int? selectedTubeIndex;
@@ -188,6 +199,7 @@ class GameViewModelState {
 
   GameViewModelState copyWith({
     GameLevel? level,
+    List<int>? hiddenCounts,
     bool? isLoading,
     bool? isComplete,
     int? Function()? selectedTubeIndex,
@@ -222,6 +234,7 @@ class GameViewModelState {
   }) {
     return GameViewModelState(
       level: level ?? this.level,
+      hiddenCounts: hiddenCounts ?? this.hiddenCounts,
       isLoading: isLoading ?? this.isLoading,
       isComplete: isComplete ?? this.isComplete,
       selectedTubeIndex:
@@ -340,12 +353,15 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
   /// Opening a level leaves another game in the Continue slot alone: the first
   /// move replaces it (#95).
-  Future<void> loadLevel(int levelNumber) async {
-    await _loadLevel(levelNumber);
+  Future<void> loadLevel(int levelNumber) => _openLevel(levelNumber);
+
+  /// [seenHidden] carries what a restarted game had already revealed (#137).
+  Future<void> _openLevel(int levelNumber, {List<int>? seenHidden}) async {
+    await _loadLevel(levelNumber, seenHidden: seenHidden);
     refreshExtraTubeCharges();
   }
 
-  Future<void> _loadLevel(int levelNumber) async {
+  Future<void> _loadLevel(int levelNumber, {List<int>? seenHidden}) async {
     state = const GameViewModelState(isLoading: true);
 
     try {
@@ -393,6 +409,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
         state = GameViewModelState(
           level: level,
+          hiddenCounts: HiddenWater.fromSaved(savedMap['hiddenCounts'], savedTubes),
           moveCount: savedMap['moveCount'] as int,
           hintsUsed: savedMap['hintsUsed'] as int? ?? 0,
           moveHistory: savedHistory,
@@ -421,8 +438,17 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
       final isHolidayMode = _progressRepository.isHolidayModeEnabled();
       debugPrint('LOAD LEVEL: isSuperHard = $isSuperHard');
+      final freshHidden = HiddenWater.initial(levelNumber, level.tubes);
+      // An added tube is gone after a restart, so [seenHidden] can be longer.
+      final hidden = seenHidden == null
+          ? freshHidden
+          : [
+              for (int i = 0; i < freshHidden.length; i++)
+                i < seenHidden.length ? min(freshHidden[i], seenHidden[i]) : freshHidden[i],
+            ];
       state = GameViewModelState(
         level: level,
+        hiddenCounts: hidden,
         isSuperHardModeEnabled: isSuperHard,
         isInstantPouringEnabled: isInstantPouring,
         isHintHelperEnabled: isHintHelper,
@@ -433,6 +459,8 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isSoundEffectsEnabled: isSoundEffects,
         isHolidayModeEnabled: isHolidayMode,
       );
+      // Keep what was seen even when the player leaves before the first move.
+      if (!listEquals(hidden, freshHidden) && !_isOtherGameSaved()) _saveCurrentState();
     } catch (e) {
       state = state.copyWith(isLoading: false, error: 'Failed to load level: $e');
     }
@@ -823,6 +851,9 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
     state = state.copyWith(
       level: newLevel,
+      hiddenCounts: state.hiddenCounts.isEmpty
+          ? null
+          : HiddenWater.reveal(newTubes, state.hiddenCounts),
       moveCount: state.moveCount + 1,
       hintsUsed: followsAutoHint ? state.hintsUsed + 1 : state.hintsUsed,
       selectedTubeIndex: () => null,
@@ -897,7 +928,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
             seed: state.randomSeed,
           );
         } else {
-          loadLevel(state.level!.levelNumber);
+          _openLevel(state.level!.levelNumber, seenHidden: state.hiddenCounts);
         }
       }
     }
@@ -963,6 +994,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
     state = state.copyWith(
       level: newLevel,
+      hiddenCounts: state.hiddenCounts.isEmpty ? null : [...state.hiddenCounts, 0],
       moveHistory: newHistory,
       selectedTubeIndex: () => null,
       isStuck: _shouldDetectStuck ? isLevelStuck(newLevel) : false,
@@ -992,6 +1024,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'hintsUsed': state.hintsUsed,
       'optimalMoves': level.optimalMoves,
       'extraTubesAdded': state.extraTubesAdded,
+      if (state.hiddenCounts.any((n) => n > 0)) 'hiddenCounts': state.hiddenCounts,
       'tubes': level.tubes.map((t) => {
         'colors': t.colors.map((c) => c.value).toList(),
         'capacity': t.capacity,

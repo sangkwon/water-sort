@@ -138,6 +138,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         }
 
         _tubes[i].tube = newTube;
+        _tubes[i].setHiddenCount(_state.hiddenCountOf(i), animate: !levelChanged && !isUndo);
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
@@ -288,7 +289,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         )
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
-          ..isPourTarget = _state.pourTargetIndices.contains(i);
+          ..isPourTarget = _state.pourTargetIndices.contains(i)
+          ..setHiddenCount(_state.hiddenCountOf(i), animate: false);
         _tubes.add(comp);
         add(comp);
       }
@@ -580,6 +582,44 @@ class TubeComponent extends PositionComponent {
     return colors;
   }
 
+  /// Lowest cells that show `?` (#137).
+  int _hiddenCount = 0;
+
+  /// Cells from [_hiddenCount] up to here were just revealed: they still show
+  /// `?` until the water above has poured out, then fade to their colour.
+  int _revealTop = 0;
+  double _revealProgress = 1.0;
+  static const double _revealDuration = 0.25;
+
+  int get hiddenCount => _hiddenCount;
+
+  void setHiddenCount(int count, {required bool animate}) {
+    if (count < _hiddenCount && animate && !isInstantPouringEnabled) {
+      if (_revealProgress >= 1.0) _revealTop = _hiddenCount;
+      _revealProgress = 0.0;
+    } else if (count != _hiddenCount || !animate) {
+      _revealProgress = 1.0;
+    }
+    _hiddenCount = count;
+  }
+
+  /// How much of cell [index] is covered by `?`: 1 hidden, 0 its own colour.
+  double hiddenAmount(int index) {
+    if (index < _hiddenCount) return 1.0;
+    return index < _revealTop ? 1.0 - _revealProgress : 0.0;
+  }
+
+  void _updateReveal(double dt) {
+    if (_revealProgress >= 1.0) return;
+    // A second pour takes the revealed cells themselves, so don't wait then.
+    final waiting = outgoingPours.length == 1 && displayLevel > _revealTop + 0.05;
+    if (isInstantPouringEnabled) {
+      _revealProgress = 1.0;
+    } else if (!waiting) {
+      _revealProgress = math.min(1.0, _revealProgress + dt / _revealDuration);
+    }
+  }
+
   bool _wasSelected = false;
 
   /// 0..1 progress of the "closed lid" shown on a completed tube.
@@ -611,11 +651,16 @@ class TubeComponent extends PositionComponent {
   static const Color _cafeCork = Color(0xFFC28A55);
   static const Color _pourTargetColor = Color(0xFF66BB6A);
 
+  // Hidden water (#137): a grey-beige no water colour comes close to.
+  static const Color _hiddenWater = Color(0xFFCFC4B4);
+  static const Color _hiddenMark = Color(0xFF6B5540);
+
   @override
   void update(double dt) {
     final double clampedDt = dt.clamp(0.0, 0.033);
     super.update(clampedDt);
     time += clampedDt;
+    _updateReveal(clampedDt);
 
     if (_showsCap) {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
@@ -786,6 +831,9 @@ class TubeComponent extends PositionComponent {
           color = const Color(0xFFFFFFFF);
         }
       }
+
+      final double hidden = hiddenAmount(i);
+      if (hidden > 0) color = Color.lerp(color, _hiddenWater, hidden)!;
 
       double heightFactor = 1.0;
       if (i >= liquidHeight - 1 && i < liquidHeight) {
@@ -1095,6 +1143,12 @@ class TubeComponent extends PositionComponent {
     final List<Color> visibleColors = allColors.sublist(0, totalIcons);
 
     for (int i = 0; i < totalIcons; i++) {
+      final double hidden = hiddenAmount(i);
+      if (hidden > 0) {
+        _renderHiddenMark(canvas, size.y - (i + 0.5) * segmentHeight, segmentHeight, hidden);
+        // The colour's icon would give the answer away before the fade starts.
+        if (hidden > 0.5) continue;
+      }
 
       bool isWhite = false;
       if (isSuperHardModeEnabled && visibleColors.isNotEmpty) {
@@ -1151,6 +1205,27 @@ class TubeComponent extends PositionComponent {
         ),
       );
     }
+  }
+
+  void _renderHiddenMark(Canvas canvas, double centerY, double segmentHeight, double opacity) {
+    final textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+      text: TextSpan(
+        text: '?',
+        style: TextStyle(
+          fontFamily: AppColors.font,
+          fontSize: math.min(size.x, segmentHeight) * 0.72,
+          height: 1.0,
+          fontWeight: FontWeight.w700,
+          color: _hiddenMark.withValues(alpha: opacity),
+        ),
+      ),
+    )..layout();
+    textPainter.paint(
+      canvas,
+      Offset((size.x - textPainter.width) / 2, centerY - textPainter.height / 2),
+    );
+    textPainter.dispose();
   }
 
   void _renderBubbles(Canvas canvas) {
