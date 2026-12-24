@@ -11,6 +11,7 @@ import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/hidden_water.dart';
+import 'package:watersort/domain/models/ice_tubes.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
 import 'package:watersort/domain/use_cases/level_solver.dart';
@@ -42,7 +43,7 @@ class PourEvent {
   final int count;
 }
 
-/// A tap that was refused (e.g. on a completed, capped tube), emitted so the
+/// A tap that was refused (on a completed, capped tube or a frozen one), emitted so the
 /// game view can play the error feedback.
 @immutable
 class BlockedTapEvent {
@@ -192,7 +193,7 @@ class GameViewModelState {
     if (color == null) return const {};
     return {
       for (int i = 0; i < tubes.length; i++)
-        if (i != from && tubes[i].canReceive(color)) i,
+        if (i != from && !level!.isFrozen(i) && tubes[i].canReceive(color)) i,
     };
   }
 
@@ -396,6 +397,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           levelNumber: levelNumber,
           tubes: savedTubes,
           optimalMoves: savedMap['optimalMoves'] as int,
+          iceTubes: IceTubes.fromSaved(savedMap['iceTubes'], savedTubes),
         );
 
         final isSuperHard = _progressRepository.isSuperHardModeEnabled();
@@ -730,6 +732,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (fromIndex == toIndex) return false;
     if (fromIndex < 0 || fromIndex >= state.level!.tubes.length) return false;
     if (toIndex < 0 || toIndex >= state.level!.tubes.length) return false;
+    if (state.level!.isFrozen(fromIndex) || state.level!.isFrozen(toIndex)) return false;
 
     final fromTube = state.level!.tubes[fromIndex];
     final toTube = state.level!.tubes[toIndex];
@@ -746,10 +749,10 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (state.isComplete || state.level == null) return;
     if (index < 0 || index >= state.level!.tubes.length) return;
 
-    // A completed (capped) tube can't be picked up or poured into: refuse the
-    // tap with error feedback and leave the current selection as it is.
+    // A completed (capped) or frozen (#138) tube can't be picked up or poured
+    // into: refuse the tap with error feedback and leave the current selection as it is.
     final tapped = state.level!.tubes[index];
-    if (tapped.isSolved && !tapped.isEmpty) {
+    if ((tapped.isSolved && !tapped.isEmpty) || state.level!.isFrozen(index)) {
       HapticFeedback.heavyImpact();
       state = state.copyWith(
         lastBlockedTap: () => BlockedTapEvent(id: ++_blockedTapSeq, tubeIndex: index),
@@ -1025,6 +1028,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'optimalMoves': level.optimalMoves,
       'extraTubesAdded': state.extraTubesAdded,
       if (state.hiddenCounts.any((n) => n > 0)) 'hiddenCounts': state.hiddenCounts,
+      if (level.iceTubes.isNotEmpty) 'iceTubes': level.iceTubes.toList(),
       'tubes': level.tubes.map((t) => {
         'colors': t.colors.map((c) => c.value).toList(),
         'capacity': t.capacity,
@@ -1053,14 +1057,14 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (state.level == null) return null;
     final currentGen = ++_solveGeneration;
     if (_cachedSolution == null || _cachedSolution!.isEmpty) {
-      _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
+      _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes, iceTubes: state.level!.iceTubes);
     }
     if (currentGen != _solveGeneration) return null;
 
     if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
       final firstMove = _cachedSolution!.first;
       if (!isValidPour(firstMove.fromIndex, firstMove.toIndex)) {
-        _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes);
+        _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes, iceTubes: state.level!.iceTubes);
       }
     }
     if (currentGen != _solveGeneration) return null;

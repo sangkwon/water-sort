@@ -139,6 +139,12 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
         _tubes[i].tube = newTube;
         _tubes[i].setHiddenCount(_state.hiddenCountOf(i), animate: !levelChanged && !isUndo);
+        final pour = _state.lastPour;
+        _tubes[i].setFrozen(
+          level.isFrozen(i),
+          animate: !levelChanged && !isUndo,
+          meltAfter: pour != null && pour.toIndex < _tubes.length ? _tubes[pour.toIndex] : null,
+        );
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
@@ -290,7 +296,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isPourTarget = _state.pourTargetIndices.contains(i)
-          ..setHiddenCount(_state.hiddenCountOf(i), animate: false);
+          ..setHiddenCount(_state.hiddenCountOf(i), animate: false)
+          ..setFrozen(level.isFrozen(i), animate: false);
         _tubes.add(comp);
         add(comp);
       }
@@ -620,6 +627,40 @@ class TubeComponent extends PositionComponent {
     }
   }
 
+  /// 1 while frozen (#138), 0 without ice; in between while melting.
+  double _ice = 0.0;
+  bool _frozen = false;
+
+  /// The tube whose completion melts the ice: melting starts once its pours
+  /// have landed.
+  TubeComponent? _meltAfter;
+  static const double _meltDuration = 0.7;
+
+  double get iceAmount => _ice;
+
+  void setFrozen(bool frozen, {required bool animate, TubeComponent? meltAfter}) {
+    if (frozen) {
+      _ice = 1.0;
+    } else if (!animate || isInstantPouringEnabled) {
+      _ice = 0.0;
+    } else if (_frozen) {
+      _meltAfter = meltAfter;
+    }
+    _frozen = frozen;
+  }
+
+  void _updateIce(double dt) {
+    if (_frozen || _ice <= 0.0) return;
+    // The rules let the tube be used as soon as the pour is committed, so don't
+    // keep the ice on a tube that is already in use.
+    final inUse = isSelected || outgoingPours.isNotEmpty || incomingPours.isNotEmpty;
+    if (isInstantPouringEnabled) {
+      _ice = 0.0;
+    } else if (inUse || (_meltAfter?.incomingPours.isEmpty ?? true)) {
+      _ice = math.max(0.0, _ice - dt / (inUse ? _meltDuration / 3 : _meltDuration));
+    }
+  }
+
   bool _wasSelected = false;
 
   /// 0..1 progress of the "closed lid" shown on a completed tube.
@@ -661,6 +702,7 @@ class TubeComponent extends PositionComponent {
     super.update(clampedDt);
     time += clampedDt;
     _updateReveal(clampedDt);
+    _updateIce(clampedDt);
 
     if (_showsCap) {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
@@ -801,6 +843,230 @@ class TubeComponent extends PositionComponent {
     } else {
       _renderRim3d(canvas);
     }
+    if (_ice > 0) _renderIce(canvas);
+  }
+
+  static const Color _iceLight = Color(0xFFF4FCFF);
+  static const Color _iceMid = Color(0xFFA9DBF2);
+  static const Color _iceDeep = Color(0xFF4F9CC6);
+
+  /// Ice cast around a frozen tube (#138), drawn as a cylinder like the glass:
+  /// dark at the edges, clear in the middle so the colours stay readable, with
+  /// a frosted plug closing the mouth. Melting sinks and fades it.
+  void _renderIce(Canvas canvas) {
+    final double w = size.x;
+    final double h = size.y;
+    final double alpha = Curves.easeOut.transform(_ice);
+    final double sunk = (1.0 - _ice) * h * 0.35;
+    Color a(Color c, double opacity) => c.withValues(alpha: opacity * alpha);
+
+    const double side = 4.5;
+    const double left = -side;
+    final double right = w + side;
+    final double span = right - left;
+    final double ovalH = math.min(12.0, span * 0.26);
+    final double plugTop = -10.0 + sunk;
+    final double plugBottom = 5.0 + sunk;
+
+    /// Front edge of a level ring around the cylinder: lowest in the middle.
+    double front(double x) {
+      final double k = ((x - left) / span * 2 - 1).clamp(-1.0, 1.0);
+      return ovalH / 2 * math.sqrt(1 - k * k);
+    }
+
+    final RRect body = RRect.fromRectAndCorners(
+      Rect.fromLTRB(left, plugBottom, right, h + 3.0),
+      bottomLeft: Radius.circular(span / 2),
+      bottomRight: Radius.circular(span / 2),
+    );
+
+    canvas.save();
+    canvas.clipRRect(body);
+    // Round body: the ice is seen edge-on at the sides, so it is deepest there.
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(left, 0),
+          Offset(right, 0),
+          [
+            a(_iceDeep, 0.85),
+            a(_iceMid, 0.62),
+            a(_iceLight, 0.34),
+            a(_iceLight, 0.12),
+            a(_iceMid, 0.24),
+            a(_iceMid, 0.62),
+            a(_iceDeep, 0.90),
+          ],
+          const [0.0, 0.09, 0.22, 0.48, 0.74, 0.90, 1.0],
+        ),
+    );
+    // Thicker ice pooled at the round bottom.
+    final double bowlY = h + 3.0 - span / 2;
+    canvas.drawRect(
+      Rect.fromLTRB(left, bowlY, right, h + 3.0),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, bowlY),
+          Offset(0, h + 3.0),
+          [a(_iceDeep, 0.0), a(_iceDeep, 0.12), a(_iceDeep, 0.6)],
+          const [0.0, 0.55, 1.0],
+        ),
+    );
+
+    // Cracks inside the ice: a dark side and a lit side give them depth.
+    final Path cracks = Path()
+      ..moveTo(left, h * 0.40)
+      ..lineTo(w * 0.12, h * 0.44)
+      ..lineTo(w * 0.08, h * 0.51)
+      ..lineTo(w * 0.22, h * 0.56)
+      ..moveTo(w * 0.12, h * 0.44)
+      ..lineTo(w * 0.25, h * 0.41)
+      ..moveTo(right, h * 0.65)
+      ..lineTo(w * 0.88, h * 0.69)
+      ..lineTo(w * 0.93, h * 0.76)
+      ..lineTo(w * 0.79, h * 0.81)
+      ..moveTo(w * 0.88, h * 0.69)
+      ..lineTo(w * 0.76, h * 0.66);
+    final Paint crack = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(cracks.shift(const Offset(0.9, 0.9)), crack..color = a(_iceDeep, 0.55));
+    canvas.drawPath(cracks, crack..color = a(Colors.white, 0.95));
+
+    // Air bubbles caught in the ice.
+    for (final (double x, double y, double r) in [
+      (0.90, 0.30, 1.8),
+      (0.84, 0.35, 1.1),
+      (0.10, 0.70, 1.6),
+      (0.17, 0.74, 1.0),
+    ]) {
+      final Offset c = Offset(w * x, h * y);
+      canvas.drawCircle(c, r, Paint()..color = a(_iceDeep, 0.35));
+      canvas.drawCircle(c.translate(-r * 0.3, -r * 0.3), r * 0.55, Paint()..color = a(Colors.white, 0.9));
+    }
+
+    // Shadow the plug casts on the body.
+    canvas.drawRect(
+      Rect.fromLTRB(left, plugBottom, right, plugBottom + 20),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, plugBottom),
+          Offset(0, plugBottom + 20),
+          [a(_iceDeep, 0.55), a(_iceDeep, 0.0)],
+        ),
+    );
+    canvas.restore();
+
+    // Reflections on the outside, softer and wider than the glass ones.
+    final double streakW = math.max(3.5, w * 0.10);
+    final Rect streak = Rect.fromLTRB(w * 0.02, 22.0 + sunk, w * 0.02 + streakW, h - span * 0.42);
+    if (streak.height > streakW) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(streak, Radius.circular(streakW / 2)),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            streak.topCenter,
+            streak.bottomCenter,
+            [a(Colors.white, 0.95), a(Colors.white, 0.6), a(Colors.white, 0.1)],
+            const [0.0, 0.6, 1.0],
+          ),
+      );
+    }
+    canvas.drawArc(
+      Rect.fromLTRB(left + 3.5, h - span + 6.5, right - 3.5, h - 0.5),
+      math.pi * 0.14,
+      math.pi * 0.26,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round
+        ..color = a(Colors.white, 0.8),
+    );
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..color = a(_iceDeep, 0.85),
+    );
+
+    // Icicles, each a small cone lit from the left. They hang from the front
+    // of the plug, so the middle ones start lower than the outer ones.
+    const icicles = [0.45, 0.95, 0.55, 1.0, 0.65, 0.4];
+    final double step = span / icicles.length;
+    final double longest = math.min(h * 0.15, 20.0);
+    for (int i = 0; i < icicles.length; i++) {
+      final double x0 = left + i * step;
+      final double x1 = x0 + step;
+      final double tip = (x0 + x1) / 2;
+      final double y = plugBottom + front(tip);
+      final double len = longest * icicles[i];
+      final Path cone = Path()
+        ..moveTo(x0, plugBottom + front(x0) - 2)
+        ..quadraticBezierTo(tip - step * 0.16, y + len * 0.35, tip, y + len)
+        ..quadraticBezierTo(tip + step * 0.16, y + len * 0.35, x1, plugBottom + front(x1) - 2)
+        ..close();
+      canvas.drawPath(
+        cone,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset(x0, 0),
+            Offset(x1, 0),
+            [a(_iceMid, 0.95), a(Colors.white, 1.0), a(_iceMid, 0.95), a(_iceDeep, 0.95)],
+            const [0.12, 0.38, 0.62, 0.9],
+          ),
+      );
+    }
+
+    // Side of the plug.
+    final Path plug = Path()
+      ..moveTo(left, plugTop)
+      ..lineTo(left, plugBottom)
+      ..arcTo(Rect.fromLTRB(left, plugBottom - ovalH / 2, right, plugBottom + ovalH / 2), math.pi, -math.pi, false)
+      ..lineTo(right, plugTop)
+      ..close();
+    canvas.drawPath(
+      plug,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(left, 0),
+          Offset(right, 0),
+          [a(const Color(0xFF8CC6E3), 1.0), a(Colors.white, 1.0), a(const Color(0xFFD5EFFA), 1.0), a(const Color(0xFF6DB0D4), 1.0)],
+          const [0.0, 0.28, 0.62, 1.0],
+        ),
+    );
+
+    final Paint plugEdge = Paint()
+      ..strokeWidth = 1.3
+      ..color = a(_iceDeep, 0.85);
+    canvas.drawLine(Offset(left, plugTop), Offset(left, plugBottom), plugEdge);
+    canvas.drawLine(Offset(right, plugTop), Offset(right, plugBottom), plugEdge);
+
+    // Top face, seen from slightly above like the rim and the cork.
+    final Rect face = Rect.fromLTRB(left, plugTop - ovalH / 2, right, plugTop + ovalH / 2);
+    canvas.drawOval(
+      face,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          face.topLeft,
+          face.bottomRight,
+          [a(const Color(0xFFC4E7F6), 1.0), a(Colors.white, 1.0)],
+        ),
+    );
+    canvas.drawOval(
+      face,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = a(_iceDeep, 0.7),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: face.center.translate(-span * 0.12, -ovalH * 0.08), width: span * 0.42, height: ovalH * 0.34),
+      Paint()..color = a(Colors.white, 0.85),
+    );
   }
 
   void _renderLiquid(Canvas canvas) {
@@ -1229,7 +1495,7 @@ class TubeComponent extends PositionComponent {
   }
 
   void _renderBubbles(Canvas canvas) {
-    if (tube.colors.isEmpty || isInstantPouringEnabled) return;
+    if (tube.colors.isEmpty || isInstantPouringEnabled || _frozen) return;
 
     final paint = Paint()
       ..color = Colors.white.withValues(alpha: 0.35)

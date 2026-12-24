@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/ice_tubes.dart';
 import 'package:watersort/domain/models/tube.dart';
 
 class WaterSortMove {
@@ -10,15 +11,23 @@ class WaterSortMove {
 }
 
 class LevelSolver {
-  List<WaterSortMove>? solve(List<Tube> initialTubes, {int maxVisited = 150000}) {
+  /// [iceTubes] are the tubes that started frozen (#138).
+  List<WaterSortMove>? solve(
+    List<Tube> initialTubes, {
+    Set<int> iceTubes = const {},
+    int maxVisited = 150000,
+  }) {
     final visited = <String>{};
     List<WaterSortMove>? result;
 
     String serializeState(List<Tube> tubes) {
-      final keys = tubes.map((t) {
+      final keys = tubes.indexed.map((entry) {
+        final (i, t) = entry;
         if (t.isEmpty) return 'E:${t.capacity}';
         final cStr = t.colors.map((c) => c.toARGB32().toRadixString(16)).join(',');
-        return '$cStr:${t.capacity}';
+        // A frozen tube isn't interchangeable with one that can be used.
+        final ice = IceTubes.isFrozen(i, tubes, iceTubes) ? '*' : '';
+        return '$ice$cStr:${t.capacity}';
       }).toList()..sort();
       return keys.join('|');
     }
@@ -39,7 +48,7 @@ class LevelSolver {
       if (visited.contains(stateKey)) return false;
       visited.add(stateKey);
 
-      final moves = _getValidMoves(currentTubes);
+      final moves = _getValidMoves(currentTubes, iceTubes);
 
       for (final move in moves) {
         if (path.isNotEmpty) {
@@ -68,20 +77,24 @@ class LevelSolver {
     return result;
   }
 
-  static List<WaterSortMove>? solveSync(List<Tube> tubes) {
+  static List<WaterSortMove>? solveSync(List<Tube> tubes, {Set<int> iceTubes = const {}}) {
     try {
-      return LevelSolver().solve(tubes);
+      return LevelSolver().solve(tubes, iceTubes: iceTubes);
     } catch (_) {
       return null;
     }
   }
 
+  static List<WaterSortMove>? _solveBoard((List<Tube>, Set<int>) board) =>
+      solveSync(board.$1, iceTubes: board.$2);
+
   static Future<List<WaterSortMove>?> solveAsync(
     List<Tube> tubes, {
+    Set<int> iceTubes = const {},
     Duration timeout = const Duration(seconds: 4),
   }) async {
     try {
-      return await compute(solveSync, tubes).timeout(
+      return await compute(_solveBoard, (tubes, iceTubes)).timeout(
         timeout,
         onTimeout: () => null,
       );
@@ -90,7 +103,8 @@ class LevelSolver {
     }
   }
 
-  List<WaterSortMove> _getValidMoves(List<Tube> tubes) {
+  List<WaterSortMove> _getValidMoves(List<Tube> tubes, Set<int> iceTubes) {
+    final frozen = {for (final i in iceTubes) if (IceTubes.isFrozen(i, tubes, iceTubes)) i};
     final moves = <_ScoredMove>[];
     int firstEmptyIndex = -1;
     for (int i = 0; i < tubes.length; i++) {
@@ -102,7 +116,7 @@ class LevelSolver {
 
     for (int i = 0; i < tubes.length; i++) {
       final fromTube = tubes[i];
-      if (fromTube.isEmpty || fromTube.isSolved) continue;
+      if (fromTube.isEmpty || fromTube.isSolved || frozen.contains(i)) continue;
 
       final colorToMove = fromTube.topColor!;
       int countToMove = 0;
@@ -117,7 +131,7 @@ class LevelSolver {
       final fromIsMono = fromTube.colors.every((c) => c == colorToMove);
 
       for (int j = 0; j < tubes.length; j++) {
-        if (i == j) continue;
+        if (i == j || frozen.contains(j)) continue;
         final toTube = tubes[j];
 
         if (toTube.isFull) continue;
