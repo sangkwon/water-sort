@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/covered_tubes.dart';
 import 'package:watersort/domain/models/ice_tubes.dart';
 import 'package:watersort/domain/models/tube.dart';
 
@@ -11,10 +12,12 @@ class WaterSortMove {
 }
 
 class LevelSolver {
-  /// [iceTubes] are the tubes that started frozen (#138).
+  /// [iceTubes] are the tubes that started frozen (#138), [covers] those that
+  /// started covered with the colour on each cloth (#139).
   List<WaterSortMove>? solve(
     List<Tube> initialTubes, {
     Set<int> iceTubes = const {},
+    Map<int, Color> covers = const {},
     int maxVisited = 150000,
   }) {
     final visited = <String>{};
@@ -25,9 +28,9 @@ class LevelSolver {
         final (i, t) = entry;
         if (t.isEmpty) return 'E:${t.capacity}';
         final cStr = t.colors.map((c) => c.toARGB32().toRadixString(16)).join(',');
-        // A frozen tube isn't interchangeable with one that can be used.
-        final ice = IceTubes.isFrozen(i, tubes, iceTubes) ? '*' : '';
-        return '$ice$cStr:${t.capacity}';
+        // A locked tube isn't interchangeable with one that can be used.
+        final lock = _isLocked(i, tubes, iceTubes, covers) ? '*' : '';
+        return '$lock$cStr:${t.capacity}';
       }).toList()..sort();
       return keys.join('|');
     }
@@ -48,7 +51,7 @@ class LevelSolver {
       if (visited.contains(stateKey)) return false;
       visited.add(stateKey);
 
-      final moves = _getValidMoves(currentTubes, iceTubes);
+      final moves = _getValidMoves(currentTubes, iceTubes, covers);
 
       for (final move in moves) {
         if (path.isNotEmpty) {
@@ -77,24 +80,29 @@ class LevelSolver {
     return result;
   }
 
-  static List<WaterSortMove>? solveSync(List<Tube> tubes, {Set<int> iceTubes = const {}}) {
+  static List<WaterSortMove>? solveSync(
+    List<Tube> tubes, {
+    Set<int> iceTubes = const {},
+    Map<int, Color> covers = const {},
+  }) {
     try {
-      return LevelSolver().solve(tubes, iceTubes: iceTubes);
+      return LevelSolver().solve(tubes, iceTubes: iceTubes, covers: covers);
     } catch (_) {
       return null;
     }
   }
 
-  static List<WaterSortMove>? _solveBoard((List<Tube>, Set<int>) board) =>
-      solveSync(board.$1, iceTubes: board.$2);
+  static List<WaterSortMove>? _solveBoard((List<Tube>, Set<int>, Map<int, Color>) board) =>
+      solveSync(board.$1, iceTubes: board.$2, covers: board.$3);
 
   static Future<List<WaterSortMove>?> solveAsync(
     List<Tube> tubes, {
     Set<int> iceTubes = const {},
+    Map<int, Color> covers = const {},
     Duration timeout = const Duration(seconds: 4),
   }) async {
     try {
-      return await compute(_solveBoard, (tubes, iceTubes)).timeout(
+      return await compute(_solveBoard, (tubes, iceTubes, covers)).timeout(
         timeout,
         onTimeout: () => null,
       );
@@ -103,8 +111,15 @@ class LevelSolver {
     }
   }
 
-  List<WaterSortMove> _getValidMoves(List<Tube> tubes, Set<int> iceTubes) {
-    final frozen = {for (final i in iceTubes) if (IceTubes.isFrozen(i, tubes, iceTubes)) i};
+  static bool _isLocked(int i, List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers) =>
+      IceTubes.isFrozen(i, tubes, iceTubes) || CoveredTubes.isCovered(i, tubes, covers);
+
+  List<WaterSortMove> _getValidMoves(
+      List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers) {
+    final locked = {
+      for (final i in iceTubes.followedBy(covers.keys))
+        if (_isLocked(i, tubes, iceTubes, covers)) i,
+    };
     final moves = <_ScoredMove>[];
     int firstEmptyIndex = -1;
     for (int i = 0; i < tubes.length; i++) {
@@ -116,7 +131,7 @@ class LevelSolver {
 
     for (int i = 0; i < tubes.length; i++) {
       final fromTube = tubes[i];
-      if (fromTube.isEmpty || fromTube.isSolved || frozen.contains(i)) continue;
+      if (fromTube.isEmpty || fromTube.isSolved || locked.contains(i)) continue;
 
       final colorToMove = fromTube.topColor!;
       int countToMove = 0;
@@ -131,7 +146,7 @@ class LevelSolver {
       final fromIsMono = fromTube.colors.every((c) => c == colorToMove);
 
       for (int j = 0; j < tubes.length; j++) {
-        if (i == j || frozen.contains(j)) continue;
+        if (i == j || locked.contains(j)) continue;
         final toTube = tubes[j];
 
         if (toTube.isFull) continue;

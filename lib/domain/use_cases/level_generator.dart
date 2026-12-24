@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:watersort/domain/models/covered_tubes.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/ice_tubes.dart';
 import 'package:watersort/domain/models/tube.dart';
@@ -33,7 +34,7 @@ class LevelGenerator {
 
     final colors = _pickColors(colorCount, random);
 
-    final (tubes, iceTubes) = _generatePuzzle(
+    final (:tubes, :iceTubes, :covers) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
@@ -41,12 +42,14 @@ class LevelGenerator {
       random: random,
       levelNumber: levelNumber,
       iceCount: IceTubes.countFor(levelNumber),
+      covered: CoveredTubes.appliesTo(levelNumber),
     );
 
     return GameLevel(
       levelNumber: levelNumber,
       tubes: tubes,
       iceTubes: iceTubes,
+      covers: covers,
       optimalMoves: _getPredefinedOptimalMoves(colorCount, capacity, levelNumber),
     );
   }
@@ -70,7 +73,7 @@ class LevelGenerator {
 
     final colors = _pickColors(colorCount, random);
 
-    final (tubes, iceTubes) = _generatePuzzle(
+    final (:tubes, :iceTubes, :covers) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
@@ -84,6 +87,7 @@ class LevelGenerator {
       levelNumber: -1,
       tubes: tubes,
       iceTubes: iceTubes,
+      covers: covers,
       optimalMoves: _getPredefinedOptimalMoves(colorCount, capacity, seed),
     );
   }
@@ -116,8 +120,9 @@ class LevelGenerator {
     return indices.take(count).map((i) => AppColors.waterColors[i]).toList();
   }
 
-  /// The dealt tubes and which of them start frozen ([iceCount], #138).
-  (List<Tube>, Set<int>) _generatePuzzle({
+  /// The dealt tubes, which of them start frozen ([iceCount], #138) and which
+  /// one starts under a cloth, with its colour ([covered], #139).
+  ({List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers}) _generatePuzzle({
     required int colorCount,
     required int tubeCount,
     required int capacity,
@@ -125,6 +130,7 @@ class LevelGenerator {
     required Random random,
     required int levelNumber,
     required int iceCount,
+    bool covered = false,
   }) {
     while (true) {
       final List<List<Color>> chunks = [];
@@ -171,12 +177,18 @@ class LevelGenerator {
           .map((cList) => Tube(colors: cList, capacity: capacity))
           .toList();
 
-      // An ice level keeps the deal it would have without ice, unless no
-      // choice of frozen tubes leaves that deal solvable.
+      // An ice or cloth level keeps the deal it would have without them, unless
+      // no choice of tubes tried leaves that deal solvable.
       if (_isSolvable(candidateTubes)) {
-        if (iceCount == 0) return (candidateTubes, const {});
-        final iceTubes = _pickIceTubes(candidateTubes, colorCount, iceCount, random);
-        if (iceTubes != null) return (candidateTubes, iceTubes);
+        final iceTubes = iceCount == 0
+            ? const <int>{}
+            : _pickIceTubes(candidateTubes, colorCount, iceCount, random);
+        if (iceTubes == null) continue;
+        final covers = covered
+            ? _pickCover(candidateTubes, colorCount, colors, iceTubes, random)
+            : const <int, Color>{};
+        if (covers == null) continue;
+        return (tubes: candidateTubes, iceTubes: iceTubes, covers: covers);
       }
     }
   }
@@ -194,6 +206,30 @@ class LevelGenerator {
     return null;
   }
 
+  /// How many tube and colour pairs [_pickCover] tries on one deal. A failed
+  /// try can cost a full search, so a stubborn deal is given up for a new one.
+  static const int _coverTries = 12;
+
+  /// Covers one of the [filled] first tubes with a cloth showing a colour that
+  /// isn't inside it, so that [tubes] can still be solved. Null when none of
+  /// the picks tried works.
+  Map<int, Color>? _pickCover(
+      List<Tube> tubes, int filled, List<Color> colors, Set<int> iceTubes, Random random) {
+    // A colour dealt complete would take the cloth off before the first move.
+    if (tubes.any((t) => t.isSolved)) return null;
+    final picks = [
+      for (int i = 0; i < filled; i++)
+        if (!iceTubes.contains(i))
+          for (final color in colors)
+            if (!tubes[i].colors.contains(color)) (i, color),
+    ]..shuffle(random);
+    for (final (tube, color) in picks.take(_coverTries)) {
+      final covers = {tube: color};
+      if (_isSolvable(tubes, iceTubes: iceTubes, covers: covers)) return covers;
+    }
+    return null;
+  }
+
   /// Whether a depth-first search finishes [initialTubes] within 5000 boards.
   ///
   /// It decides which shuffle a level gets, so its move order and limit must
@@ -201,8 +237,13 @@ class LevelGenerator {
   /// many times for a late level, so it works on one byte buffer instead of
   /// copying tubes (issue #134).
   ///
-  /// [iceTubes] stay out of play until another tube is complete (#138).
-  bool _isSolvable(List<Tube> initialTubes, {Set<int> iceTubes = const {}}) {
+  /// [iceTubes] stay out of play until another tube is complete (#138), and the
+  /// tubes in [covers] until the colour of their cloth is (#139).
+  bool _isSolvable(
+    List<Tube> initialTubes, {
+    Set<int> iceTubes = const {},
+    Map<int, Color> covers = const {},
+  }) {
     final tubeCount = initialTubes.length;
     final capacity = initialTubes.first.capacity;
     final colorIds = <Color, int>{};
@@ -216,6 +257,8 @@ class LevelGenerator {
         cells[i * capacity + j] = colorIds.putIfAbsent(colors[j], () => colorIds.length + 1);
       }
     }
+    final coverIds = {for (final e in covers.entries) e.key: colorIds[e.value]};
+    final hasLocks = iceTubes.isNotEmpty || covers.isNotEmpty;
     final visited = <String>{};
 
     /// How many cells of the same colour lie on top of tube [i].
@@ -245,27 +288,34 @@ class LevelGenerator {
       return true;
     }
 
-    bool hasCompleteTube() {
-      for (int i = 0; i < tubeCount; i++) {
-        if (sizes[i] == capacity && topRun(i) == capacity) return true;
-      }
-      return false;
+    /// Tubes out of play on this board.
+    Set<int> lockedTubes() {
+      if (!hasLocks) return const {};
+      final completed = {
+        for (int i = 0; i < tubeCount; i++)
+          if (sizes[i] == capacity && topRun(i) == capacity) cells[i * capacity],
+      };
+      return {
+        if (completed.isEmpty) ...iceTubes,
+        for (final e in coverIds.entries)
+          if (!completed.contains(e.value)) e.key,
+      };
     }
 
     bool dfs() {
       if (visited.length > 5000) return false;
       if (!visited.add(String.fromCharCodes(cells))) return false;
       if (isComplete()) return true;
-      final frozen = iceTubes.isEmpty || hasCompleteTube() ? const <int>{} : iceTubes;
+      final locked = lockedTubes();
 
       for (int from = 0; from < tubeCount; from++) {
-        if (sizes[from] == 0 || frozen.contains(from)) continue;
+        if (sizes[from] == 0 || locked.contains(from)) continue;
         final color = cells[from * capacity + sizes[from] - 1];
         final run = topRun(from);
         final isSingleColor = run == sizes[from];
 
         for (int to = 0; to < tubeCount; to++) {
-          if (from == to || frozen.contains(to)) continue;
+          if (from == to || locked.contains(to)) continue;
           final toSize = sizes[to];
           if (toSize == capacity) continue;
           if (toSize == 0) {
