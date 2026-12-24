@@ -12,7 +12,7 @@ import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:watersort/ui/providers.dart';
 
 /// Picks the difficulty, tube size and special rules of a random puzzle
-/// (#88, #143). The choice is
+/// (#88, #143, #146). The choice is
 /// kept for next time (#81), so Start alone repeats the last one.
 class RandomSetupView extends ConsumerWidget {
   const RandomSetupView({super.key});
@@ -77,6 +77,14 @@ class RandomSetupView extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     _switchRow(
+                      key: const Key('random_cover'),
+                      label: l10n.randomCover,
+                      description: l10n.randomCoverDesc,
+                      value: state.randomCover,
+                      onTap: vm.toggleRandomCover,
+                    ),
+                    const SizedBox(height: 8),
+                    _switchRow(
                       key: const Key('random_hidden_water'),
                       label: l10n.randomHiddenWater,
                       description: l10n.randomHiddenWaterDesc,
@@ -103,6 +111,7 @@ class RandomSetupView extends ConsumerWidget {
                       randomDifficulty: state.randomDifficulty,
                       randomCapacity: state.randomCapacity,
                       randomIce: state.randomIce,
+                      randomCover: state.randomCover,
                       randomHiddenWater: state.randomHiddenWater,
                       // A new seed so a saved puzzle with the same settings
                       // is not resumed.

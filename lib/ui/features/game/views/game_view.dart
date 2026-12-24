@@ -26,6 +26,7 @@ class GameView extends ConsumerStatefulWidget {
     this.randomCapacity,
     this.randomSeed,
     this.randomIce = false,
+    this.randomCover = false,
     this.randomHiddenWater = false,
     this.dailyDate,
   });
@@ -39,6 +40,7 @@ class GameView extends ConsumerStatefulWidget {
         randomCapacity = null,
         randomSeed = null,
         randomIce = false,
+        randomCover = false,
         randomHiddenWater = false,
         dailyDate = dateKey;
 
@@ -49,8 +51,9 @@ class GameView extends ConsumerStatefulWidget {
   final int? randomCapacity;
   final int? randomSeed;
 
-  /// Special rules of the random puzzle (#143).
+  /// Special rules of the random puzzle (#143, #146).
   final bool randomIce;
+  final bool randomCover;
   final bool randomHiddenWater;
 
   /// YYYYMMDD of the daily puzzle to open, or null.
@@ -72,6 +75,7 @@ class GameView extends ConsumerStatefulWidget {
           randomCapacity: saved['randomCapacity'] as int?,
           randomSeed: saved['randomSeed'] as int?,
           randomIce: saved['randomIce'] == true,
+          randomCover: saved['randomCover'] == true,
           randomHiddenWater: saved['randomHiddenWater'] == true,
         );
       }
@@ -110,6 +114,7 @@ class _GameViewState extends ConsumerState<GameView> {
               capacity: widget.randomCapacity,
               seed: widget.randomSeed,
               ice: widget.randomIce,
+              cover: widget.randomCover,
               hiddenWater: widget.randomHiddenWater,
             );
       } else {
@@ -685,6 +690,7 @@ class _GameViewState extends ConsumerState<GameView> {
                             colorCount: state.randomColorCount,
                             capacity: state.randomCapacity,
                             ice: state.randomIce,
+                            cover: state.randomCover,
                             hiddenWater: state.randomHiddenWater,
                           );
                         } else {

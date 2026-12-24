@@ -46,6 +46,7 @@ void main() {
       'restartLevel',
       'restartLevelDesc',
       'randomIceDesc',
+      'randomCoverDesc',
       'randomHiddenWaterDesc',
     ]) {
       expect(

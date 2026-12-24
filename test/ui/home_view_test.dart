@@ -156,20 +156,22 @@ void main() {
     expect(chip.style!.fontWeight, FontWeight.w700);
   });
 
-  testWidgets('special rules are off at first, remembered and used (#143)', (tester) async {
+  testWidgets('special rules are off at first, remembered and used (#143, #146)', (tester) async {
     final repo = hive.repository();
     await pumpApp(tester);
     await openPage(tester, 'home_random_card');
     expect(repo.isRandomIceEnabled(), isFalse);
+    expect(repo.isRandomCoverEnabled(), isFalse);
     expect(repo.isRandomHiddenWaterEnabled(), isFalse);
 
-    for (final key in ['random_ice', 'random_hidden_water']) {
+    for (final key in ['random_ice', 'random_cover', 'random_hidden_water']) {
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.pump();
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();
     }
     expect(repo.isRandomIceEnabled(), isTrue);
+    expect(repo.isRandomCoverEnabled(), isTrue);
     expect(repo.isRandomHiddenWaterEnabled(), isTrue);
 
     await tester.tap(find.byKey(const Key('random_start_button')));
@@ -177,6 +179,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await waitForGame(tester);
     expect(gameState(tester).level!.iceTubes, hasLength(1));
+    expect(gameState(tester).level!.covers, hasLength(1));
     expect(gameState(tester).hiddenCounts, contains(1));
   });
 

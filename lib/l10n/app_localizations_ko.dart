@@ -48,6 +48,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get randomIceDesc => '다⁠른 병⁠을 완⁠성⁠하⁠면 녹⁠는 병⁠이 나⁠와⁠요.';
 
   @override
+  String get randomCover => '천으로 덮인 병';
+
+  @override
+  String get randomCoverDesc => '표⁠시⁠된 색⁠을 완⁠성⁠하⁠면 천⁠이 걷⁠혀⁠요.';
+
+  @override
   String get randomHiddenWater => '물음표 물감';
 
   @override

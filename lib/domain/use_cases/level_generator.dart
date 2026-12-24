@@ -62,12 +62,19 @@ class LevelGenerator {
     return 4;
   }
 
+  /// Fewest colours of a random puzzle with both an ice tube and a covered one
+  /// (#146). With 3, only one filled tube would be in play at the start, so no
+  /// colour could ever be completed to unlock the others.
+  static const int minColorsForIceAndCover = 4;
+
   GameLevel generateRandom({
     required int colorCount,
     required int seed,
     int capacity = 4,
     int iceCount = 0,
+    bool covered = false,
   }) {
+    assert(iceCount == 0 || !covered || colorCount >= minColorsForIceAndCover);
     final random = Random(seed);
     final tubeCount = colorCount + _getVacantCount(colorCount);
 
@@ -81,6 +88,7 @@ class LevelGenerator {
       random: random,
       levelNumber: -1,
       iceCount: iceCount,
+      covered: covered,
     );
 
     return GameLevel(

@@ -49,6 +49,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Glas ist anfangs eingefroren. Es taut auf, sobald ein anderes fertig ist.';
 
   @override
+  String get randomCover => 'Verhülltes Glas';
+
+  @override
+  String get randomCoverDesc =>
+      'Ein Glas ist anfangs verhüllt. Mach die Farbe auf dem Tuch fertig, um es aufzudecken.';
+
+  @override
   String get randomHiddenWater => 'Verdeckte Farben';
 
   @override

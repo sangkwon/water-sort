@@ -175,6 +175,18 @@ abstract class AppLocalizations {
   /// **'One tube starts frozen. Complete another tube to melt it.'**
   String get randomIceDesc;
 
+  /// No description provided for @randomCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered tube'**
+  String get randomCover;
+
+  /// No description provided for @randomCoverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One tube starts under a cloth. Complete the color on the cloth to take it off.'**
+  String get randomCoverDesc;
+
   /// No description provided for @randomHiddenWater.
   ///
   /// In en, this message translates to:

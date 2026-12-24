@@ -14,12 +14,14 @@ const g = Color(0xFF00FF00);
 const b = Color(0xFF0000FF);
 const y = Color(0xFFFFFF00);
 
-/// Plays [moves] by the game's rules, failing on a pour from or into a covered tube.
+/// Plays [moves] by the game's rules, failing on a pour from or into a covered
+/// or frozen tube.
 GameLevel play(GameLevel start, List<WaterSortMove> moves) {
   var level = start;
   for (final m in moves) {
     expect(level.isCovered(m.fromIndex), isFalse, reason: 'pour from under a cloth');
     expect(level.isCovered(m.toIndex), isFalse, reason: 'pour into a cloth');
+    expect(level.isFrozen(m.fromIndex) || level.isFrozen(m.toIndex), isFalse, reason: 'pour with ice');
     final from = level.tubes[m.fromIndex];
     final to = level.tubes[m.toIndex];
     final color = from.topColor!;
@@ -109,6 +111,31 @@ void main() {
     }
     expect(LevelGenerator().generateRandom(colorCount: 6, seed: 22).covers, isEmpty);
   });
+
+  // Ice as well, because both lock a tube (#146).
+  for (final ice in [0, 1]) {
+    test('random puzzles with a cloth${ice > 0 ? ' and ice' : ''} can be solved at every colour count and size',
+        () {
+      for (final colors in [ice > 0 ? LevelGenerator.minColorsForIceAndCover : 3, 6, 9, 12, 16]) {
+        for (final capacity in [4, 5, 6]) {
+          for (int seed = 0; seed < 10; seed++) {
+            final reason = '$colors colours, $capacity cells, seed $seed';
+            final level = LevelGenerator().generateRandom(
+                colorCount: colors, seed: seed, capacity: capacity, iceCount: ice, covered: true);
+            expect(level.iceTubes, hasLength(ice), reason: reason);
+            final MapEntry(key: index, value: color) = level.covers.entries.single;
+            expect(level.iceTubes, isNot(contains(index)), reason: reason);
+            expect(level.isCovered(index), isTrue, reason: reason);
+            expect(level.tubes[index].colors, isNot(contains(color)), reason: reason);
+            final moves =
+                LevelSolver.solveSync(level.tubes, iceTubes: level.iceTubes, covers: level.covers);
+            expect(moves, isNotNull, reason: reason);
+            expect(play(level, moves!).isComplete, isTrue, reason: reason);
+          }
+        }
+      }
+    });
+  }
 
   test('a board only the cloth makes unsolvable is stuck and has no solution', () {
     // Red can't be completed while its last cell is under the cloth, which is

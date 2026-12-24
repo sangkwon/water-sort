@@ -32,9 +32,14 @@ abstract final class HiddenWater {
       : none(tubes);
 
   /// Hidden cells per tube of a fresh random puzzle with the option on (#143):
-  /// one up to the Hard difficulty's 9 colours, two above that.
-  static List<int> initialRandom(int colorCount, List<Tube> tubes) =>
-      reveal(tubes, List.filled(tubes.length, colorCount > 9 ? 2 : 1));
+  /// one up to the Hard difficulty's 9 colours, two above that. None in the
+  /// tubes that start [covered]: a cloth coming off shows everything (#139).
+  static List<int> initialRandom(int colorCount, List<Tube> tubes,
+          {Iterable<int> covered = const []}) =>
+      reveal(tubes, [
+        for (int i = 0; i < tubes.length; i++)
+          covered.contains(i) ? 0 : (colorCount > 9 ? 2 : 1),
+      ]);
 
   static List<int> none(List<Tube> tubes) => List.filled(tubes.length, 0);
 

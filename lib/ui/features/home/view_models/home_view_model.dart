@@ -71,6 +71,7 @@ class HomeViewModelState {
     this.randomDifficulty = 'Easy',
     this.randomCapacity = 4,
     this.randomIce = false,
+    this.randomCover = false,
     this.randomHiddenWater = false,
   });
 
@@ -101,8 +102,9 @@ class HomeViewModelState {
   final String randomDifficulty;
   final int randomCapacity;
 
-  /// Special rules for random puzzles (#143).
+  /// Special rules for random puzzles (#143, #146).
   final bool randomIce;
+  final bool randomCover;
   final bool randomHiddenWater;
 
   HomeViewModelState copyWith({
@@ -127,6 +129,7 @@ class HomeViewModelState {
     String? randomDifficulty,
     int? randomCapacity,
     bool? randomIce,
+    bool? randomCover,
     bool? randomHiddenWater,
   }) {
     return HomeViewModelState(
@@ -157,6 +160,7 @@ class HomeViewModelState {
       randomDifficulty: randomDifficulty ?? this.randomDifficulty,
       randomCapacity: randomCapacity ?? this.randomCapacity,
       randomIce: randomIce ?? this.randomIce,
+      randomCover: randomCover ?? this.randomCover,
       randomHiddenWater: randomHiddenWater ?? this.randomHiddenWater,
     );
   }
@@ -241,6 +245,7 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         randomCapacity: _progressRepository.getRandomCapacity() ??
             defaultRandomCapacity(randomDifficulty),
         randomIce: _progressRepository.isRandomIceEnabled(),
+        randomCover: _progressRepository.isRandomCoverEnabled(),
         randomHiddenWater: _progressRepository.isRandomHiddenWaterEnabled(),
         isLoading: false,
       );
@@ -274,6 +279,12 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     final newValue = !state.randomIce;
     await _progressRepository.setRandomIceEnabled(newValue);
     state = state.copyWith(randomIce: newValue);
+  }
+
+  Future<void> toggleRandomCover() async {
+    final newValue = !state.randomCover;
+    await _progressRepository.setRandomCoverEnabled(newValue);
+    state = state.copyWith(randomCover: newValue);
   }
 
   Future<void> toggleRandomHiddenWater() async {
