@@ -15,15 +15,20 @@ abstract final class HiddenWater {
   static const int firstLevel = 13;
   static const Set<int> lastDigits = {3, 8};
 
-  /// Cells hidden at the bottom of a tube of [capacity]: 2 of 4.
-  static int cellsPerTube(int capacity) => capacity ~/ 2;
+  /// From this level on two cells per tube are hidden instead of one. It comes
+  /// before level 38, the first hidden level with only 2 empty tubes (#134), so
+  /// the two don't get harder at once.
+  static const int twoCellsFromLevel = 33;
+
+  /// Cells hidden at the bottom of each tube of [levelNumber].
+  static int cellsPerTube(int levelNumber) => levelNumber >= twoCellsFromLevel ? 2 : 1;
 
   static bool appliesTo(int levelNumber) =>
       levelNumber >= firstLevel && lastDigits.contains(levelNumber % 10);
 
   /// Hidden cells per tube of a fresh [levelNumber] board.
   static List<int> initial(int levelNumber, List<Tube> tubes) => appliesTo(levelNumber)
-      ? reveal(tubes, [for (final t in tubes) cellsPerTube(t.capacity)])
+      ? reveal(tubes, List.filled(tubes.length, cellsPerTube(levelNumber)))
       : none(tubes);
 
   static List<int> none(List<Tube> tubes) => List.filled(tubes.length, 0);

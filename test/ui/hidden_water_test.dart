@@ -18,7 +18,7 @@ const b = Color(0xFF0000FF);
 /// Starts with 2 hidden cells in tubes 0 and 1. Pouring 0 -> 2 and 0 -> 3
 /// brings the hidden green of tube 0 to the top.
 const level = GameLevel(
-  levelNumber: 13,
+  levelNumber: 33,
   optimalMoves: 9,
   tubes: [
     Tube(colors: [r, g, b, r]),
@@ -56,7 +56,7 @@ void main() {
   }
 
   Future<void> revealGreen() async {
-    await vm.loadLevel(13);
+    await vm.loadLevel(33);
     expect(vm.state.hiddenCounts, [2, 2, 0, 0]);
     pour(0, 2);
     expect(vm.state.hiddenCounts, [2, 2, 0, 0]);
@@ -83,7 +83,7 @@ void main() {
     expect(vm.state.hiddenCounts, [1, 2, 0, 0]);
 
     final reopened = newViewModel();
-    await reopened.loadLevel(13);
+    await reopened.loadLevel(33);
     expect(reopened.state.hiddenCounts, [1, 2, 0, 0]);
     expect(reopened.state.canUndo, isFalse);
   });
@@ -92,7 +92,7 @@ void main() {
     await revealGreen();
     await settle();
     final reopened = newViewModel();
-    await reopened.loadLevel(13);
+    await reopened.loadLevel(33);
     expect(reopened.state.hiddenCounts, [1, 2, 0, 0]);
     reopened.undoMove();
     expect(reopened.state.hiddenCounts, [1, 2, 0, 0]);
@@ -105,14 +105,14 @@ void main() {
     await repo.saveActiveLevelState(saved);
 
     final reopened = newViewModel();
-    await reopened.loadLevel(13);
+    await reopened.loadLevel(33);
     expect(reopened.state.error, isNull);
     expect(reopened.state.moveCount, 2);
     expect(reopened.state.hiddenCounts, [0, 0, 0, 0]);
   });
 
   test('a restart with nothing revealed still clears the save', () async {
-    await vm.loadLevel(13);
+    await vm.loadLevel(33);
     pour(0, 2);
     vm.resetLevel();
     await settle();
@@ -142,7 +142,7 @@ void main() {
       await tester.pumpWidget(buildTestApp(
         hive: hive.service,
         levelGenerator: FixedLevelGenerator(level),
-        child: const GameView(levelNumber: 13),
+        child: const GameView(levelNumber: 33),
       ));
       await waitForGame(tester);
       final tube = gameOf(tester).tubes[0];

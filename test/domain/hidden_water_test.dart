@@ -14,9 +14,14 @@ void main() {
     expect(levels, [13, 18, 23, 28, 33, 38]);
   });
 
-  test('hides the bottom 2 of 4 cells, and nothing in an empty tube', () {
+  test('hides 1 cell up to level 28 and 2 from level 33, none in an empty tube', () {
     const tubes = [Tube(colors: [r, g, b, r]), Tube(colors: [])];
-    expect(HiddenWater.initial(13, tubes), [2, 0]);
+    for (final n in [13, 18, 23, 28]) {
+      expect(HiddenWater.initial(n, tubes), [1, 0], reason: 'level $n');
+    }
+    for (final n in [33, 38, 103]) {
+      expect(HiddenWater.initial(n, tubes), [2, 0], reason: 'level $n');
+    }
     expect(HiddenWater.initial(14, tubes), [0, 0]);
   });
 
@@ -44,8 +49,9 @@ void main() {
       final tubes = LevelGenerator().generate(n).tubes;
       expect(tubes.first.capacity, 4, reason: 'level $n');
       final hidden = HiddenWater.initial(n, tubes);
-      expect(hidden.any((c) => c == 2), isTrue, reason: 'level $n');
-      expect(hidden.every((c) => c <= 2), isTrue, reason: 'level $n');
+      final cells = n < 33 ? 1 : 2;
+      expect(hidden.any((c) => c == cells), isTrue, reason: 'level $n');
+      expect(hidden.every((c) => c <= cells), isTrue, reason: 'level $n');
     }
   });
 }
