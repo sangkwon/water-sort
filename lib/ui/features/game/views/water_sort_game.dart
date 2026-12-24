@@ -876,7 +876,7 @@ class TubeComponent extends PositionComponent {
         ..shader = ui.Gradient.linear(
           block.topLeft,
           block.bottomRight,
-          [a(_iceLight, 0.55), a(_iceMid, 0.38), a(_iceLight, 0.30), a(_iceMid, 0.55)],
+          [a(_iceLight, 0.48), a(_iceMid, 0.26), a(_iceLight, 0.20), a(_iceMid, 0.45)],
           const [0.0, 0.35, 0.6, 1.0],
         ),
     );
