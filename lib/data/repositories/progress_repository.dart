@@ -103,11 +103,12 @@ class ProgressRepository {
   }
 
   Future<void> resetProgress() async {
+    final activeId = await _getActiveProfileId();
+    await _hiveService.clearProgress(activeId);
+    // Listeners read the stars and the saved game too, so tell them last.
     const emptyProgress = UserProgress();
     _cachedProgress = emptyProgress;
     _progressController.add(emptyProgress);
-    final activeId = await _getActiveProfileId();
-    await _hiveService.clearProgress(activeId);
   }
 
   bool isSuperHardModeEnabled() {
