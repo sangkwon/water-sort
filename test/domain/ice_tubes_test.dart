@@ -84,6 +84,23 @@ void main() {
     expect(LevelGenerator().generateRandom(colorCount: 6, seed: 17).iceTubes, isEmpty);
   });
 
+  test('random puzzles with ice can be solved at every colour count and size (#143)', () {
+    for (final colors in [3, 6, 9, 12, 16]) {
+      for (final capacity in [4, 5, 6]) {
+        for (int seed = 0; seed < 10; seed++) {
+          final reason = '$colors colours, $capacity cells, seed $seed';
+          final level = LevelGenerator()
+              .generateRandom(colorCount: colors, seed: seed, capacity: capacity, iceCount: 1);
+          expect(level.iceTubes, hasLength(1), reason: reason);
+          expect(level.isFrozen(level.iceTubes.single), isTrue, reason: reason);
+          final moves = LevelSolver.solveSync(level.tubes, iceTubes: level.iceTubes);
+          expect(moves, isNotNull, reason: reason);
+          expect(play(level, moves!).isComplete, isTrue, reason: reason);
+        }
+      }
+    }
+  });
+
   group('a board only the ice makes unsolvable', () {
     // Every colour has cells in tube 0, so nothing can be completed first.
     const tubes = [

@@ -31,6 +31,11 @@ abstract final class HiddenWater {
       ? reveal(tubes, List.filled(tubes.length, cellsPerTube(levelNumber)))
       : none(tubes);
 
+  /// Hidden cells per tube of a fresh random puzzle with the option on (#143):
+  /// one up to the Hard difficulty's 9 colours, two above that.
+  static List<int> initialRandom(int colorCount, List<Tube> tubes) =>
+      reveal(tubes, List.filled(tubes.length, colorCount > 9 ? 2 : 1));
+
   static List<int> none(List<Tube> tubes) => List.filled(tubes.length, 0);
 
   /// [hidden] after showing every cell in the top run of its tube.

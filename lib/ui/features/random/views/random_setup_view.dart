@@ -4,13 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/page_header.dart';
+import 'package:watersort/ui/core/widgets/premium_switch.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
 import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:watersort/ui/providers.dart';
 
-/// Picks the difficulty and tube size of a random puzzle (#88). The choice is
+/// Picks the difficulty, tube size and special rules of a random puzzle
+/// (#88, #143). The choice is
 /// kept for next time (#81), so Start alone repeats the last one.
 class RandomSetupView extends ConsumerWidget {
   const RandomSetupView({super.key});
@@ -63,6 +65,24 @@ class RandomSetupView extends ConsumerWidget {
                         ],
                       ],
                     ),
+                    const SizedBox(height: 24),
+                    _title(l10n.randomSpecialRules),
+                    const SizedBox(height: 8),
+                    _switchRow(
+                      key: const Key('random_ice'),
+                      label: l10n.randomIce,
+                      description: l10n.randomIceDesc,
+                      value: state.randomIce,
+                      onTap: vm.toggleRandomIce,
+                    ),
+                    const SizedBox(height: 8),
+                    _switchRow(
+                      key: const Key('random_hidden_water'),
+                      label: l10n.randomHiddenWater,
+                      description: l10n.randomHiddenWaterDesc,
+                      value: state.randomHiddenWater,
+                      onTap: vm.toggleRandomHiddenWater,
+                    ),
                   ],
                 ),
               ),
@@ -82,6 +102,8 @@ class RandomSetupView extends ConsumerWidget {
                       isRandom: true,
                       randomDifficulty: state.randomDifficulty,
                       randomCapacity: state.randomCapacity,
+                      randomIce: state.randomIce,
+                      randomHiddenWater: state.randomHiddenWater,
                       // A new seed so a saved puzzle with the same settings
                       // is not resumed.
                       randomSeed: DateTime.now().millisecondsSinceEpoch,
@@ -105,6 +127,64 @@ class RandomSetupView extends ConsumerWidget {
       color: AppColors.subtext,
     ),
   );
+
+  Widget _switchRow({
+    required Key key,
+    required String label,
+    required String description,
+    required bool value,
+    required VoidCallback onTap,
+  }) {
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        child: GestureDetector(
+          key: key,
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontFamily: AppColors.font,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.headingWhite,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: TextStyle(
+                          fontFamily: AppColors.font,
+                          fontSize: 13,
+                          color: AppColors.subtext,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                PremiumSwitch(value: value, onTap: onTap),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _option({
     required Key key,

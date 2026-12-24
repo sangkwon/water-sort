@@ -45,6 +45,8 @@ void main() {
       'settingIdleHintDesc',
       'restartLevel',
       'restartLevelDesc',
+      'randomIceDesc',
+      'randomHiddenWaterDesc',
     ]) {
       expect(
         bare.hasMatch(json[key] as String),

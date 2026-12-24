@@ -224,6 +224,20 @@ class HiveService {
     await _settingsBox.put('${profileId}_random_capacity', capacity);
   }
 
+  bool isRandomIceEnabled() => _randomOption('ice');
+  Future<void> setRandomIceEnabled(bool enabled) => _setRandomOption('ice', enabled);
+
+  bool isRandomHiddenWaterEnabled() => _randomOption('hidden_water');
+  Future<void> setRandomHiddenWaterEnabled(bool enabled) =>
+      _setRandomOption('hidden_water', enabled);
+
+  /// Special rules of random puzzles (#143), off until switched on.
+  bool _randomOption(String name) =>
+      _settingsBox.get('${_getActiveProfileIdSync()}_random_$name') == true;
+
+  Future<void> _setRandomOption(String name, bool enabled) =>
+      _settingsBox.put('${_getActiveProfileIdSync()}_random_$name', enabled);
+
   bool isUndoDecrementsMovesEnabled() {
     final profileId = _getActiveProfileIdSync();
     final val = _settingsBox.get('${profileId}_undo_decrements_moves');
@@ -409,6 +423,8 @@ class HiveService {
           'locale': _settingsBox.get('${profile.id}_locale'),
           'random_difficulty': _settingsBox.get('${profile.id}_random_difficulty'),
           'random_capacity': _settingsBox.get('${profile.id}_random_capacity'),
+          'random_ice': _settingsBox.get('${profile.id}_random_ice'),
+          'random_hidden_water': _settingsBox.get('${profile.id}_random_hidden_water'),
         },
       });
     }

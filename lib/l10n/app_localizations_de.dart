@@ -39,6 +39,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tubeSizeShort => 'Größe';
 
   @override
+  String get randomSpecialRules => 'Sonderregeln';
+
+  @override
+  String get randomIce => 'Eisglas';
+
+  @override
+  String get randomIceDesc =>
+      'Ein Glas ist anfangs eingefroren. Es taut auf, sobald ein anderes fertig ist.';
+
+  @override
+  String get randomHiddenWater => 'Verdeckte Farben';
+
+  @override
+  String get randomHiddenWaterDesc =>
+      'Die unteren Farben zeigen ?, bis sie oben liegen.';
+
+  @override
   String get startShort => 'Start';
 
   @override

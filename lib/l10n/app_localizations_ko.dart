@@ -39,6 +39,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get tubeSizeShort => '용량';
 
   @override
+  String get randomSpecialRules => '특별 규칙';
+
+  @override
+  String get randomIce => '얼음 병';
+
+  @override
+  String get randomIceDesc => '다⁠른 병⁠을 완⁠성⁠하⁠면 녹⁠는 병⁠이 나⁠와⁠요.';
+
+  @override
+  String get randomHiddenWater => '물음표 물감';
+
+  @override
+  String get randomHiddenWaterDesc => '아⁠래⁠쪽 색⁠이 드⁠러⁠날 때⁠까⁠지 ?로 보⁠여⁠요.';
+
+  @override
   String get startShort => '시작';
 
   @override
