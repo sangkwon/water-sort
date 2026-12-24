@@ -1,0 +1,6 @@
+- Hinweise senken jetzt deine Sternewertung.
+- Der Auto-Hinweis erscheint nach 20 statt 10 Sekunden.
+- Gläser füllen jetzt zuerst die obere Reihe.
+- Beim Öffnen eines neuen Spiels bleibt dein laufendes Spiel bis zum ersten Zug erhalten.
+- Behoben: „Fortsetzen“ und Fortschritt im Hauptmenü wurden nicht rechtzeitig aktualisiert.
+- Android 13 oder neuer ist jetzt erforderlich.
