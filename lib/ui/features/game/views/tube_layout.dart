@@ -19,15 +19,19 @@ class TubeLayout {
   final double spacingX;
   final double spacingY;
   final double startY;
-  /// Width of the grid in tubes, when it is wider than any row (a slot is
-  /// kept free for an empty tube). Use [columns].
+  /// Width of the centred grid in tubes, when it differs from the widest row:
+  /// an added tube may stand one slot to the right of the grid (#124). Use
+  /// [columns].
   final int? gridColumns;
 
   int get columns => gridColumns ?? rowCounts.reduce(math.max);
 
   /// Left edge of every row: the grid is centred and rows are left-aligned.
   double startX(double boardWidth) =>
-      (boardWidth - (columns * tubeWidth + (columns - 1) * spacingX)) / 2;
+      (boardWidth - rowWidth(columns)) / 2;
+
+  /// Width of [count] tubes side by side.
+  double rowWidth(int count) => count * tubeWidth + (count - 1) * spacingX;
 
   TubeLayout withRows(List<int> rows, int columns) => TubeLayout(
         rowCounts: rows,
@@ -44,25 +48,34 @@ class TubeLayout {
 /// board has breathing room (issue #29).
 const double kTubeScale = 0.9;
 
+/// An added tube to the right of a full grid stays this far from the edge.
+const double kAddedTubeMargin = 8.0;
+
+/// Rows for a level of [tubeCount] tubes on a phone, chosen to leave few free
+/// slots in the last row and to fill a tall board (#124).
+int _rowsFor(int tubeCount) {
+  if (tubeCount <= 4) return 1;
+  if (tubeCount <= 10) return 2;
+  return 3;
+}
+
 /// Lays out [tubeCount] tubes in a [width] x [height] board.
 ///
+/// 8 tubes are 4+4, 10 are 5+5, 11 are 4+4+3 and 12 are 4+4+4 (#124), drawn
+/// as large as the board allows. On a short board, where three rows would make
+/// 11 or 12 tubes much smaller, they stay in two.
+///
+/// Rows fill up from the top and the left, in a centred grid that is
+/// [TubeLayout.columns] wide; only the last one may be short (#108).
+///
 /// [extraTubes] is how many of them are empty tubes the player added during
-/// the level (they are the last ones). Adding one must not reshuffle the
-/// board (issues #29, #32).
+/// the level (they are the last ones), and [reservedSlots] how many may be
+/// added. Adding one must not move or resize the others (#32): it takes a
+/// free slot in the last row, or stands one slot to the right of the grid
+/// when that row is full. A level of up to 4 tubes keeps no room for that, so
+/// its tubes stay large; there an added tube starts a second row.
 ///
-/// [reservedSlots] is how many empty tubes the player may add in a level.
-/// The level's own tubes are laid out as if those tubes were already there,
-/// so an added tube drops into a slot kept free for it (#32): 10 tubes are
-/// laid out as 4+4+3 slots and drawn 4+4+2. A reservation is skipped when it
-/// would cost the board a row (4 tubes stay in one row instead of 3+2).
-///
-/// Rows fill up from the top, so only the last one may be short: 15 tubes are
-/// drawn 6+6+3, not 6+5+4 (#108).
-///
-/// Added tubes beyond the reserved slots keep the column count and fill the
-/// last row's free slots or start a new row; only then do tubes shrink.
-///
-/// Rows are drawn left-aligned inside a centred grid that is [columns] wide.
+/// Added tubes past that start new rows; only then do tubes shrink.
 TubeLayout computeTubeLayout({
   required double width,
   required double height,
@@ -74,69 +87,51 @@ TubeLayout computeTubeLayout({
 }) {
   final int extra = extraTubes.clamp(0, math.max(0, tubeCount - 1));
   final int own = tubeCount - extra;
+  final bool reserve = reservedSlots > 0 && own > 4;
 
-  TubeLayout fit(List<List<int>> candidates) => _fit(
-        candidates: candidates,
+  TubeLayout fit(List<int> rowCounts, {required bool sideSlot}) =>
+      _fit(
+        rowCounts: rowCounts,
+        sideSlot: sideSlot,
         width: width,
         height: height,
         capacity: capacity,
         colorCount: colorCount,
-      );
+      ) ??
+      _smallest(rowCounts, height);
 
-  final base = fit([for (final r in _candidateRowCounts(own, capacity)) _fullRows(own, r)]);
+  TubeLayout fitOwn(int rowCount) {
+    final rows = _fullRows(own, rowCount);
+    return fit(rows, sideSlot: reserve && rows.last == rows.first);
+  }
 
-  // Slots for the level's own tubes plus the reserved ones, in as many rows
-  // as the level needs on its own.
-  List<int> slots = base.rowCounts;
-  TubeLayout layout = base;
-  final int reserve = math.max(0, reservedSlots);
-  if (reserve > 0) {
-    final rows = base.rowCounts.length;
-    // One row holds at most 4 tubes; past that the reservation would need a
-    // second row, so skip it. Larger boards keep their row count.
-    if (rows > 1 || _candidateRowCounts(own + reserve, capacity).first == 1) {
-      slots = _fullRows(own + reserve, rows);
-      layout = fit([slots]);
+  TubeLayout layout = fitOwn(_rowsFor(own));
+  if (own == 11 || own == 12) {
+    final two = fitOwn(2);
+    if (two.tubeWidth * two.tubeHeight > layout.tubeWidth * layout.tubeHeight * 1.15) {
+      layout = two;
     }
   }
+  if (extra == 0) return layout;
 
-  // Fill the slots in order; tubes past them top up the last row to the grid
-  // width, then start new rows of the same width.
-  final cols = slots.reduce(math.max);
-  final rowCounts = <int>[];
-  int left = tubeCount;
-  for (final s in slots) {
-    if (left <= 0) break;
-    final n = math.min(s, left);
-    rowCounts.add(n);
-    left -= n;
-  }
-  if (left > 0 && rowCounts.isNotEmpty) {
-    final n = math.min(cols - rowCounts.last, left);
-    rowCounts[rowCounts.length - 1] += n;
-    left -= n;
-  }
+  // Put the added tubes into the last row, then into new rows.
+  final cols = layout.columns;
+  final rows = [...layout.rowCounts];
+  final int room = reserve && rows.last == cols ? 1 : cols - rows.last;
+  int left = extra;
+  final int n = math.min(room, left);
+  rows[rows.length - 1] += n;
+  left -= n;
+  if (left == 0) return layout.withRows(rows, cols);
+
   while (left > 0) {
     final n = math.min(cols, left);
-    rowCounts.add(n);
+    rows.add(n);
     left -= n;
   }
-
-  if (rowCounts.length > slots.length) {
-    // A new row is needed: refit with the full grid so it still fits.
-    final grid = [...slots, ...List.filled(rowCounts.length - slots.length, cols)];
-    final fitted = fit([grid]);
-    return fitted.withRows(rowCounts, cols);
-  }
-  return layout.withRows(rowCounts, cols);
-}
-
-List<int> _candidateRowCounts(int tubeCount, int capacity) {
-  if (tubeCount <= 4) return [1];
-  if (tubeCount <= 8) return [2, capacity >= 6 ? 3 : 2];
-  if (tubeCount <= 12) return [2, 3];
-  if (tubeCount <= 16) return [3, 4];
-  return [4, 5];
+  // A new row is needed: refit with full rows so it still fits.
+  final grid = List.filled(rows.length, cols);
+  return fit(grid, sideSlot: rows.any((n) => n > cols)).withRows(rows, cols);
 }
 
 /// [tubeCount] tubes in at most [rows] rows, each as wide as the first; the
@@ -148,119 +143,85 @@ List<int> _fullRows(int tubeCount, int rows) {
   ];
 }
 
-TubeLayout _fit({
-  required List<List<int>> candidates,
+/// The largest tubes that fit [rowCounts], or null when even the smallest do
+/// not. [sideSlot] keeps room for one more tube to the right of the grid.
+TubeLayout? _fit({
+  required List<int> rowCounts,
+  required bool sideSlot,
   required double width,
   required double height,
   required int capacity,
   required int colorCount,
 }) {
-  final double containerWidth = width;
-  final double containerHeight = height;
+  final int rows = rowCounts.length;
+  final int cols = rowCounts.reduce(math.max);
 
   // Keep the board off the screen edges (issue #29).
-  final double minMarginX = math.max(22.0, containerWidth * 0.06);
-  final double minMarginY = math.max(28.0, containerHeight * 0.05);
+  final double availW = width - math.max(22.0, width * 0.06) * 2;
+  final double availH = height - math.max(28.0, height * 0.05) * 2;
 
-  final double targetAspectRatio;
-  final double minAspectRatio;
-  final double maxAllowedWidth;
-
-  // Tube proportions follow the level's size (#75 removed the manual choice).
-  if (capacity >= 6) {
-    // Six cells: let the tube grow wider (and so taller) when there is
-    // room, so each cell stays tall enough to tap (issue #56).
-    targetAspectRatio = 4.4;
-    minAspectRatio = 3.6;
-    maxAllowedWidth = 50.0;
-  } else if (colorCount >= 10) {
-    targetAspectRatio = 4.4;
-    minAspectRatio = 3.6;
-    maxAllowedWidth = 44.0;
+  // Height to width of a tube, following the level's size (#75).
+  final double maxRatio;
+  final double minRatio;
+  if (capacity >= 6 || colorCount >= 10) {
+    maxRatio = 4.4;
+    minRatio = 3.6;
   } else if (capacity == 5 || colorCount >= 6) {
-    targetAspectRatio = 3.6;
-    minAspectRatio = 3.0;
-    maxAllowedWidth = 52.0;
+    maxRatio = 3.6;
+    minRatio = 3.0;
   } else {
-    targetAspectRatio = 2.8;
-    minAspectRatio = 2.3;
-    maxAllowedWidth = 64.0;
+    maxRatio = 2.8;
+    minRatio = 2.3;
   }
 
-  List<int> bestRowCounts = candidates.first;
-  double bestTubeWidth = 40.0;
-  double bestTubeHeight = 120.0;
-  double bestSpacingX = 8.0;
-  double bestSpacingY = 12.0;
-  double bestScore = -1.0;
+  final double minSpacingX = (cols >= 5 || width < 360) ? 6.0 : 8.0;
+  final double maxSpacingX = cols <= 3 ? 24.0 : 18.0;
+  // Extra room between shelves so a lifted tube clears the row above.
+  final double spacingY = (rows >= 4 || height < 600) ? 16.0 : 26.0;
 
-  for (final rowCounts in candidates) {
-    final r = rowCounts.length;
-    final maxCols = rowCounts.reduce(math.max);
-    if (maxCols == 0) continue;
+  // Tubes are drawn at [kTubeScale] while the spacing stays, so the grid
+  // gains margin around it instead of getting cramped.
+  double maxW = math.min((availW - (cols - 1) * minSpacingX) / cols, _kMaxTubeWidth) * kTubeScale;
+  // With a slot on the right, the centred grid needs the same room on both
+  // sides: cols + 2 tubes and the gaps between them.
+  final double sideW = width - kAddedTubeMargin * 2;
+  if (sideSlot) maxW = math.min(maxW, (sideW - (cols + 1) * minSpacingX) / (cols + 2));
+  final double maxH = (availH - (rows - 1) * spacingY) / rows * kTubeScale;
 
-    final availW = containerWidth - (minMarginX * 2);
-    final availH = containerHeight - (minMarginY * 2);
+  // As wide and as tall as fits, within the allowed proportions.
+  final double w = math.min(maxW, maxH / minRatio);
+  if (w < 18.0 * kTubeScale) return null;
+  final double h = math.min(maxH, w * maxRatio);
 
-    final double minSpacingX = (maxCols >= 5 || containerWidth < 360) ? 6.0 : 8.0;
-    final double maxSpacingX = maxCols <= 3 ? 24.0 : 18.0;
-    // Extra room between shelves so a lifted tube clears the row above.
-    final double spacingY = (r >= 4 || containerHeight < 600) ? 16.0 : 26.0;
-
-    // Few columns: let tubes grow so small levels don't float in empty space.
-    final double widthBoost = maxCols <= 3 ? 1.3 : (maxCols == 4 ? 1.15 : 1.0);
-
-    final maxWFromWidth = (availW - (maxCols - 1) * minSpacingX) / maxCols;
-    final maxHFromHeight = (availH - (r - 1) * spacingY) / r;
-
-    for (double ar = targetAspectRatio; ar >= minAspectRatio; ar -= 0.05) {
-      double w = math.min(maxWFromWidth, maxHFromHeight / ar);
-      w = w.clamp(18.0, maxAllowedWidth * widthBoost);
-      double h = (w * ar).clamp(18.0 * ar, maxHFromHeight);
-      w = h / ar;
-
-      final totalGridW = maxCols * w + (maxCols - 1) * minSpacingX;
-      final totalGridH = r * h + (r - 1) * spacingY;
-
-      if (totalGridW > availW + 0.5 || totalGridH > availH + 0.5) continue;
-
-      double actualSpacingX = minSpacingX;
-      if (maxCols > 1) {
-        final remainingWidth = availW - (maxCols * w);
-        actualSpacingX = (remainingWidth / (maxCols - 1)).clamp(minSpacingX, maxSpacingX);
-      }
-
-      final widestRowW = maxCols * w + (maxCols - 1) * actualSpacingX;
-      final widthUtil = widestRowW / containerWidth;
-
-      final arCloseness =
-          1.0 - ((targetAspectRatio - ar) / (targetAspectRatio - minAspectRatio + 0.001)) * 0.35;
-      final double score = (w * h) * (0.3 + widthUtil * 0.7) * arCloseness;
-
-      if (score > bestScore) {
-        bestScore = score;
-        bestRowCounts = rowCounts;
-        bestTubeWidth = w;
-        bestTubeHeight = h;
-        bestSpacingX = actualSpacingX;
-        bestSpacingY = spacingY;
-      }
-    }
+  double spacingX = minSpacingX;
+  if (cols > 1) {
+    spacingX = ((availW - cols * w / kTubeScale) / (cols - 1)).clamp(minSpacingX, maxSpacingX);
+    if (sideSlot) spacingX = math.min(spacingX, (sideW - (cols + 2) * w) / (cols + 1));
   }
-
-  // Shrink the chosen tubes slightly; the spacing stays, so the grid gains
-  // margin around it instead of getting cramped.
-  final w = bestTubeWidth * kTubeScale;
-  final h = bestTubeHeight * kTubeScale;
-  final rows = bestRowCounts.length;
-  final totalH = rows * h + (rows - 1) * bestSpacingY;
 
   return TubeLayout(
-    rowCounts: bestRowCounts,
+    rowCounts: rowCounts,
     tubeWidth: w,
     tubeHeight: h,
-    spacingX: bestSpacingX,
-    spacingY: bestSpacingY,
-    startY: (containerHeight - totalH) / 2,
+    spacingX: spacingX,
+    spacingY: spacingY,
+    startY: (height - rows * h - (rows - 1) * spacingY) / 2,
+  );
+}
+
+/// Widest a tube gets before [kTubeScale], so small levels stay in proportion.
+const double _kMaxTubeWidth = 83.0;
+
+/// For a board too small for [_fit].
+TubeLayout _smallest(List<int> rowCounts, double height) {
+  const w = 18.0 * kTubeScale, h = w * 3, spacingY = 12.0;
+  final rows = rowCounts.length;
+  return TubeLayout(
+    rowCounts: rowCounts,
+    tubeWidth: w,
+    tubeHeight: h,
+    spacingX: 6.0,
+    spacingY: spacingY,
+    startY: (height - rows * h - (rows - 1) * spacingY) / 2,
   );
 }
