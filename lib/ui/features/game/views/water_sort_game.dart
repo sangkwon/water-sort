@@ -6,6 +6,7 @@ import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
+import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -125,10 +126,12 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       if (i < level.tubes.length) {
         final newTube = level.tubes[i];
         final oldTube = _tubes[i].tube;
+        final wasCompleted = _tubes[i].isCompleted;
+        _tubes[i].isCompleted = level.isCompleted(i);
 
         // A tube still receiving liquid celebrates when its last pour lands
         // (see update()), not when the move is committed.
-        if (!levelChanged && !isUndo && newTube.isSolved && !oldTube.isSolved && !newTube.isEmpty &&
+        if (!levelChanged && !isUndo && _tubes[i].isCompleted && !wasCompleted &&
             _tubes[i].incomingPours.isEmpty) {
           _celebrateTube(_tubes[i]);
         }
@@ -188,7 +191,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
   void _celebrateTube(TubeComponent comp) {
     if (_state.isInstantPouringEnabled) return;
-    if (!comp.tube.isSolved || comp.tube.isEmpty) return;
+    if (!comp.isCompleted) return;
     _spawnVictoryBurst(comp, comp.tube.topColor ?? const Color(0xFF00FFCC));
     if (_state.isSoundEffectsEnabled) {
       _tubeCompletePool?.start().then((_) {}, onError: (_) {});
@@ -273,10 +276,13 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     final int tubeCount = level.tubes.length;
     if (tubeCount == 0) return;
 
+    // The long tube takes a place in every row (#149).
+    final int longIndex = level.tubes.indexWhere(LongTube.isLong);
+    final bool hasLong = longIndex >= 0;
     final layout = computeTubeLayout(
       width: containerWidth,
       height: containerHeight,
-      tubeCount: tubeCount,
+      tubeCount: hasLong ? tubeCount - 1 + LongTube.rows : tubeCount,
       capacity: level.tubes.first.capacity,
       colorCount: level.colorCount,
       extraTubes: _state.extraTubesAdded,
@@ -303,6 +309,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isPourTarget = _state.pourTargetIndices.contains(i)
           ..onlyColor = level.onlyColors[i]
+          ..isCompleted = level.isCompleted(i)
           ..setHiddenCount(_state.hiddenCountOf(i), animate: false)
           ..setFrozen(level.isFrozen(i), animate: false)
           ..setCover(level.isCovered(i) ? level.covers[i] : null, animate: false);
@@ -315,8 +322,10 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     // row moves nothing else (#32).
     final double gridStartX = layout.startX(containerWidth);
 
+    final double overhang = hasLong ? layout.longTubeOverhang : 0.0;
     int currentTube = 0;
     _shelfRects.clear();
+    _ringRects.clear();
     for (int r = 0; r < bestRowCounts.length; r++) {
       final countInRow = bestRowCounts[r];
       // Shelves span the whole grid, under free slots too, and reach under a
@@ -327,20 +336,36 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       final double shelfPad = math.max(14.0, bestSpacingX);
       final double shelfTop = py + bestTubeHeight - 3.0;
       _shelfRects.add(Rect.fromLTRB(
-        math.max(4.0, rowStartX - shelfPad),
+        math.max(4.0, rowStartX - overhang - shelfPad),
         shelfTop,
         math.min(containerWidth - 4.0, rowStartX + rowWidth + shelfPad),
         shelfTop + (bestSpacingY - 4.0).clamp(5.0, 10.0),
       ));
 
-      for (int c = 0; c < countInRow; c++) {
+      for (int c = hasLong ? 1 : 0; c < countInRow; c++) {
+        if (currentTube == longIndex) currentTube++;
         if (currentTube >= tubeCount) break;
         final double px = rowStartX + c * (bestTubeWidth + bestSpacingX);
         _tubes[currentTube].size = Vector2(bestTubeWidth, bestTubeHeight);
         _tubes[currentTube].originalPosition = Vector2(px, py);
         _tubes[currentTube].position = _tubes[currentTube].originalPosition;
         _tubes[currentTube].angle = 0;
+        _tubes[currentTube].rowPitch = 0;
         currentTube++;
+      }
+    }
+
+    if (hasLong) {
+      final rect = layout.longTube(containerWidth);
+      _tubes[longIndex]
+        ..size = Vector2(rect.width, rect.height)
+        ..originalPosition = Vector2(rect.left, rect.top)
+        ..position = Vector2(rect.left, rect.top)
+        ..angle = 0
+        ..rowPitch = layout.rowPitch;
+      // Every shelf but the one it stands on holds it with a ring.
+      for (final shelf in _shelfRects.take(_shelfRects.length - 1)) {
+        _ringRects.add(Rect.fromLTWH(rect.left - 5, shelf.top, rect.width + 10, shelf.height + 3));
       }
     }
   }
@@ -396,8 +421,12 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       for (final tube in _tubes) {
         final Rect expandedBounds = tube.toRect().inflate(maxTouchMargin);
         if (expandedBounds.contains(tapPos.toOffset())) {
-          final Vector2 center = tube.position + tube.size / 2;
-          final double dist = center.distanceTo(tapPos);
+          // To the edge, not the centre: that of the long tube is far away.
+          final Rect rect = tube.toRect();
+          final double dist = Vector2(
+            math.max(0.0, math.max(rect.left - tapPos.x, tapPos.x - rect.right)),
+            math.max(0.0, math.max(rect.top - tapPos.y, tapPos.y - rect.bottom)),
+          ).length;
           if (dist < minDistance) {
             minDistance = dist;
             tappedTube = tube;
@@ -496,6 +525,51 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
+  /// Wooden rings on the upper shelves, around the front of the long tube (#149).
+  final List<Rect> _ringRects = [];
+
+  void _renderRings(Canvas canvas) {
+    for (final rect in _ringRects) {
+      final double sag = math.min(5.0, rect.height * 0.4) * 2;
+      final double middle = rect.center.dx;
+      final Path band = Path()
+        ..moveTo(rect.left, rect.top)
+        ..quadraticBezierTo(middle, rect.top + sag, rect.right, rect.top)
+        ..lineTo(rect.right, rect.bottom)
+        ..quadraticBezierTo(middle, rect.bottom + sag, rect.left, rect.bottom)
+        ..close();
+      canvas.drawPath(band.shift(const Offset(0, 3)), _shelfShadowPaint);
+      canvas.drawPath(
+        band,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            rect.centerLeft,
+            rect.centerRight,
+            const [Color(0xFFA06F42), Color(0xFFEBC99C), AppColors.wood, Color(0xFF9A693C)],
+            const [0.0, 0.28, 0.65, 1.0],
+          ),
+      );
+      canvas.drawPath(
+        band,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xFF8A5B32),
+      );
+      // Light top edge, as on the planks.
+      canvas.drawPath(
+        Path()
+          ..moveTo(rect.left + 2, rect.top + 1.4)
+          ..quadraticBezierTo(middle, rect.top + sag + 1.4, rect.right - 2, rect.top + 1.4),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = const Color(0xAAFFF3DC),
+      );
+    }
+  }
+
   @override
   void render(Canvas canvas) {
     canvas.save();
@@ -507,6 +581,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
     _renderShelves(canvas);
     super.render(canvas);
+    _renderRings(canvas);
 
     for (final r in _ripples) {
       final double progress = (r.life / r.maxLife).clamp(0.0, 1.0);
@@ -564,6 +639,23 @@ class TubeComponent extends PositionComponent {
 
   /// The selected tube can pour here (#78): drawn as a soft, steady glow.
   bool isPourTarget = false;
+
+  /// Finished and capped, by [GameLevel.isCompleted].
+  bool isCompleted = false;
+
+  /// Distance between the shelves for the long tube (#149), 0 for others.
+  double rowPitch = 0.0;
+
+  /// Height in the tube at which [level] cells of water end. The long tube has
+  /// as many cells to a shelf as an ordinary tube, with a ring between them.
+  double levelY(double level) {
+    if (rowPitch <= 0) return size.y - level * (size.y - 12) / tube.capacity;
+    const int perRow = LongTube.cellsPerRow;
+    const int below = LongTube.capacity - perRow;
+    if (level <= below) return size.y - level * rowPitch / perRow;
+    final double top = size.y - below / perRow * rowPitch;
+    return top - (level - below) * (top - 12) / perRow;
+  }
 
   /// The one colour this tube takes (#140), shown by a name tag around its neck;
   /// null when it takes any.
@@ -717,7 +809,7 @@ class TubeComponent extends PositionComponent {
   double _capProgress = 0.0;
 
   bool get _showsCap =>
-      tube.isSolved && !tube.isEmpty && incomingPours.isEmpty && outgoingPours.isEmpty;
+      isCompleted && incomingPours.isEmpty && outgoingPours.isEmpty;
 
   double sloshDisplacement = 0.0;
   double sloshVelocity = 0.0;
@@ -1403,8 +1495,6 @@ class TubeComponent extends PositionComponent {
   }
 
   void _renderLiquid(Canvas canvas) {
-    final double segmentHeight = (size.y - 12) / tube.capacity;
-
     final List<Color> allColors = displayColors;
     final double liquidHeight = displayLevel;
 
@@ -1434,15 +1524,8 @@ class TubeComponent extends PositionComponent {
       final double hidden = hiddenAmount(i);
       if (hidden > 0) color = Color.lerp(color, _hiddenWater, hidden)!;
 
-      double heightFactor = 1.0;
-      if (i >= liquidHeight - 1 && i < liquidHeight) {
-        heightFactor = liquidHeight - i;
-      }
-
-      if (heightFactor <= 0.0) continue;
-
-      double bottomY = size.y - (i * segmentHeight);
-      double topY = bottomY - (segmentHeight * heightFactor);
+      final double bottomY = levelY(i.toDouble());
+      final double topY = levelY(math.min(i + 1.0, liquidHeight));
 
       final double currentSlosh = (i == maxSegmentsToDraw - 1) ? sloshDisplacement.clamp(-15.0, 15.0) : 0.0;
       final double leftY = topY + currentSlosh;
@@ -1734,17 +1817,17 @@ class TubeComponent extends PositionComponent {
   }
 
   void _renderIcons(Canvas canvas) {
-    final double segmentHeight = (size.y - 12) / tube.capacity;
-
     final List<Color> allColors = displayColors;
     final int totalIcons = math.min(displayLevel.floor(), allColors.length);
 
     final List<Color> visibleColors = allColors.sublist(0, totalIcons);
 
     for (int i = 0; i < totalIcons; i++) {
+      final double bottomY = levelY(i.toDouble());
+      final double segmentHeight = bottomY - levelY(i + 1.0);
       final double hidden = hiddenAmount(i);
       if (hidden > 0) {
-        _renderHiddenMark(canvas, size.y - (i + 0.5) * segmentHeight, segmentHeight, hidden);
+        _renderHiddenMark(canvas, bottomY - segmentHeight / 2, segmentHeight, hidden);
         // The colour's icon would give the answer away before the fade starts.
         if (hidden > 0.5) continue;
       }
@@ -1767,7 +1850,6 @@ class TubeComponent extends PositionComponent {
       if (isWhite) continue;
 
       final color = visibleColors[i];
-      final double bottomY = size.y - (i * segmentHeight);
       final double centerY = bottomY - segmentHeight / 2;
 
       final icon = _getIconForColor(color);
@@ -1837,7 +1919,7 @@ class TubeComponent extends PositionComponent {
     final double speedMultiplier = isSelected ? 1.8 : 1.0;
     final random = math.Random(bubbleSeed);
 
-    final double totalLiquidHeight = (displayLevel / tube.capacity) * (size.y - 12);
+    final double totalLiquidHeight = size.y - levelY(displayLevel);
 
     if (totalLiquidHeight <= 0.0) return;
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'color_only_tubes.dart';
 import 'covered_tubes.dart';
 import 'ice_tubes.dart';
+import 'long_tube.dart';
 import 'tube.dart';
 
 @immutable
@@ -41,7 +42,7 @@ class GameLevel {
   /// Whether ice or a cloth keeps tube [index] out of play now.
   bool isLocked(int index) => isFrozen(index) || isCovered(index);
 
-  /// Tubes that take one colour only (#140), with that colour.
+  /// Tubes that take one colour only (#140, #149), with that colour.
   final Map<int, Color> onlyColors;
 
   /// Whether [color] can be poured into tube [index] now.
@@ -55,7 +56,19 @@ class GameLevel {
 
   int get tubeCount => tubes.length;
 
-  bool get isComplete => tubes.every((t) => t.isSolved || t.isEmpty);
+  /// Whether tube [index] is finished and capped.
+  bool isCompleted(int index) =>
+      LongTube.isCompleted(tubes[index], LongTube.colorIn(tubes, onlyColors));
+
+  /// Whether water in tube [index] may be poured out now. None ever leaves the
+  /// long tube (#149).
+  bool canPourFrom(int index) =>
+      !tubes[index].isEmpty && !isLocked(index) && !LongTube.isLong(tubes[index]);
+
+  bool get isComplete {
+    final longColor = LongTube.colorIn(tubes, onlyColors);
+    return tubes.every((t) => t.isEmpty || LongTube.isCompleted(t, longColor));
+  }
 
   /// Stars for [moves], less one for 1-2 hints and two for 3 or more (#110).
   /// Adding an empty tube leaves one star whatever else happened (#114).
