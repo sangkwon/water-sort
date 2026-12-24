@@ -1,0 +1,25 @@
+Water Sort ist ein einfaches Puzzlespiel mit Suchtfaktor: Sortiere das farbige Wasser, bis jedes Glas nur noch eine Farbe enthält.
+
+So wird gespielt:
+- Tippe auf ein Glas, um die oberste Farbe aufzunehmen, und dann auf ein anderes, um sie umzugießen.
+- Du kannst nur auf dieselbe Farbe oder in ein leeres Glas gießen.
+- Sortiere alle Gläser, um zu gewinnen.
+
+Das wird dir gefallen:
+
+🚫 NIEMALS WERBUNG
+Keine Banner. Keine Vollbildwerbung. Keine Belohnungsvideos. Einfach ungestört spielen.
+
+📊 KEINE TRACKER
+Keine Analysen. Keine Datenerfassung. Kein Tracking jeglicher Art. Dein Spiel gehört nur dir.
+
+♾️ ENDLOSE LEVEL
+Die Rätsel werden automatisch erzeugt, es gibt also immer eine neue Herausforderung. Keine Levelgrenze, keine Energieanzeige, kein Warten.
+
+🔒 KOMPLETT OFFLINE
+Keine Internetberechtigung nötig. Deine Daten verlassen dein Gerät nicht. Spiele, wo und wann du willst.
+
+🎨 KLARES DESIGN
+Eine schlichte Oberfläche mit flüssigen Animationen und ruhigen Farben. Zum Entspannen gemacht, nicht zum Ablenken.
+
+Fang noch heute an zu sortieren. Dein Kopf wird es dir danken.
