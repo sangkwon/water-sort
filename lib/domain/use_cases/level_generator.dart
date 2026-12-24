@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -13,20 +14,19 @@ class LevelGenerator {
   /// Most colours a level may have for its tube capacity, so a tube's cells
   /// stay tall enough to tap and tell apart on a phone (issue #56). Fixed
   /// numbers, not the screen size, so a level is the same on every device.
-  static const Map<int, int> maxColorsForCapacity = {4: 13, 5: 10, 6: 9};
+  static const Map<int, int> maxColorsForCapacity = {4: 16, 5: 10, 6: 9};
 
-  /// Empty tubes in a level whose colours were capped.
-  static const int _cappedVacant = 2;
+  /// From this level on every level has [_hardVacant] empty tubes, so the
+  /// levels keep getting harder (issue #134).
+  static const int _hardFromLevel = 34;
+  static const int _hardVacant = 2;
 
   GameLevel generate(int levelNumber) {
     final random = Random(levelNumber);
     final capacity = _getCapacity(levelNumber);
-    final wantedColors = _getColorCount(levelNumber);
-    final colorCount = _capColors(wantedColors, capacity);
-    // A level that lost colours to the cap gets one empty tube fewer, so it
-    // stays harder than the levels before it (issue #56).
-    final vacant = colorCount < wantedColors
-        ? min(_cappedVacant, _getVacantCount(colorCount))
+    final colorCount = _capColors(_getColorCount(levelNumber), capacity);
+    final vacant = levelNumber >= _hardFromLevel
+        ? _hardVacant
         : _getVacantCount(colorCount);
     final tubeCount = colorCount + vacant;
 
@@ -169,76 +169,86 @@ class LevelGenerator {
     }
   }
 
+  /// Whether a depth-first search finishes [initialTubes] within 5000 boards.
+  ///
+  /// It decides which shuffle a level gets, so its move order and limit must
+  /// not change: that would change existing levels. It runs on the UI thread,
+  /// many times for a late level, so it works on one byte buffer instead of
+  /// copying tubes (issue #134).
   bool _isSolvable(List<Tube> initialTubes) {
+    final tubeCount = initialTubes.length;
+    final capacity = initialTubes.first.capacity;
+    final colorIds = <Color, int>{};
+    // Tube i is cells[i * capacity ...], bottom first; 0 is an empty cell.
+    final cells = Uint8List(tubeCount * capacity);
+    final sizes = Uint8List(tubeCount);
+    for (int i = 0; i < tubeCount; i++) {
+      final colors = initialTubes[i].colors;
+      sizes[i] = colors.length;
+      for (int j = 0; j < colors.length; j++) {
+        cells[i * capacity + j] = colorIds.putIfAbsent(colors[j], () => colorIds.length + 1);
+      }
+    }
     final visited = <String>{};
 
-    String getStateKey(List<Tube> tubes) {
-      return tubes.map((t) => t.colors.map((c) => c.hashCode).join(',')).join(';');
+    /// How many cells of the same colour lie on top of tube [i].
+    int topRun(int i) {
+      final base = i * capacity;
+      final size = sizes[i];
+      final color = cells[base + size - 1];
+      int run = 1;
+      while (run < size && cells[base + size - 1 - run] == color) {
+        run++;
+      }
+      return run;
     }
 
-    bool dfs(List<Tube> currentTubes) {
-      if (visited.length > 5000) return false;
-
-      final key = getStateKey(currentTubes);
-      if (visited.contains(key)) return false;
-      visited.add(key);
-
-      bool isComplete = true;
-      for (final tube in currentTubes) {
-        if (!tube.isEmpty && !tube.isSolved) {
-          isComplete = false;
-          break;
-        }
+    void move(int from, int to, int count, int color) {
+      for (int k = 0; k < count; k++) {
+        cells[from * capacity + --sizes[from]] = 0;
+        cells[to * capacity + sizes[to]++] = color;
       }
-      if (isComplete) return true;
+    }
 
-      for (int fromIdx = 0; fromIdx < currentTubes.length; fromIdx++) {
-        final fromTube = currentTubes[fromIdx];
-        if (fromTube.isEmpty) continue;
+    bool isComplete() {
+      for (int i = 0; i < tubeCount; i++) {
+        if (sizes[i] == 0) continue;
+        if (sizes[i] != capacity || topRun(i) != capacity) return false;
+      }
+      return true;
+    }
 
-        final colorToMove = fromTube.topColor!;
-        int countToMove = 0;
-        for (int i = fromTube.colors.length - 1; i >= 0; i--) {
-          if (fromTube.colors[i] == colorToMove) {
-            countToMove++;
-          } else {
-            break;
-          }
-        }
+    bool dfs() {
+      if (visited.length > 5000) return false;
+      if (!visited.add(String.fromCharCodes(cells))) return false;
+      if (isComplete()) return true;
 
-        for (int toIdx = 0; toIdx < currentTubes.length; toIdx++) {
-          if (fromIdx == toIdx) continue;
-          final toTube = currentTubes[toIdx];
+      for (int from = 0; from < tubeCount; from++) {
+        if (sizes[from] == 0) continue;
+        final color = cells[from * capacity + sizes[from] - 1];
+        final run = topRun(from);
+        final isSingleColor = run == sizes[from];
 
-          if (toTube.isFull) continue;
-          if (!toTube.isEmpty && toTube.topColor != colorToMove) continue;
-
-          final availableSpace = toTube.capacity - toTube.colors.length;
-          final pourCount = min(countToMove, availableSpace);
-          if (pourCount == 0) continue;
-
-          final fromHasOnlyOneColor = fromTube.colors.every((c) => c == colorToMove);
-          if (toTube.isEmpty && fromHasOnlyOneColor) {
+        for (int to = 0; to < tubeCount; to++) {
+          if (from == to) continue;
+          final toSize = sizes[to];
+          if (toSize == capacity) continue;
+          if (toSize == 0) {
+            if (isSingleColor) continue;
+          } else if (cells[to * capacity + toSize - 1] != color) {
             continue;
           }
 
-          final newFromColors = List<Color>.from(fromTube.colors)
-            ..removeRange(fromTube.colors.length - pourCount, fromTube.colors.length);
-          final newToColors = List<Color>.from(toTube.colors)
-            ..addAll(List.filled(pourCount, colorToMove));
-
-          final nextTubes = List<Tube>.from(currentTubes);
-          nextTubes[fromIdx] = fromTube.copyWith(colors: newFromColors);
-          nextTubes[toIdx] = toTube.copyWith(colors: newToColors);
-
-          if (dfs(nextTubes)) return true;
+          final count = min(run, capacity - toSize);
+          move(from, to, count, color);
+          final solved = dfs();
+          move(to, from, count, color);
+          if (solved) return true;
         }
       }
-
       return false;
     }
 
-    return dfs(initialTubes);
+    return dfs();
   }
 }
-

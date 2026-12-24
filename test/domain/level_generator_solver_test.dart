@@ -74,22 +74,52 @@ void main() {
       }
     });
 
-    test('a capped level has one empty tube fewer (#56)', () {
-      // Level 33 wants 13 colours (the cap): 3 empty tubes, as before.
+    test('levels keep getting harder after 33 (#134)', () {
+      int empty(int n) => generator.generate(n).tubes.where((t) => t.isEmpty).length;
+      // Level 33 is unchanged: 13 colours and 3 empty tubes.
       expect(generator.generate(33).colorCount, 13);
-      expect(generator.generate(33).tubes.length, 16);
-      // Level 34 wants 14 and is capped to 13 with 2 empty tubes.
-      expect(generator.generate(34).colorCount, 13);
-      expect(generator.generate(34).tubes.length, 15);
-      // Level 40 (6 cells) wants 16 and gets 9 with 2 empty tubes.
+      expect(empty(33), 3);
+      // Colours of the 4-cell levels; 2 empty tubes from level 34 on.
+      const colors = {34: 14, 36: 14, 37: 15, 39: 15, 41: 16, 44: 16, 99: 16};
+      colors.forEach((n, count) {
+        expect(generator.generate(n).colorCount, count, reason: 'level $n');
+      });
+      // The 5- and 6-cell levels keep their caps.
+      expect(generator.generate(35).colorCount, 10);
       expect(generator.generate(40).colorCount, 9);
-      expect(generator.generate(40).tubes.length, 11);
+      for (var n = 34; n <= 60; n++) {
+        expect(empty(n), 2, reason: 'level $n');
+      }
+    });
+
+    // The puzzles of these levels must never change: players have stars and
+    // saved games in them. A faster solvability check must pick the same ones.
+    test('levels 1-33 and random puzzles are the same as before #134', () {
+      int hash(Iterable<List<Tube>> boards) {
+        var h = 0;
+        for (final t in boards.expand((b) => b)) {
+          for (final v in [t.capacity, ...t.colors.map((c) => c.toARGB32())]) {
+            h = (h * 31 + v) % 1000000007;
+          }
+        }
+        return h;
+      }
+
+      expect(hash([for (var n = 1; n <= 33; n++) generator.generate(n).tubes]), 610593939);
+      expect(
+        hash([
+          for (final (c, cap) in [(3, 4), (6, 4), (9, 5), (12, 5), (16, 6)])
+            for (var s = 0; s < 3; s++)
+              generator.generateRandom(colorCount: c, capacity: cap, seed: 20261200 + s).tubes,
+        ]),
+        899642655,
+      );
     });
   });
 
   group('LevelSolver', () {
     test('solves generated levels with valid moves', () {
-      for (final n in [1, 2, 3, 6, 8]) {
+      for (final n in [1, 2, 3, 6, 8, 34, 37, 41, 44]) {
         final level = generator.generate(n);
         final moves = LevelSolver.solveSync(level.tubes);
         expect(moves, isNotNull, reason: 'level $n unsolved');

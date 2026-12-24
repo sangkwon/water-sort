@@ -116,7 +116,7 @@ void main() {
   test('fresh generated levels are never stuck and the check stays fast', () {
     final generator = LevelGenerator();
     var worst = Duration.zero;
-    for (final n in [1, 5, 10, 20, 30, 40, 60, 100]) {
+    for (final n in [1, 5, 10, 20, 30, 34, 40, 41, 60, 99, 100]) {
       final lap = Stopwatch()..start();
       expect(isLevelStuck(generator.generate(n)), isFalse, reason: 'level $n');
       if (lap.elapsed > worst) worst = lap.elapsed;
