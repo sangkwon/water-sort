@@ -150,6 +150,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           animate: !levelChanged && !isUndo,
           liftAfter: pour != null && pour.toIndex < _tubes.length ? _tubes[pour.toIndex] : null,
         );
+        _tubes[i].onlyColor = level.onlyColors[i];
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
@@ -301,6 +302,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isPourTarget = _state.pourTargetIndices.contains(i)
+          ..onlyColor = level.onlyColors[i]
           ..setHiddenCount(_state.hiddenCountOf(i), animate: false)
           ..setFrozen(level.isFrozen(i), animate: false)
           ..setCover(level.isCovered(i) ? level.covers[i] : null, animate: false);
@@ -562,6 +564,10 @@ class TubeComponent extends PositionComponent {
 
   /// The selected tube can pour here (#78): drawn as a soft, steady glow.
   bool isPourTarget = false;
+
+  /// The one colour this tube takes (#140), shown by a name tag around its neck;
+  /// null when it takes any.
+  Color? onlyColor;
 
   Vector2 originalPosition = Vector2.zero();
   double time = 0.0;
@@ -887,6 +893,7 @@ class TubeComponent extends PositionComponent {
     }
 
     canvas.drawRRect(outerRRect, _borderPaint);
+    if (onlyColor != null) _renderNameTag(canvas, onlyColor!);
 
     if (_capProgress > 0) {
       _renderCork3d(canvas);
@@ -904,6 +911,9 @@ class TubeComponent extends PositionComponent {
   static const Color _clothShade = Color(0xFFC3A985);
   static const Color _clothDeep = Color(0xFF8F7350);
 
+  /// Where a ribbon is tied around the tube.
+  double get _neckHeight => math.min(size.y * 0.17, 26.0);
+
   /// Cloth draped over a covered tube (#139): round over the mouth, gathered by
   /// a ribbon at the neck and falling in folds to a wavy hem on the shelf. The
   /// ribbon and the patch show the colour to complete. Lifting raises and
@@ -916,7 +926,7 @@ class TubeComponent extends PositionComponent {
 
     const double top = -11.0;
     const double flare = 4.5;
-    final double neck = math.min(h * 0.17, 26.0);
+    final double neck = _neckHeight;
     final double neckIn = w * 0.05;
     final double hem = h + 1.0;
     const double left = -flare;
@@ -1062,19 +1072,19 @@ class TubeComponent extends PositionComponent {
     canvas.restore();
     canvas.drawPath(hood, edge);
 
-    _renderCoverRibbon(canvas, neck, neckIn);
-    _renderCoverPatch(canvas, Offset(w / 2, neck + (hem - neck) * 0.52));
+    _renderRibbon(canvas, _coverColor, neck, neckIn - 1.5);
+    _renderPatch(canvas, _coverColor, Offset(w / 2, neck + (hem - neck) * 0.52), math.min(w * 0.40, 24.0));
 
     if (alpha < 1.0) canvas.restore();
     canvas.restore();
   }
 
-  /// Ribbon around the neck of the cloth, curved like the front of a ring.
-  void _renderCoverRibbon(Canvas canvas, double neck, double neckIn) {
+  /// Ribbon around the neck of the tube, from [x0] to as far in from the right,
+  /// curved like the front of a ring.
+  void _renderRibbon(Canvas canvas, Color color, double neck, double x0) {
     final double w = size.x;
-    final Color dark = Color.lerp(_coverColor, Colors.black, 0.38)!;
-    final Color light = Color.lerp(_coverColor, Colors.white, 0.40)!;
-    final double x0 = neckIn - 1.5;
+    final Color dark = Color.lerp(color, Colors.black, 0.38)!;
+    final Color light = Color.lerp(color, Colors.white, 0.40)!;
     final double x1 = w - x0;
     const double thick = 6.0;
     const double sag = 5.0;
@@ -1090,7 +1100,7 @@ class TubeComponent extends PositionComponent {
         ..shader = ui.Gradient.linear(
           Offset(x0, 0),
           Offset(x1, 0),
-          [dark, light, _coverColor, dark],
+          [dark, light, color, dark],
           const [0.0, 0.32, 0.65, 1.0],
         ),
     );
@@ -1104,10 +1114,9 @@ class TubeComponent extends PositionComponent {
     );
   }
 
-  /// Round patch with the colour to complete and that colour's usual icon.
-  void _renderCoverPatch(Canvas canvas, Offset center) {
-    final double radius = math.min(size.x * 0.40, 24.0);
-    final Color dark = Color.lerp(_coverColor, Colors.black, 0.38)!;
+  /// Round patch in [color] with that colour's usual icon.
+  void _renderPatch(Canvas canvas, Color color, Offset center, double radius) {
+    final Color dark = Color.lerp(color, Colors.black, 0.38)!;
     canvas.drawCircle(
       center.translate(0, 2.0),
       radius + 1.5,
@@ -1123,7 +1132,7 @@ class TubeComponent extends PositionComponent {
         ..shader = ui.Gradient.radial(
           center.translate(-radius * 0.35, -radius * 0.4),
           radius * 1.5,
-          [Color.lerp(_coverColor, Colors.white, 0.35)!, _coverColor, dark],
+          [Color.lerp(color, Colors.white, 0.35)!, color, dark],
           const [0.0, 0.5, 1.0],
         ),
     );
@@ -1136,16 +1145,33 @@ class TubeComponent extends PositionComponent {
         ..color = _clothDeep,
     );
 
-    final IconData icon = _getIconForColor(_coverColor);
-    final bool isBlack = AppColors.getIconColorForColor(_coverColor).computeLuminance() < 0.5;
+    final bool isBlack = AppColors.getIconColorForColor(color).computeLuminance() < 0.5;
+    _paintColorIcon(canvas, color, center, radius * 1.35, isBlack ? Colors.black87 : Colors.white);
+  }
+
+  /// Name tag around the neck of a tube that takes one colour only (#140): the
+  /// ribbon and patch of the cloth (#139) on the bare glass. It stays when the
+  /// tube is filled and completed.
+  void _renderNameTag(Canvas canvas, Color color) {
+    final double neck = _neckHeight;
+    final double radius = math.min(size.x * 0.36, 22.0);
+    // The patch swells while a wrong colour is refused.
+    final double refusal = _shakeTime > 0 ? math.sin(math.pi * (1.0 - _shakeTime / _shakeDuration)) : 0.0;
+    _renderRibbon(canvas, color, neck, -2.0);
+    _renderPatch(canvas, color, Offset(size.x / 2, neck + radius + 4.0), radius * (1.0 + 0.2 * refusal));
+  }
+
+  /// Paints the usual icon of [color] in [tint], centred on [center].
+  void _paintColorIcon(Canvas canvas, Color color, Offset center, double fontSize, Color tint) {
+    final IconData icon = _getIconForColor(color);
     final textPainter = TextPainter(
       textDirection: TextDirection.ltr,
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),
         style: TextStyle(
-          fontSize: radius * 1.35,
+          fontSize: fontSize,
           fontFamily: icon.fontFamily ?? 'MaterialIcons',
-          color: isBlack ? Colors.black87 : Colors.white,
+          color: tint,
         ),
       ),
     )..layout();

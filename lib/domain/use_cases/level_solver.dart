@@ -13,11 +13,13 @@ class WaterSortMove {
 
 class LevelSolver {
   /// [iceTubes] are the tubes that started frozen (#138), [covers] those that
-  /// started covered with the colour on each cloth (#139).
+  /// started covered with the colour on each cloth (#139), [onlyColors] those
+  /// that take one colour only (#140).
   List<WaterSortMove>? solve(
     List<Tube> initialTubes, {
     Set<int> iceTubes = const {},
     Map<int, Color> covers = const {},
+    Map<int, Color> onlyColors = const {},
     int maxVisited = 150000,
   }) {
     final visited = <String>{};
@@ -26,11 +28,14 @@ class LevelSolver {
     String serializeState(List<Tube> tubes) {
       final keys = tubes.indexed.map((entry) {
         final (i, t) = entry;
-        if (t.isEmpty) return 'E:${t.capacity}';
+        // A colour-only tube isn't interchangeable with one that takes any
+        // colour, even with water in it: it may be emptied again.
+        final only = onlyColors.containsKey(i) ? '!${onlyColors[i]!.toARGB32()}' : '';
+        if (t.isEmpty) return 'E$only:${t.capacity}';
         final cStr = t.colors.map((c) => c.toARGB32().toRadixString(16)).join(',');
         // A locked tube isn't interchangeable with one that can be used.
         final lock = _isLocked(i, tubes, iceTubes, covers) ? '*' : '';
-        return '$lock$cStr:${t.capacity}';
+        return '$lock$only$cStr:${t.capacity}';
       }).toList()..sort();
       return keys.join('|');
     }
@@ -51,7 +56,7 @@ class LevelSolver {
       if (visited.contains(stateKey)) return false;
       visited.add(stateKey);
 
-      final moves = _getValidMoves(currentTubes, iceTubes, covers);
+      final moves = _getValidMoves(currentTubes, iceTubes, covers, onlyColors);
 
       for (final move in moves) {
         if (path.isNotEmpty) {
@@ -84,25 +89,28 @@ class LevelSolver {
     List<Tube> tubes, {
     Set<int> iceTubes = const {},
     Map<int, Color> covers = const {},
+    Map<int, Color> onlyColors = const {},
   }) {
     try {
-      return LevelSolver().solve(tubes, iceTubes: iceTubes, covers: covers);
+      return LevelSolver().solve(tubes, iceTubes: iceTubes, covers: covers, onlyColors: onlyColors);
     } catch (_) {
       return null;
     }
   }
 
-  static List<WaterSortMove>? _solveBoard((List<Tube>, Set<int>, Map<int, Color>) board) =>
-      solveSync(board.$1, iceTubes: board.$2, covers: board.$3);
+  static List<WaterSortMove>? _solveBoard(
+          (List<Tube>, Set<int>, Map<int, Color>, Map<int, Color>) board) =>
+      solveSync(board.$1, iceTubes: board.$2, covers: board.$3, onlyColors: board.$4);
 
   static Future<List<WaterSortMove>?> solveAsync(
     List<Tube> tubes, {
     Set<int> iceTubes = const {},
     Map<int, Color> covers = const {},
+    Map<int, Color> onlyColors = const {},
     Duration timeout = const Duration(seconds: 4),
   }) async {
     try {
-      return await compute(_solveBoard, (tubes, iceTubes, covers)).timeout(
+      return await compute(_solveBoard, (tubes, iceTubes, covers, onlyColors)).timeout(
         timeout,
         onTimeout: () => null,
       );
@@ -115,7 +123,7 @@ class LevelSolver {
       IceTubes.isFrozen(i, tubes, iceTubes) || CoveredTubes.isCovered(i, tubes, covers);
 
   List<WaterSortMove> _getValidMoves(
-      List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers) {
+      List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers, Map<int, Color> onlyColors) {
     final locked = {
       for (final i in iceTubes.followedBy(covers.keys))
         if (_isLocked(i, tubes, iceTubes, covers)) i,
@@ -123,7 +131,7 @@ class LevelSolver {
     final moves = <_ScoredMove>[];
     int firstEmptyIndex = -1;
     for (int i = 0; i < tubes.length; i++) {
-      if (tubes[i].isEmpty) {
+      if (tubes[i].isEmpty && !onlyColors.containsKey(i)) {
         firstEmptyIndex = i;
         break;
       }
@@ -152,8 +160,14 @@ class LevelSolver {
         if (toTube.isFull) continue;
 
         if (toTube.isEmpty) {
-          if (fromIsMono) continue;
-          if (j != firstEmptyIndex) continue;
+          if (onlyColors.containsKey(j)) {
+            // Worth it even for a tube of one colour: that frees a tube any
+            // colour can go into.
+            if (onlyColors[j] != colorToMove) continue;
+          } else {
+            if (fromIsMono) continue;
+            if (j != firstEmptyIndex) continue;
+          }
         } else {
           if (toTube.topColor != colorToMove) continue;
         }

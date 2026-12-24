@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/repositories/progress_repository.dart';
+import 'package:watersort/domain/models/color_only_tubes.dart';
 import 'package:watersort/domain/models/covered_tubes.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
@@ -202,7 +203,7 @@ class GameViewModelState {
     if (color == null) return const {};
     return {
       for (int i = 0; i < tubes.length; i++)
-        if (i != from && !level!.isLocked(i) && tubes[i].canReceive(color)) i,
+        if (i != from && level!.canReceive(i, color)) i,
     };
   }
 
@@ -411,6 +412,11 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           optimalMoves: savedMap['optimalMoves'] as int,
           iceTubes: IceTubes.fromSaved(savedMap['iceTubes'], savedTubes),
           covers: CoveredTubes.fromSaved(savedMap['covers'], savedTubes),
+          onlyColors: ColorOnlyTubes.fromSaved(
+            savedMap['onlyColors'],
+            savedTubes,
+            start: savedHistory.isEmpty ? savedTubes : savedHistory.first.tubes,
+          ),
         );
 
         final isSuperHard = _progressRepository.isSuperHardModeEnabled();
@@ -798,7 +804,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (fromIndex == toIndex) return false;
     if (fromIndex < 0 || fromIndex >= state.level!.tubes.length) return false;
     if (toIndex < 0 || toIndex >= state.level!.tubes.length) return false;
-    if (state.level!.isLocked(fromIndex) || state.level!.isLocked(toIndex)) return false;
+    if (state.level!.isLocked(fromIndex)) return false;
 
     final fromTube = state.level!.tubes[fromIndex];
     final toTube = state.level!.tubes[toIndex];
@@ -806,7 +812,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     if (fromTube.isEmpty || toTube.isFull) return false;
 
     final colorToMove = fromTube.topColor!;
-    return toTube.canReceive(colorToMove);
+    return state.level!.canReceive(toIndex, colorToMove);
   }
 
   int _blockedTapSeq = 0;
@@ -817,8 +823,13 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
 
     // A completed (capped), frozen (#138) or covered (#139) tube can't be picked up or poured
     // into: refuse the tap with error feedback and leave the current selection as it is.
+    // So is an empty colour-only tube (#140), unless water of its colour is held.
     final tapped = state.level!.tubes[index];
-    if ((tapped.isSolved && !tapped.isEmpty) || state.level!.isLocked(index)) {
+    final held = state.selectedTubeIndex;
+    final refusesColor = tapped.isEmpty &&
+        state.level!.onlyColors.containsKey(index) &&
+        (held == null || !isValidPour(held, index));
+    if ((tapped.isSolved && !tapped.isEmpty) || state.level!.isLocked(index) || refusesColor) {
       HapticFeedback.heavyImpact();
       state = state.copyWith(
         lastBlockedTap: () => BlockedTapEvent(id: ++_blockedTapSeq, tubeIndex: index),
@@ -827,7 +838,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     }
 
     if (state.selectedTubeIndex == null) {
-      if (!state.level!.tubes[index].isEmpty) {
+      if (!tapped.isEmpty) {
         HapticFeedback.lightImpact();
         state = state.copyWith(selectedTubeIndex: () => index);
       }
@@ -1103,6 +1114,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       if (state.hiddenCounts.any((n) => n > 0)) 'hiddenCounts': state.hiddenCounts,
       if (level.iceTubes.isNotEmpty) 'iceTubes': level.iceTubes.toList(),
       if (level.covers.isNotEmpty) 'covers': CoveredTubes.toSaved(level.covers),
+      if (level.onlyColors.isNotEmpty) 'onlyColors': ColorOnlyTubes.toSaved(level.onlyColors),
       'tubes': level.tubes.map((t) => {
         'colors': t.colors.map((c) => c.value).toList(),
         'capacity': t.capacity,
@@ -1125,20 +1137,27 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
   int _solveGeneration = 0;
   List<WaterSortMove>? _cachedSolution;
 
+  static Future<List<WaterSortMove>?> _solveBoard(GameLevel level) => LevelSolver.solveAsync(
+        level.tubes,
+        iceTubes: level.iceTubes,
+        covers: level.covers,
+        onlyColors: level.onlyColors,
+      );
+
   /// The next move of a solution for the current board, or null if none is
   /// found (or the board changed while solving). Reuses the cached solution.
   Future<WaterSortMove?> _nextSolverMove() async {
     if (state.level == null) return null;
     final currentGen = ++_solveGeneration;
     if (_cachedSolution == null || _cachedSolution!.isEmpty) {
-      _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes, iceTubes: state.level!.iceTubes, covers: state.level!.covers);
+      _cachedSolution = await _solveBoard(state.level!);
     }
     if (currentGen != _solveGeneration) return null;
 
     if (_cachedSolution != null && _cachedSolution!.isNotEmpty) {
       final firstMove = _cachedSolution!.first;
       if (!isValidPour(firstMove.fromIndex, firstMove.toIndex)) {
-        _cachedSolution = await LevelSolver.solveAsync(state.level!.tubes, iceTubes: state.level!.iceTubes, covers: state.level!.covers);
+        _cachedSolution = await _solveBoard(state.level!);
       }
     }
     if (currentGen != _solveGeneration) return null;
