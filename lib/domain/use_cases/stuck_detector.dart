@@ -1,9 +1,7 @@
 import 'dart:collection';
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart' show Color;
 import 'package:watersort/domain/models/game_level.dart';
-import 'package:watersort/domain/models/tube.dart';
 
 /// Upper bound on board states explored by [isLevelStuck].
 ///
@@ -26,7 +24,9 @@ const int kStuckSearchLimit = 500;
 /// positions, so it doesn't count as a move.
 ///
 /// A frozen tube takes no part until another tube is complete (#138), a covered
-/// one until the colour on its cloth is (#139).
+/// one until the colour on its cloth is (#139). A colour-only tube takes no other
+/// colour, and moving a single-color tube into it does count: that frees a tube
+/// any colour can go into (#140).
 bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   if (level.isComplete) return false;
   final tubes = level.tubes;
@@ -36,7 +36,7 @@ bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   for (int from = 0; from < tubes.length && !hasMove; from++) {
     if (level.isLocked(from)) continue;
     for (int to = 0; to < tubes.length; to++) {
-      if (from != to && !level.isLocked(to) && _isUsefulMove(tubes[from], tubes[to])) {
+      if (from != to && _isUsefulMove(level, from, to)) {
         hasMove = true;
         break;
       }
@@ -44,22 +44,24 @@ bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   }
   if (!hasMove) return true;
 
-  return !_canReachCompletion(tubes, level.iceTubes, level.covers, searchLimit);
+  return !_canReachCompletion(level, searchLimit);
 }
 
-bool _isUsefulMove(Tube from, Tube to) {
+bool _isUsefulMove(GameLevel level, int fromIndex, int toIndex) {
+  final from = level.tubes[fromIndex];
+  final to = level.tubes[toIndex];
   final color = from.topColor;
-  if (color == null || !to.canReceive(color)) return false;
+  if (color == null || !level.canReceive(toIndex, color)) return false;
   final isSingleColor = from.colors.every((c) => c == color);
-  if (to.isEmpty && isSingleColor) return false;
+  if (to.isEmpty && isSingleColor) return level.onlyColors.containsKey(toIndex) && !from.isSolved;
   return true;
 }
 
 /// Breadth-first search over reachable boards. Returns true when a completed
 /// board is found or the search is cut off by [limit] (unknown: assume
 /// solvable), false only when every reachable board was checked.
-bool _canReachCompletion(
-    List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers, int limit) {
+bool _canReachCompletion(GameLevel level, int limit) {
+  final tubes = level.tubes;
   final colorIds = <int, int>{};
   final start = [
     for (final t in tubes) [for (final c in t.colors) colorIds.putIfAbsent(c.toARGB32(), () => colorIds.length)],
@@ -68,8 +70,9 @@ bool _canReachCompletion(
 
   // A colour not on the board gets an id no cell has: that cloth stays on.
   final locks = (
-    ice: iceTubes,
-    covers: {for (final e in covers.entries) e.key: colorIds[e.value.toARGB32()] ?? -1},
+    ice: level.iceTubes,
+    covers: {for (final e in level.covers.entries) e.key: colorIds[e.value.toARGB32()] ?? -1},
+    only: {for (final e in level.onlyColors.entries) e.key: colorIds[e.value.toARGB32()] ?? -1},
   );
 
   final visited = <String>{_key(start, capacities, locks)};
@@ -108,9 +111,15 @@ Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacitie
       final space = capacities[to] - dst.length;
       if (space <= 0) continue;
       if (dst.isEmpty) {
-        // Pouring into any empty tube gives the same board up to tube order.
-        if (srcIsSingleColor || triedEmpty) continue;
-        triedEmpty = true;
+        final only = locks.only[to];
+        if (only != null) {
+          if (only != color) continue;
+        } else {
+          // Pouring into any other empty tube gives the same board up to tube
+          // order.
+          if (srcIsSingleColor || triedEmpty) continue;
+          triedEmpty = true;
+        }
       } else if (dst.last != color) {
         continue;
       }
@@ -135,9 +144,9 @@ bool _isComplete(List<List<int>> state, List<int> capacities) {
 bool _isTubeSolved(List<int> tube, int capacity) =>
     tube.length == capacity && tube.every((c) => c == tube.first);
 
-/// Tubes that started frozen, and tubes that started covered with the colour id
-/// on each cloth.
-typedef _Locks = ({Set<int> ice, Map<int, int> covers});
+/// Tubes that started frozen, tubes that started covered with the colour id on
+/// each cloth, and tubes that take one colour id only.
+typedef _Locks = ({Set<int> ice, Map<int, int> covers, Map<int, int> only});
 
 /// The tubes still frozen or covered in [state].
 Set<int> _locked(List<List<int>> state, List<int> capacities, _Locks locks) {
@@ -155,8 +164,9 @@ Set<int> _locked(List<List<int>> state, List<int> capacities, _Locks locks) {
 
 /// Tube order doesn't matter, so tubes are sorted to merge equivalent boards.
 /// A locked tube is marked: it isn't interchangeable with one that can be used.
+/// So is a colour-only tube, with its colour.
 String _key(List<List<int>> state, List<int> capacities, _Locks locks) {
   final locked = _locked(state, capacities, locks);
-  final parts = [for (int i = 0; i < state.length; i++) '${locked.contains(i) ? '*' : ''}${capacities[i]}:${state[i].join(',')}']..sort();
+  final parts = [for (int i = 0; i < state.length; i++) '${locked.contains(i) ? '*' : ''}${locks.only.containsKey(i) ? '!${locks.only[i]}' : ''}${capacities[i]}:${state[i].join(',')}']..sort();
   return parts.join('|');
 }

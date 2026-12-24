@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:watersort/domain/models/color_only_tubes.dart';
 import 'package:watersort/domain/models/covered_tubes.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/ice_tubes.dart';
@@ -34,7 +35,7 @@ class LevelGenerator {
 
     final colors = _pickColors(colorCount, random);
 
-    final (:tubes, :iceTubes, :covers) = _generatePuzzle(
+    final (:tubes, :iceTubes, :covers, :onlyColors) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
@@ -43,6 +44,7 @@ class LevelGenerator {
       levelNumber: levelNumber,
       iceCount: IceTubes.countFor(levelNumber),
       covered: CoveredTubes.appliesTo(levelNumber),
+      colorOnly: ColorOnlyTubes.appliesTo(levelNumber),
     );
 
     return GameLevel(
@@ -50,6 +52,7 @@ class LevelGenerator {
       tubes: tubes,
       iceTubes: iceTubes,
       covers: covers,
+      onlyColors: onlyColors,
       optimalMoves: _getPredefinedOptimalMoves(colorCount, capacity, levelNumber),
     );
   }
@@ -80,7 +83,7 @@ class LevelGenerator {
 
     final colors = _pickColors(colorCount, random);
 
-    final (:tubes, :iceTubes, :covers) = _generatePuzzle(
+    final (:tubes, :iceTubes, :covers, onlyColors: _) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
@@ -128,9 +131,15 @@ class LevelGenerator {
     return indices.take(count).map((i) => AppColors.waterColors[i]).toList();
   }
 
-  /// The dealt tubes, which of them start frozen ([iceCount], #138) and which
-  /// one starts under a cloth, with its colour ([covered], #139).
-  ({List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers}) _generatePuzzle({
+  /// The dealt tubes, which of them start frozen ([iceCount], #138), which one
+  /// starts under a cloth, with its colour ([covered], #139), and which empty
+  /// one takes one colour only, with that colour ([colorOnly], #140).
+  ({
+    List<Tube> tubes,
+    Set<int> iceTubes,
+    Map<int, Color> covers,
+    Map<int, Color> onlyColors,
+  }) _generatePuzzle({
     required int colorCount,
     required int tubeCount,
     required int capacity,
@@ -139,6 +148,7 @@ class LevelGenerator {
     required int levelNumber,
     required int iceCount,
     bool covered = false,
+    bool colorOnly = false,
   }) {
     while (true) {
       final List<List<Color>> chunks = [];
@@ -185,8 +195,8 @@ class LevelGenerator {
           .map((cList) => Tube(colors: cList, capacity: capacity))
           .toList();
 
-      // An ice or cloth level keeps the deal it would have without them, unless
-      // no choice of tubes tried leaves that deal solvable.
+      // A level with a special tube keeps the deal it would have without it,
+      // unless no choice tried leaves that deal solvable.
       if (_isSolvable(candidateTubes)) {
         final iceTubes = iceCount == 0
             ? const <int>{}
@@ -196,7 +206,16 @@ class LevelGenerator {
             ? _pickCover(candidateTubes, colorCount, colors, iceTubes, random)
             : const <int, Color>{};
         if (covers == null) continue;
-        return (tubes: candidateTubes, iceTubes: iceTubes, covers: covers);
+        final onlyColors = colorOnly
+            ? _pickOnlyColor(candidateTubes, colors, random)
+            : const <int, Color>{};
+        if (onlyColors == null) continue;
+        return (
+          tubes: candidateTubes,
+          iceTubes: iceTubes,
+          covers: covers,
+          onlyColors: onlyColors,
+        );
       }
     }
   }
@@ -238,6 +257,27 @@ class LevelGenerator {
     return null;
   }
 
+  /// Makes the last empty tube take one colour only, so that [tubes] can still
+  /// be solved, or returns null when no colour works. Colours that don't lie on
+  /// top of any tube come first: the tube is then of no use right away.
+  Map<int, Color>? _pickOnlyColor(List<Tube> tubes, List<Color> colors, Random random) {
+    final onTop = {for (final t in tubes) t.topColor};
+    // A colour dealt complete would never need the tube.
+    final done = {for (final t in tubes) if (t.isSolved) t.topColor};
+    final order = [
+      for (final color in colors)
+        if (!ColorOnlyTubes.excludedColors.contains(color) && !done.contains(color)) color,
+    ]..shuffle(random);
+    for (final color in [
+      ...order.where((c) => !onTop.contains(c)),
+      ...order.where(onTop.contains),
+    ]) {
+      final pick = {tubes.length - 1: color};
+      if (_isSolvable(tubes, onlyColors: pick)) return pick;
+    }
+    return null;
+  }
+
   /// Whether a depth-first search finishes [initialTubes] within 5000 boards.
   ///
   /// It decides which shuffle a level gets, so its move order and limit must
@@ -246,11 +286,13 @@ class LevelGenerator {
   /// copying tubes (issue #134).
   ///
   /// [iceTubes] stay out of play until another tube is complete (#138), and the
-  /// tubes in [covers] until the colour of their cloth is (#139).
+  /// tubes in [covers] until the colour of their cloth is (#139). The tubes in
+  /// [onlyColors] take that colour only (#140).
   bool _isSolvable(
     List<Tube> initialTubes, {
     Set<int> iceTubes = const {},
     Map<int, Color> covers = const {},
+    Map<int, Color> onlyColors = const {},
   }) {
     final tubeCount = initialTubes.length;
     final capacity = initialTubes.first.capacity;
@@ -266,6 +308,11 @@ class LevelGenerator {
       }
     }
     final coverIds = {for (final e in covers.entries) e.key: colorIds[e.value]};
+    // The colour id a tube is limited to, 0 for any.
+    final onlyIds = Uint8List(tubeCount);
+    for (final e in onlyColors.entries) {
+      onlyIds[e.key] = colorIds[e.value]!;
+    }
     final hasLocks = iceTubes.isNotEmpty || covers.isNotEmpty;
     final visited = <String>{};
 
@@ -327,7 +374,13 @@ class LevelGenerator {
           final toSize = sizes[to];
           if (toSize == capacity) continue;
           if (toSize == 0) {
-            if (isSingleColor) continue;
+            if (onlyIds[to] == 0) {
+              if (isSingleColor) continue;
+            } else {
+              // Worth it even for a tube of one colour: that frees a tube any
+              // colour can go into. A complete tube stays where it is.
+              if (onlyIds[to] != color || run == capacity) continue;
+            }
           } else if (cells[to * capacity + toSize - 1] != color) {
             continue;
           }

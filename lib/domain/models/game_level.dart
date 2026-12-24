@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'color_only_tubes.dart';
 import 'covered_tubes.dart';
 import 'ice_tubes.dart';
 import 'tube.dart';
@@ -15,6 +16,7 @@ class GameLevel {
     required this.optimalMoves,
     this.iceTubes = const {},
     this.covers = const {},
+    this.onlyColors = const {},
   });
 
   final int levelNumber;
@@ -38,6 +40,15 @@ class GameLevel {
 
   /// Whether ice or a cloth keeps tube [index] out of play now.
   bool isLocked(int index) => isFrozen(index) || isCovered(index);
+
+  /// Tubes that take one colour only (#140), with that colour.
+  final Map<int, Color> onlyColors;
+
+  /// Whether [color] can be poured into tube [index] now.
+  bool canReceive(int index, Color color) =>
+      !isLocked(index) &&
+      tubes[index].canReceive(color) &&
+      ColorOnlyTubes.accepts(index, color, onlyColors);
 
   int get colorCount =>
       tubes.expand((t) => t.colors).toSet().length;
@@ -72,6 +83,7 @@ class GameLevel {
     int? optimalMoves,
     Set<int>? iceTubes,
     Map<int, Color>? covers,
+    Map<int, Color>? onlyColors,
   }) {
     return GameLevel(
       levelNumber: levelNumber ?? this.levelNumber,
@@ -80,6 +92,7 @@ class GameLevel {
       optimalMoves: optimalMoves ?? this.optimalMoves,
       iceTubes: iceTubes ?? this.iceTubes,
       covers: covers ?? this.covers,
+      onlyColors: onlyColors ?? this.onlyColors,
     );
   }
 }
