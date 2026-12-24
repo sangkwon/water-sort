@@ -1,0 +1,6 @@
+- Using hints now lowers your star rating.
+- Auto-hint appears after 20 seconds instead of 10.
+- Tubes now fill the top row first for a tidier board.
+- Opening a new game keeps your current one until you make the first move.
+- Fixed Continue and progress on the home screen not updating in time.
+- Android 13 or later is now required.

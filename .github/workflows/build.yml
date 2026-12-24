@@ -39,6 +39,27 @@ jobs:
           echo "tag=v$NAME" >> "$GITHUB_OUTPUT"
           echo "Version: $NAME ($CODE)"
 
+      # 출시 노트가 없어도 빌드는 계속한다. Play 제한(500자)을 넘으면 멈춘다.
+      - name: Check changelogs
+        env:
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, sys
+          failed = False
+          for locale in ("en-US", "ko-KR", "de-DE"):
+              path = pathlib.Path("fastlane/metadata/android", locale, "changelogs", os.environ["CODE"] + ".txt")
+              text = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
+              if not text:
+                  print(f"::warning::No release notes: {path}")
+              elif len(text) > 500:
+                  print(f"::error::Release notes over 500 characters ({len(text)}): {path}")
+                  failed = True
+              else:
+                  print(f"{path}: {len(text)} characters")
+          sys.exit(failed)
+          PY
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
