@@ -25,6 +25,12 @@ void main() {
     expect(HiddenWater.initial(14, tubes), [0, 0]);
   });
 
+  test('random puzzles hide 1 cell up to 9 colours and 2 above (#143)', () {
+    const tubes = [Tube(colors: [r, g, b, r]), Tube(colors: [])];
+    expect([for (final c in [3, 6, 9, 12, 16]) HiddenWater.initialRandom(c, tubes).first], [1, 1, 1, 2, 2]);
+    expect(HiddenWater.initialRandom(16, tubes).last, 0);
+  });
+
   test('a run that reaches the top is shown whole', () {
     const tubes = [
       Tube(colors: [r, g, g, g]), // run reaches into the hidden half

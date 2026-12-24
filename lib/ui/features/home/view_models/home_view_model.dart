@@ -70,6 +70,8 @@ class HomeViewModelState {
     this.daily,
     this.randomDifficulty = 'Easy',
     this.randomCapacity = 4,
+    this.randomIce = false,
+    this.randomHiddenWater = false,
   });
 
   final UserProgress? progress;
@@ -99,6 +101,10 @@ class HomeViewModelState {
   final String randomDifficulty;
   final int randomCapacity;
 
+  /// Special rules for random puzzles (#143).
+  final bool randomIce;
+  final bool randomHiddenWater;
+
   HomeViewModelState copyWith({
     UserProgress? progress,
     UserProfile? Function()? activeProfile,
@@ -120,6 +126,8 @@ class HomeViewModelState {
     DailySummary? daily,
     String? randomDifficulty,
     int? randomCapacity,
+    bool? randomIce,
+    bool? randomHiddenWater,
   }) {
     return HomeViewModelState(
       progress: progress ?? this.progress,
@@ -148,6 +156,8 @@ class HomeViewModelState {
       daily: daily ?? this.daily,
       randomDifficulty: randomDifficulty ?? this.randomDifficulty,
       randomCapacity: randomCapacity ?? this.randomCapacity,
+      randomIce: randomIce ?? this.randomIce,
+      randomHiddenWater: randomHiddenWater ?? this.randomHiddenWater,
     );
   }
 }
@@ -230,6 +240,8 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         randomDifficulty: randomDifficulty,
         randomCapacity: _progressRepository.getRandomCapacity() ??
             defaultRandomCapacity(randomDifficulty),
+        randomIce: _progressRepository.isRandomIceEnabled(),
+        randomHiddenWater: _progressRepository.isRandomHiddenWaterEnabled(),
         isLoading: false,
       );
     } catch (e) {
@@ -256,6 +268,18 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
   Future<void> selectRandomCapacity(int capacity) async {
     await _progressRepository.setRandomCapacity(capacity);
     state = state.copyWith(randomCapacity: capacity);
+  }
+
+  Future<void> toggleRandomIce() async {
+    final newValue = !state.randomIce;
+    await _progressRepository.setRandomIceEnabled(newValue);
+    state = state.copyWith(randomIce: newValue);
+  }
+
+  Future<void> toggleRandomHiddenWater() async {
+    final newValue = !state.randomHiddenWater;
+    await _progressRepository.setRandomHiddenWaterEnabled(newValue);
+    state = state.copyWith(randomHiddenWater: newValue);
   }
 
   Future<void> toggleHolidayMode() async {

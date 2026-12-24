@@ -25,6 +25,8 @@ class GameView extends ConsumerStatefulWidget {
     this.randomColorCount,
     this.randomCapacity,
     this.randomSeed,
+    this.randomIce = false,
+    this.randomHiddenWater = false,
     this.dailyDate,
   });
 
@@ -36,6 +38,8 @@ class GameView extends ConsumerStatefulWidget {
         randomColorCount = null,
         randomCapacity = null,
         randomSeed = null,
+        randomIce = false,
+        randomHiddenWater = false,
         dailyDate = dateKey;
 
   final int levelNumber;
@@ -44,6 +48,10 @@ class GameView extends ConsumerStatefulWidget {
   final int? randomColorCount;
   final int? randomCapacity;
   final int? randomSeed;
+
+  /// Special rules of the random puzzle (#143).
+  final bool randomIce;
+  final bool randomHiddenWater;
 
   /// YYYYMMDD of the daily puzzle to open, or null.
   final int? dailyDate;
@@ -63,6 +71,8 @@ class GameView extends ConsumerStatefulWidget {
           randomColorCount: saved['randomColorCount'] as int?,
           randomCapacity: saved['randomCapacity'] as int?,
           randomSeed: saved['randomSeed'] as int?,
+          randomIce: saved['randomIce'] == true,
+          randomHiddenWater: saved['randomHiddenWater'] == true,
         );
       }
       final level = saved['levelNumber'];
@@ -99,6 +109,8 @@ class _GameViewState extends ConsumerState<GameView> {
               colorCount: widget.randomColorCount,
               capacity: widget.randomCapacity,
               seed: widget.randomSeed,
+              ice: widget.randomIce,
+              hiddenWater: widget.randomHiddenWater,
             );
       } else {
         ref.read(gameViewModelProvider.notifier).loadLevel(widget.levelNumber);
@@ -672,6 +684,8 @@ class _GameViewState extends ConsumerState<GameView> {
                             state.randomDifficulty ?? 'Easy',
                             colorCount: state.randomColorCount,
                             capacity: state.randomCapacity,
+                            ice: state.randomIce,
+                            hiddenWater: state.randomHiddenWater,
                           );
                         } else {
                           Navigator.pushReplacement(

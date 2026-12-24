@@ -63,25 +63,27 @@ class LevelGenerator {
     required int colorCount,
     required int seed,
     int capacity = 4,
+    int iceCount = 0,
   }) {
     final random = Random(seed);
     final tubeCount = colorCount + _getVacantCount(colorCount);
 
     final colors = _pickColors(colorCount, random);
 
-    final (tubes, _) = _generatePuzzle(
+    final (tubes, iceTubes) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
       colors: colors,
       random: random,
       levelNumber: -1,
-      iceCount: 0,
+      iceCount: iceCount,
     );
 
     return GameLevel(
       levelNumber: -1,
       tubes: tubes,
+      iceTubes: iceTubes,
       optimalMoves: _getPredefinedOptimalMoves(colorCount, capacity, seed),
     );
   }

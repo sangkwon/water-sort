@@ -157,6 +157,36 @@ abstract class AppLocalizations {
   /// **'Size'**
   String get tubeSizeShort;
 
+  /// No description provided for @randomSpecialRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Special rules'**
+  String get randomSpecialRules;
+
+  /// No description provided for @randomIce.
+  ///
+  /// In en, this message translates to:
+  /// **'Ice tube'**
+  String get randomIce;
+
+  /// No description provided for @randomIceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One tube starts frozen. Complete another tube to melt it.'**
+  String get randomIceDesc;
+
+  /// No description provided for @randomHiddenWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden colors'**
+  String get randomHiddenWater;
+
+  /// No description provided for @randomHiddenWaterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The bottom colors show ? until they reach the top.'**
+  String get randomHiddenWaterDesc;
+
   /// No description provided for @startShort.
   ///
   /// In en, this message translates to:
