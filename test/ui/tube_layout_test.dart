@@ -32,67 +32,66 @@ void main() {
     }
   });
 
-  group('adding an empty tube keeps the columns (#29)', () {
-    test('fills a free slot in the last row without resizing', () {
-      final before = _layout(11); // [6, 5]
-      final after = _layout(12, extra: 1);
-      expect(before.rowCounts, [6, 5]);
-      expect(after.rowCounts, [6, 6]);
-      expect(after.tubeWidth, before.tubeWidth);
-      expect(after.tubeHeight, before.tubeHeight);
-      expect(after.spacingX, before.spacingX);
-    });
-
-    test('starts a new row when the last one is full', () {
-      final before = _layout(12); // full rows
-      final after = _layout(13, extra: 1);
-      expect(after.columns, before.columns);
-      expect(after.rowCounts.sublist(0, before.rowCounts.length), before.rowCounts);
-      expect(after.rowCounts.last, 1);
-      expect(after.rowCounts.length, before.rowCounts.length + 1);
-    });
-
-    test('a single row level gets a second row', () {
-      final before = _layout(4);
-      final after = _layout(5, extra: 1);
-      expect(before.rowCounts, [4]);
-      expect(after.rowCounts, [4, 1]);
-    });
-  });
-
-  group('a slot is kept for the empty tube (#32)', () {
-    test('10 tubes are laid out as 4+4+3 slots', () {
-      final l = _layout(10, reserve: 1, h: 900);
-      expect(l.rowCounts.fold<int>(0, (a, b) => a + b), 10);
-      expect(l.columns * l.rowCounts.length, greaterThanOrEqualTo(11));
-    });
-
-    for (final n in [5, 7, 8, 9, 10, 11, 12, 14, 16, 18]) {
-      test('$n tubes: adding one moves and resizes nothing', () {
-        final before = _layout(n, reserve: 1);
-        final after = _layout(n + 1, extra: 1, reserve: 1);
-        expect(after.rowCounts.length, before.rowCounts.length);
-        expect(after.columns, before.columns);
-        expect(after.tubeWidth, before.tubeWidth);
-        expect(after.tubeHeight, before.tubeHeight);
-        expect(after.spacingX, before.spacingX);
-        expect(after.startY, before.startY);
-        expect(after.startX(411), before.startX(411));
-        // Only the reserved slot gets filled.
-        final diff = [
-          for (int i = 0; i < before.rowCounts.length; i++) after.rowCounts[i] - before.rowCounts[i]
-        ];
-        expect(diff.fold<int>(0, (a, b) => a + b), 1);
+  group('rows are balanced (#124)', () {
+    const expected = {
+      4: [4],
+      5: [3, 2],
+      7: [4, 3],
+      8: [4, 4],
+      9: [5, 4],
+      10: [5, 5],
+      11: [4, 4, 3],
+      12: [4, 4, 4],
+      13: [5, 5, 3],
+      14: [5, 5, 4],
+      15: [5, 5, 5],
+      16: [6, 6, 4],
+      19: [7, 7, 5],
+    };
+    for (final h in [700.0, 775.0, 900.0]) {
+      test('the same on a ${h.toInt()}dp tall board', () {
+        expected.forEach((n, rows) {
+          expect(_layout(n, reserve: 1, h: h).rowCounts, rows, reason: '$n tubes');
+        });
       });
     }
 
-    test('8 tubes: 4+4 becomes 5 columns instead of a new row', () {
-      final before = _layout(8, reserve: 1);
-      expect(before.rowCounts.length, 2);
-      expect(before.columns, 5);
+    test('a short board keeps 11 and 12 tubes in two rows', () {
+      expect(_layout(11, reserve: 1, h: 560).rowCounts, [6, 5]);
+      expect(_layout(12, reserve: 1, h: 560).rowCounts, [6, 6]);
     });
 
-    test('no reservation when it would add a row', () {
+    test('tubes grow into the free space', () {
+      // Sizes before #124 on the same board: 46.8 and 39.6 wide.
+      expect(_layout(8, reserve: 1, h: 700).tubeWidth, greaterThan(55));
+      expect(_layout(12, reserve: 1, h: 700).tubeWidth, greaterThan(45));
+    });
+  });
+
+  group('adding an empty tube moves and resizes nothing (#32)', () {
+    for (final (w, h) in [(360.0, 560.0), (411.0, 640.0), (411.0, 760.0), (600.0, 1000.0)]) {
+      for (var n = 5; n <= 19; n++) {
+        test('$n tubes on a ${w.toInt()}x${h.toInt()} board', () {
+          final before = _layout(n, reserve: 1, w: w, h: h);
+          final after = _layout(n + 1, extra: 1, reserve: 1, w: w, h: h);
+          expect(after.columns, before.columns);
+          expect(after.tubeWidth, before.tubeWidth);
+          expect(after.tubeHeight, before.tubeHeight);
+          expect(after.spacingX, before.spacingX);
+          expect(after.startY, before.startY);
+          expect(after.startX(w), before.startX(w));
+          // It joins the last row, still on the board.
+          expect(after.rowCounts, [
+            ...before.rowCounts.take(before.rowCounts.length - 1),
+            before.rowCounts.last + 1,
+          ]);
+          final right = after.startX(w) + after.rowWidth(after.rowCounts.last);
+          expect(right, lessThanOrEqualTo(w - kAddedTubeMargin + 0.001));
+        });
+      }
+    }
+
+    test('up to 4 tubes stay in one row; an added one starts a second', () {
       final before = _layout(4, reserve: 1);
       final after = _layout(5, extra: 1, reserve: 1);
       expect(before.rowCounts, [4]);
@@ -100,37 +99,32 @@ void main() {
       expect(after.rowCounts, [4, 1]);
     });
 
+    test('tubes past the reserved slot start a new row', () {
+      final l = _layout(14, extra: 2, reserve: 1, h: 700); // 12 + 2
+      expect(l.rowCounts, [4, 4, 5, 1]);
+    });
+
     test('rows are left-aligned in a centred grid', () {
       final l = _layout(10, reserve: 1);
-      final gridW = l.columns * l.tubeWidth + (l.columns - 1) * l.spacingX;
-      expect(l.startX(411) * 2 + gridW, closeTo(411, 0.001));
+      expect(l.startX(411) * 2 + l.rowWidth(l.columns), closeTo(411, 0.001));
     });
   });
 
   group('rows fill up from the top (#108)', () {
-    test('15 tubes are drawn 6+6+3, then 6+6+4 with an added tube', () {
-      final before = _layout(15, reserve: 1);
-      final after = _layout(16, extra: 1, reserve: 1);
-      expect(before.rowCounts, [6, 6, 3]);
-      expect(after.rowCounts, [6, 6, 4]);
-      expect(after.tubeWidth, before.tubeWidth);
-      expect(after.tubeHeight, before.tubeHeight);
-      expect(after.startY, before.startY);
-      expect(after.startX(411), before.startX(411));
-    });
-
     for (final h in [560.0, 640.0, 760.0, 1000.0]) {
       test('only the last row is short on a ${h.toInt()}dp tall board', () {
         for (var n = 4; n <= 19; n++) {
-          for (final extra in [0, 1]) {
-            final l = _layout(n + extra, extra: extra, reserve: 1, h: h);
-            final rows = l.rowCounts;
-            expect(rows.fold<int>(0, (a, b) => a + b), n + extra, reason: '$n+$extra tubes');
-            for (final r in rows.take(rows.length - 1)) {
-              expect(r, l.columns, reason: '$n+$extra tubes: $rows');
-            }
-            expect(rows.last, inInclusiveRange(1, l.columns), reason: '$n+$extra tubes: $rows');
+          final l = _layout(n, reserve: 1, h: h);
+          final rows = l.rowCounts;
+          expect(rows.fold<int>(0, (a, b) => a + b), n, reason: '$n tubes');
+          for (final r in rows.take(rows.length - 1)) {
+            expect(r, l.columns, reason: '$n tubes: $rows');
           }
+          expect(rows.last, inInclusiveRange(1, l.columns), reason: '$n tubes: $rows');
+          // The board fits without scrolling.
+          final gridH = rows.length * l.tubeHeight + (rows.length - 1) * l.spacingY;
+          expect(l.startY, greaterThanOrEqualTo(28.0), reason: '$n tubes');
+          expect(l.startY + gridH, lessThanOrEqualTo(h - 28.0), reason: '$n tubes');
         }
       });
     }

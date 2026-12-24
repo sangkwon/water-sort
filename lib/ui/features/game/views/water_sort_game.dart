@@ -295,25 +295,25 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
 
     // Rows are left-aligned in a centred grid, so a tube added to the last
-    // row lands in its free slot and nothing else moves (#32).
-    final double gridWidth =
-        layout.columns * bestTubeWidth + (layout.columns - 1) * bestSpacingX;
+    // row moves nothing else (#32).
     final double gridStartX = layout.startX(containerWidth);
 
     int currentTube = 0;
     _shelfRects.clear();
     for (int r = 0; r < bestRowCounts.length; r++) {
       final countInRow = bestRowCounts[r];
-      // Shelves span the whole grid, under free slots too.
-      final double rowWidth = gridWidth;
+      // Shelves span the whole grid, under free slots too, and reach under a
+      // tube added to the right of it.
+      final double rowWidth = layout.rowWidth(math.max(layout.columns, countInRow));
       final double rowStartX = gridStartX;
       final double py = bestStartY + r * (bestTubeHeight + bestSpacingY);
       final double shelfPad = math.max(14.0, bestSpacingX);
-      _shelfRects.add(Rect.fromLTWH(
+      final double shelfTop = py + bestTubeHeight - 3.0;
+      _shelfRects.add(Rect.fromLTRB(
         math.max(4.0, rowStartX - shelfPad),
-        py + bestTubeHeight - 3.0,
-        math.min(containerWidth - 8.0, rowWidth + shelfPad * 2),
-        (bestSpacingY - 4.0).clamp(5.0, 10.0),
+        shelfTop,
+        math.min(containerWidth - 4.0, rowStartX + rowWidth + shelfPad),
+        shelfTop + (bestSpacingY - 4.0).clamp(5.0, 10.0),
       ));
 
       for (int c = 0; c < countInRow; c++) {
