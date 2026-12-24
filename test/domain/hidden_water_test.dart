@@ -1,0 +1,51 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:watersort/domain/models/hidden_water.dart';
+import 'package:watersort/domain/models/tube.dart';
+import 'package:watersort/domain/use_cases/level_generator.dart';
+
+const r = Color(0xFFFF0000);
+const g = Color(0xFF00FF00);
+const b = Color(0xFF0000FF);
+
+void main() {
+  test('applies from level 13 on, to levels ending in 3 or 8', () {
+    final levels = [for (int n = 1; n <= 40; n++) if (HiddenWater.appliesTo(n)) n];
+    expect(levels, [13, 18, 23, 28, 33, 38]);
+  });
+
+  test('hides the bottom 2 of 4 cells, and nothing in an empty tube', () {
+    const tubes = [Tube(colors: [r, g, b, r]), Tube(colors: [])];
+    expect(HiddenWater.initial(13, tubes), [2, 0]);
+    expect(HiddenWater.initial(14, tubes), [0, 0]);
+  });
+
+  test('a run that reaches the top is shown whole', () {
+    const tubes = [
+      Tube(colors: [r, g, g, g]), // run reaches into the hidden half
+      Tube(colors: [r, g, g, b]), // same colour pair, but still covered
+      Tube(colors: [r, g]),
+      Tube(colors: [r, r]),
+    ];
+    expect(HiddenWater.reveal(tubes, [2, 2, 2, 2]), [1, 2, 1, 0]);
+  });
+
+  test('unusable saved counts hide nothing', () {
+    const tubes = [Tube(colors: [r, g, b, r]), Tube(colors: [])];
+    expect(HiddenWater.fromSaved([2, 0], tubes), [2, 0]);
+    for (final raw in [null, 'x', [2], [2, -1], [2, 'x']]) {
+      expect(HiddenWater.fromSaved(raw, tubes), [0, 0], reason: '$raw');
+    }
+  });
+
+  test('every generated hidden level up to 200 hides water in 4-cell tubes', () {
+    for (int n = 13; n <= 200; n++) {
+      if (!HiddenWater.appliesTo(n)) continue;
+      final tubes = LevelGenerator().generate(n).tubes;
+      expect(tubes.first.capacity, 4, reason: 'level $n');
+      final hidden = HiddenWater.initial(n, tubes);
+      expect(hidden.any((c) => c == 2), isTrue, reason: 'level $n');
+      expect(hidden.every((c) => c <= 2), isTrue, reason: 'level $n');
+    }
+  });
+}
