@@ -145,6 +145,11 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           animate: !levelChanged && !isUndo,
           meltAfter: pour != null && pour.toIndex < _tubes.length ? _tubes[pour.toIndex] : null,
         );
+        _tubes[i].setCover(
+          level.isCovered(i) ? level.covers[i] : null,
+          animate: !levelChanged && !isUndo,
+          liftAfter: pour != null && pour.toIndex < _tubes.length ? _tubes[pour.toIndex] : null,
+        );
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
@@ -297,7 +302,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isPourTarget = _state.pourTargetIndices.contains(i)
           ..setHiddenCount(_state.hiddenCountOf(i), animate: false)
-          ..setFrozen(level.isFrozen(i), animate: false);
+          ..setFrozen(level.isFrozen(i), animate: false)
+          ..setCover(level.isCovered(i) ? level.covers[i] : null, animate: false);
         _tubes.add(comp);
         add(comp);
       }
@@ -661,6 +667,44 @@ class TubeComponent extends PositionComponent {
     }
   }
 
+  /// 1 while a cloth covers the tube (#139), 0 without; in between while the
+  /// cloth is lifted off.
+  double _cover = 0.0;
+  bool _covered = false;
+
+  /// The colour the cloth shows. Kept while the cloth is lifted off.
+  Color _coverColor = Colors.transparent;
+
+  /// The tube whose completion takes the cloth off, as for [_meltAfter].
+  TubeComponent? _liftAfter;
+  static const double _liftDuration = 0.8;
+
+  double get coverAmount => _cover;
+
+  /// Covers the tube with a cloth showing [color], or takes it off for null.
+  void setCover(Color? color, {required bool animate, TubeComponent? liftAfter}) {
+    if (color != null) {
+      _cover = 1.0;
+      _coverColor = color;
+    } else if (!animate || isInstantPouringEnabled) {
+      _cover = 0.0;
+    } else if (_covered) {
+      _liftAfter = liftAfter;
+    }
+    _covered = color != null;
+  }
+
+  void _updateCover(double dt) {
+    if (_covered || _cover <= 0.0) return;
+    // As with ice: a tube already in use can't keep its cloth.
+    final inUse = isSelected || outgoingPours.isNotEmpty || incomingPours.isNotEmpty;
+    if (isInstantPouringEnabled) {
+      _cover = 0.0;
+    } else if (inUse || (_liftAfter?.incomingPours.isEmpty ?? true)) {
+      _cover = math.max(0.0, _cover - dt / (inUse ? _liftDuration / 3 : _liftDuration));
+    }
+  }
+
   bool _wasSelected = false;
 
   /// 0..1 progress of the "closed lid" shown on a completed tube.
@@ -703,6 +747,7 @@ class TubeComponent extends PositionComponent {
     time += clampedDt;
     _updateReveal(clampedDt);
     _updateIce(clampedDt);
+    _updateCover(clampedDt);
 
     if (_showsCap) {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
@@ -768,6 +813,11 @@ class TubeComponent extends PositionComponent {
     const double innerInset = 3.6;
 
     _renderShelfShadow(canvas);
+    // Nothing of the tube shows under the cloth, so don't draw it at all.
+    if (_cover >= 1.0) {
+      _renderCover(canvas);
+      return;
+    }
 
     final RRect outerRRect = RRect.fromRectAndCorners(
       Rect.fromLTWH(0, 0, size.x, size.y),
@@ -844,6 +894,263 @@ class TubeComponent extends PositionComponent {
       _renderRim3d(canvas);
     }
     if (_ice > 0) _renderIce(canvas);
+    if (_cover > 0) _renderCover(canvas);
+  }
+
+  // Undyed linen: no water colour comes close to it, so the ribbon and the
+  // patch stand out in every colour.
+  static const Color _clothLight = Color(0xFFFFF9EC);
+  static const Color _clothMid = Color(0xFFE9DAC0);
+  static const Color _clothShade = Color(0xFFC3A985);
+  static const Color _clothDeep = Color(0xFF8F7350);
+
+  /// Cloth draped over a covered tube (#139): round over the mouth, gathered by
+  /// a ribbon at the neck and falling in folds to a wavy hem on the shelf. The
+  /// ribbon and the patch show the colour to complete. Lifting raises and
+  /// fades it.
+  void _renderCover(Canvas canvas) {
+    final double w = size.x;
+    final double h = size.y;
+    final double lift = Curves.easeInCubic.transform(1.0 - _cover);
+    final double alpha = (_cover / 0.6).clamp(0.0, 1.0);
+
+    const double top = -11.0;
+    const double flare = 4.5;
+    final double neck = math.min(h * 0.17, 26.0);
+    final double neckIn = w * 0.05;
+    final double hem = h + 1.0;
+    const double left = -flare;
+    final double right = w + flare;
+    final double span = right - left;
+    final Rect bounds = Rect.fromLTRB(left - 4, top - 4, right + 4, hem + 8);
+
+    canvas.save();
+    canvas.translate(w / 2, -lift * h * 0.55);
+    canvas.rotate(lift * 0.12);
+    canvas.translate(-w / 2, 0);
+    if (alpha < 1.0) {
+      canvas.saveLayer(bounds, Paint()..color = Colors.white.withValues(alpha: alpha));
+    }
+
+    // Skirt: from the neck out to a hem that dips once per fold and, being the
+    // front of a round skirt, hangs lowest in the middle.
+    const int folds = 5;
+    double hemY(double k) => hem - 4.0 + 5.0 * math.sqrt(math.max(0.0, 1 - math.pow(2 * k - 1, 2)));
+    final Path skirt = Path()
+      ..moveTo(neckIn, neck)
+      ..cubicTo(left + 1.0, neck + h * 0.10, left + 1.5, h * 0.55, left, hemY(0));
+    for (int i = 0; i < folds; i++) {
+      final double k1 = (i + 1) / folds;
+      final double km = (i + 0.5) / folds;
+      skirt.quadraticBezierTo(left + span * km, hemY(km) + 4.0, left + span * k1, hemY(k1) - 1.0);
+    }
+    skirt
+      ..cubicTo(right - 1.5, h * 0.55, right - 1.0, neck + h * 0.10, w - neckIn, neck)
+      ..close();
+
+    // Round body, dark where the cloth turns away at the sides.
+    final Paint round = Paint()
+      ..shader = ui.Gradient.linear(
+        const Offset(left, 0),
+        Offset(right, 0),
+        const [_clothDeep, _clothShade, _clothMid, _clothLight, _clothMid, _clothShade, _clothDeep],
+        const [0.0, 0.10, 0.22, 0.38, 0.64, 0.87, 1.0],
+      );
+    canvas.drawPath(skirt, round);
+
+    canvas.save();
+    canvas.clipPath(skirt);
+    // Folds run from the gathered neck to the dips between the hem's waves,
+    // each a soft shadow with a lit edge beside it.
+    for (int i = 1; i < folds; i++) {
+      final double k = i / folds;
+      final double x0 = neckIn + (w - neckIn * 2) * (0.12 + 0.76 * k);
+      final double x1 = left + span * k;
+      final double width = span * 0.085;
+      final Path fold = Path()
+        ..moveTo(x0, neck)
+        ..quadraticBezierTo(x1 - width * 0.4, h * 0.5, x1 - width, hem + 6)
+        ..lineTo(x1 + width * 0.35, hem + 6)
+        ..quadraticBezierTo(x1 + width * 0.2, h * 0.5, x0 + 0.8, neck)
+        ..close();
+      canvas.drawPath(
+        fold,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset(0, neck),
+            Offset(0, hem),
+            [
+              _clothDeep.withValues(alpha: 0.60),
+              _clothDeep.withValues(alpha: 0.16),
+              _clothDeep.withValues(alpha: 0.42),
+            ],
+            const [0.0, 0.45, 1.0],
+          )
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+      );
+      canvas.drawPath(
+        Path()
+          ..moveTo(x0 + 1.4, neck)
+          ..quadraticBezierTo(x1 + width * 0.5, h * 0.5, x1 + width * 0.8, hem + 6),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.3
+          ..color = Colors.white.withValues(alpha: 0.55),
+      );
+    }
+    // Shadow under the ribbon, and the skirt darkening towards the shelf.
+    canvas.drawRect(
+      Rect.fromLTRB(left, neck, right, hem + 6),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, neck),
+          Offset(0, hem + 6),
+          [
+            _clothDeep.withValues(alpha: 0.55),
+            _clothDeep.withValues(alpha: 0.0),
+            _clothDeep.withValues(alpha: 0.0),
+            _clothDeep.withValues(alpha: 0.35),
+          ],
+          const [0.0, 0.10, 0.75, 1.0],
+        ),
+    );
+    canvas.restore();
+
+    final Paint edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3
+      ..strokeJoin = StrokeJoin.round
+      ..color = _clothDeep;
+    canvas.drawPath(skirt, edge);
+
+    // Hood: the cloth resting on the round mouth, above the ribbon.
+    final Path hood = Path()
+      ..moveTo(neckIn, neck)
+      ..cubicTo(-flare * 0.9, neck * 0.55, -flare * 0.7, top + 2, w * 0.28, top)
+      ..quadraticBezierTo(w * 0.5, top - 2.5, w * 0.72, top)
+      ..cubicTo(w + flare * 0.7, top + 2, w + flare * 0.9, neck * 0.55, w - neckIn, neck)
+      ..close();
+    canvas.drawPath(hood, round);
+    canvas.save();
+    canvas.clipPath(hood);
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          Offset(w * 0.38, top + (neck - top) * 0.28),
+          span * 0.62,
+          [
+            Colors.white.withValues(alpha: 0.75),
+            Colors.white.withValues(alpha: 0.0),
+            _clothDeep.withValues(alpha: 0.38),
+          ],
+          const [0.0, 0.45, 1.0],
+        ),
+    );
+    for (final double k in const [0.22, 0.42, 0.62, 0.80]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * k, neck)
+          ..quadraticBezierTo(w * (0.5 + (k - 0.5) * 1.25), neck * 0.55, w * (0.5 + (k - 0.5) * 1.1), neck * 0.2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..strokeCap = StrokeCap.round
+          ..color = _clothDeep.withValues(alpha: 0.45),
+      );
+    }
+    canvas.restore();
+    canvas.drawPath(hood, edge);
+
+    _renderCoverRibbon(canvas, neck, neckIn);
+    _renderCoverPatch(canvas, Offset(w / 2, neck + (hem - neck) * 0.52));
+
+    if (alpha < 1.0) canvas.restore();
+    canvas.restore();
+  }
+
+  /// Ribbon around the neck of the cloth, curved like the front of a ring.
+  void _renderCoverRibbon(Canvas canvas, double neck, double neckIn) {
+    final double w = size.x;
+    final Color dark = Color.lerp(_coverColor, Colors.black, 0.38)!;
+    final Color light = Color.lerp(_coverColor, Colors.white, 0.40)!;
+    final double x0 = neckIn - 1.5;
+    final double x1 = w - x0;
+    const double thick = 6.0;
+    const double sag = 5.0;
+    final Path band = Path()
+      ..moveTo(x0, neck - thick / 2)
+      ..quadraticBezierTo(w / 2, neck - thick / 2 + sag, x1, neck - thick / 2)
+      ..lineTo(x1, neck + thick / 2)
+      ..quadraticBezierTo(w / 2, neck + thick / 2 + sag, x0, neck + thick / 2)
+      ..close();
+    canvas.drawPath(
+      band,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(x0, 0),
+          Offset(x1, 0),
+          [dark, light, _coverColor, dark],
+          const [0.0, 0.32, 0.65, 1.0],
+        ),
+    );
+    canvas.drawPath(
+      band,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..strokeJoin = StrokeJoin.round
+        ..color = dark,
+    );
+  }
+
+  /// Round patch with the colour to complete and that colour's usual icon.
+  void _renderCoverPatch(Canvas canvas, Offset center) {
+    final double radius = math.min(size.x * 0.40, 24.0);
+    final Color dark = Color.lerp(_coverColor, Colors.black, 0.38)!;
+    canvas.drawCircle(
+      center.translate(0, 2.0),
+      radius + 1.5,
+      Paint()
+        ..color = _clothDeep.withValues(alpha: 0.55)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0),
+    );
+    canvas.drawCircle(center, radius + 1.5, Paint()..color = _clothLight);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = ui.Gradient.radial(
+          center.translate(-radius * 0.35, -radius * 0.4),
+          radius * 1.5,
+          [Color.lerp(_coverColor, Colors.white, 0.35)!, _coverColor, dark],
+          const [0.0, 0.5, 1.0],
+        ),
+    );
+    canvas.drawCircle(
+      center,
+      radius + 1.5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = _clothDeep,
+    );
+
+    final IconData icon = _getIconForColor(_coverColor);
+    final bool isBlack = AppColors.getIconColorForColor(_coverColor).computeLuminance() < 0.5;
+    final textPainter = TextPainter(
+      textDirection: TextDirection.ltr,
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(
+          fontSize: radius * 1.35,
+          fontFamily: icon.fontFamily ?? 'MaterialIcons',
+          color: isBlack ? Colors.black87 : Colors.white,
+        ),
+      ),
+    )..layout();
+    textPainter.paint(canvas, center - Offset(textPainter.width / 2, textPainter.height / 2));
+    textPainter.dispose();
   }
 
   static const Color _iceLight = Color(0xFFF4FCFF);

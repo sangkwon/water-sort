@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'covered_tubes.dart';
 import 'ice_tubes.dart';
 import 'tube.dart';
 
@@ -13,6 +14,7 @@ class GameLevel {
     this.totalMoves = 0,
     required this.optimalMoves,
     this.iceTubes = const {},
+    this.covers = const {},
   });
 
   final int levelNumber;
@@ -25,6 +27,17 @@ class GameLevel {
 
   /// Whether tube [index] is frozen now: it can't be poured from or into.
   bool isFrozen(int index) => IceTubes.isFrozen(index, tubes, iceTubes);
+
+  /// Tubes that started under a cloth (#139), on or off by now, with the colour
+  /// each cloth shows.
+  final Map<int, Color> covers;
+
+  /// Whether tube [index] is covered now: its colours are hidden and it can't
+  /// be poured from or into.
+  bool isCovered(int index) => CoveredTubes.isCovered(index, tubes, covers);
+
+  /// Whether ice or a cloth keeps tube [index] out of play now.
+  bool isLocked(int index) => isFrozen(index) || isCovered(index);
 
   int get colorCount =>
       tubes.expand((t) => t.colors).toSet().length;
@@ -58,6 +71,7 @@ class GameLevel {
     int? totalMoves,
     int? optimalMoves,
     Set<int>? iceTubes,
+    Map<int, Color>? covers,
   }) {
     return GameLevel(
       levelNumber: levelNumber ?? this.levelNumber,
@@ -65,6 +79,7 @@ class GameLevel {
       totalMoves: totalMoves ?? this.totalMoves,
       optimalMoves: optimalMoves ?? this.optimalMoves,
       iceTubes: iceTubes ?? this.iceTubes,
+      covers: covers ?? this.covers,
     );
   }
 }

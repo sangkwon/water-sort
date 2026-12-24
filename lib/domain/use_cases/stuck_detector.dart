@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:math';
 
+import 'package:material_ui/material_ui.dart' show Color;
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
 
@@ -24,7 +25,8 @@ const int kStuckSearchLimit = 500;
 /// Moving a single-color tube as a whole into an empty tube only swaps tube
 /// positions, so it doesn't count as a move.
 ///
-/// A frozen tube takes no part until another tube is complete (#138).
+/// A frozen tube takes no part until another tube is complete (#138), a covered
+/// one until the colour on its cloth is (#139).
 bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   if (level.isComplete) return false;
   final tubes = level.tubes;
@@ -32,9 +34,9 @@ bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   // Fast path: no useful move at all.
   var hasMove = false;
   for (int from = 0; from < tubes.length && !hasMove; from++) {
-    if (level.isFrozen(from)) continue;
+    if (level.isLocked(from)) continue;
     for (int to = 0; to < tubes.length; to++) {
-      if (from != to && !level.isFrozen(to) && _isUsefulMove(tubes[from], tubes[to])) {
+      if (from != to && !level.isLocked(to) && _isUsefulMove(tubes[from], tubes[to])) {
         hasMove = true;
         break;
       }
@@ -42,7 +44,7 @@ bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   }
   if (!hasMove) return true;
 
-  return !_canReachCompletion(tubes, level.iceTubes, searchLimit);
+  return !_canReachCompletion(tubes, level.iceTubes, level.covers, searchLimit);
 }
 
 bool _isUsefulMove(Tube from, Tube to) {
@@ -56,21 +58,28 @@ bool _isUsefulMove(Tube from, Tube to) {
 /// Breadth-first search over reachable boards. Returns true when a completed
 /// board is found or the search is cut off by [limit] (unknown: assume
 /// solvable), false only when every reachable board was checked.
-bool _canReachCompletion(List<Tube> tubes, Set<int> iceTubes, int limit) {
+bool _canReachCompletion(
+    List<Tube> tubes, Set<int> iceTubes, Map<int, Color> covers, int limit) {
   final colorIds = <int, int>{};
   final start = [
     for (final t in tubes) [for (final c in t.colors) colorIds.putIfAbsent(c.toARGB32(), () => colorIds.length)],
   ];
   final capacities = [for (final t in tubes) t.capacity];
 
-  final visited = <String>{_key(start, capacities, iceTubes)};
+  // A colour not on the board gets an id no cell has: that cloth stays on.
+  final locks = (
+    ice: iceTubes,
+    covers: {for (final e in covers.entries) e.key: colorIds[e.value.toARGB32()] ?? -1},
+  );
+
+  final visited = <String>{_key(start, capacities, locks)};
   final queue = Queue<List<List<int>>>()..add(start);
 
   while (queue.isNotEmpty) {
     final state = queue.removeFirst();
-    for (final next in _nextStates(state, capacities, iceTubes)) {
+    for (final next in _nextStates(state, capacities, locks)) {
       if (_isComplete(next, capacities)) return true;
-      if (!visited.add(_key(next, capacities, iceTubes))) continue;
+      if (!visited.add(_key(next, capacities, locks))) continue;
       if (visited.length > limit) return true;
       queue.add(next);
     }
@@ -78,11 +87,11 @@ bool _canReachCompletion(List<Tube> tubes, Set<int> iceTubes, int limit) {
   return false;
 }
 
-Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacities, Set<int> iceTubes) sync* {
-  final frozen = _frozen(state, capacities, iceTubes);
+Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacities, _Locks locks) sync* {
+  final locked = _locked(state, capacities, locks);
   for (int from = 0; from < state.length; from++) {
     final src = state[from];
-    if (src.isEmpty || frozen.contains(from)) continue;
+    if (src.isEmpty || locked.contains(from)) continue;
     final color = src.last;
     var run = 0;
     for (int k = src.length - 1; k >= 0 && src[k] == color; k--) {
@@ -94,7 +103,7 @@ Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacitie
 
     var triedEmpty = false;
     for (int to = 0; to < state.length; to++) {
-      if (to == from || frozen.contains(to)) continue;
+      if (to == from || locked.contains(to)) continue;
       final dst = state[to];
       final space = capacities[to] - dst.length;
       if (space <= 0) continue;
@@ -126,19 +135,28 @@ bool _isComplete(List<List<int>> state, List<int> capacities) {
 bool _isTubeSolved(List<int> tube, int capacity) =>
     tube.length == capacity && tube.every((c) => c == tube.first);
 
-/// The [iceTubes] still frozen in [state].
-Set<int> _frozen(List<List<int>> state, List<int> capacities, Set<int> iceTubes) {
-  if (iceTubes.isEmpty) return const {};
-  for (int i = 0; i < state.length; i++) {
-    if (_isTubeSolved(state[i], capacities[i])) return const {};
-  }
-  return iceTubes;
+/// Tubes that started frozen, and tubes that started covered with the colour id
+/// on each cloth.
+typedef _Locks = ({Set<int> ice, Map<int, int> covers});
+
+/// The tubes still frozen or covered in [state].
+Set<int> _locked(List<List<int>> state, List<int> capacities, _Locks locks) {
+  if (locks.ice.isEmpty && locks.covers.isEmpty) return const {};
+  final solved = {
+    for (int i = 0; i < state.length; i++)
+      if (_isTubeSolved(state[i], capacities[i])) state[i].first,
+  };
+  return {
+    if (solved.isEmpty) ...locks.ice,
+    for (final e in locks.covers.entries)
+      if (!solved.contains(e.value)) e.key,
+  };
 }
 
 /// Tube order doesn't matter, so tubes are sorted to merge equivalent boards.
-/// A frozen tube is marked: it isn't interchangeable with one that can be used.
-String _key(List<List<int>> state, List<int> capacities, Set<int> iceTubes) {
-  final frozen = _frozen(state, capacities, iceTubes);
-  final parts = [for (int i = 0; i < state.length; i++) '${frozen.contains(i) ? '*' : ''}${capacities[i]}:${state[i].join(',')}']..sort();
+/// A locked tube is marked: it isn't interchangeable with one that can be used.
+String _key(List<List<int>> state, List<int> capacities, _Locks locks) {
+  final locked = _locked(state, capacities, locks);
+  final parts = [for (int i = 0; i < state.length; i++) '${locked.contains(i) ? '*' : ''}${capacities[i]}:${state[i].join(',')}']..sort();
   return parts.join('|');
 }
