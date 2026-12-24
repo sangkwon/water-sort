@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'ice_tubes.dart';
 import 'tube.dart';
 
 @immutable
@@ -11,12 +12,19 @@ class GameLevel {
     required this.tubes,
     this.totalMoves = 0,
     required this.optimalMoves,
+    this.iceTubes = const {},
   });
 
   final int levelNumber;
   final List<Tube> tubes;
   final int totalMoves;
   final int optimalMoves;
+
+  /// Tubes that started frozen (#138), whether or not they have melted.
+  final Set<int> iceTubes;
+
+  /// Whether tube [index] is frozen now: it can't be poured from or into.
+  bool isFrozen(int index) => IceTubes.isFrozen(index, tubes, iceTubes);
 
   int get colorCount =>
       tubes.expand((t) => t.colors).toSet().length;
@@ -49,12 +57,14 @@ class GameLevel {
     List<Tube>? tubes,
     int? totalMoves,
     int? optimalMoves,
+    Set<int>? iceTubes,
   }) {
     return GameLevel(
       levelNumber: levelNumber ?? this.levelNumber,
       tubes: tubes ?? this.tubes,
       totalMoves: totalMoves ?? this.totalMoves,
       optimalMoves: optimalMoves ?? this.optimalMoves,
+      iceTubes: iceTubes ?? this.iceTubes,
     );
   }
 }

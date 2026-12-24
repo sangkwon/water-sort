@@ -139,6 +139,12 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
 
         _tubes[i].tube = newTube;
         _tubes[i].setHiddenCount(_state.hiddenCountOf(i), animate: !levelChanged && !isUndo);
+        final pour = _state.lastPour;
+        _tubes[i].setFrozen(
+          level.isFrozen(i),
+          animate: !levelChanged && !isUndo,
+          meltAfter: pour != null && pour.toIndex < _tubes.length ? _tubes[pour.toIndex] : null,
+        );
         _tubes[i].isSelected = _state.selectedTubeIndex == i;
         _tubes[i].isSuperHardModeEnabled = _state.isSuperHardModeEnabled;
         _tubes[i].isInstantPouringEnabled = _state.isInstantPouringEnabled;
@@ -290,7 +296,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
           ..isPourTarget = _state.pourTargetIndices.contains(i)
-          ..setHiddenCount(_state.hiddenCountOf(i), animate: false);
+          ..setHiddenCount(_state.hiddenCountOf(i), animate: false)
+          ..setFrozen(level.isFrozen(i), animate: false);
         _tubes.add(comp);
         add(comp);
       }
@@ -620,6 +627,40 @@ class TubeComponent extends PositionComponent {
     }
   }
 
+  /// 1 while frozen (#138), 0 without ice; in between while melting.
+  double _ice = 0.0;
+  bool _frozen = false;
+
+  /// The tube whose completion melts the ice: melting starts once its pours
+  /// have landed.
+  TubeComponent? _meltAfter;
+  static const double _meltDuration = 0.7;
+
+  double get iceAmount => _ice;
+
+  void setFrozen(bool frozen, {required bool animate, TubeComponent? meltAfter}) {
+    if (frozen) {
+      _ice = 1.0;
+    } else if (!animate || isInstantPouringEnabled) {
+      _ice = 0.0;
+    } else if (_frozen) {
+      _meltAfter = meltAfter;
+    }
+    _frozen = frozen;
+  }
+
+  void _updateIce(double dt) {
+    if (_frozen || _ice <= 0.0) return;
+    // The rules let the tube be used as soon as the pour is committed, so don't
+    // keep the ice on a tube that is already in use.
+    final inUse = isSelected || outgoingPours.isNotEmpty || incomingPours.isNotEmpty;
+    if (isInstantPouringEnabled) {
+      _ice = 0.0;
+    } else if (inUse || (_meltAfter?.incomingPours.isEmpty ?? true)) {
+      _ice = math.max(0.0, _ice - dt / (inUse ? _meltDuration / 3 : _meltDuration));
+    }
+  }
+
   bool _wasSelected = false;
 
   /// 0..1 progress of the "closed lid" shown on a completed tube.
@@ -661,6 +702,7 @@ class TubeComponent extends PositionComponent {
     super.update(clampedDt);
     time += clampedDt;
     _updateReveal(clampedDt);
+    _updateIce(clampedDt);
 
     if (_showsCap) {
       _capProgress = isInstantPouringEnabled ? 1.0 : math.min(1.0, _capProgress + clampedDt / 0.35);
@@ -801,6 +843,132 @@ class TubeComponent extends PositionComponent {
     } else {
       _renderRim3d(canvas);
     }
+    if (_ice > 0) _renderIce(canvas);
+  }
+
+  static const Color _iceLight = Color(0xFFF2FBFF);
+  static const Color _iceMid = Color(0xFFB5E1F5);
+  static const Color _iceEdge = Color(0xFF6FB6DA);
+
+  /// Block of ice around a frozen tube (#138). Clear enough to read the colours
+  /// through, with a thick frost lid closing the mouth. Melting sinks and fades it.
+  void _renderIce(Canvas canvas) {
+    final double w = size.x;
+    final double h = size.y;
+    final double alpha = Curves.easeOut.transform(_ice);
+    final double sunk = (1.0 - _ice) * h * 0.35;
+    Color a(Color c, double opacity) => c.withValues(alpha: opacity * alpha);
+
+    const double side = 4.0;
+    const double lidTop = -11.0;
+    final Rect block = Rect.fromLTRB(-side, lidTop + sunk, w + side, h + 2.0);
+    final RRect body = RRect.fromRectAndCorners(
+      block,
+      topLeft: const Radius.circular(9),
+      topRight: const Radius.circular(9),
+      bottomLeft: Radius.circular(w * 0.3),
+      bottomRight: Radius.circular(w * 0.3),
+    );
+
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          block.topLeft,
+          block.bottomRight,
+          [a(_iceLight, 0.55), a(_iceMid, 0.38), a(_iceLight, 0.30), a(_iceMid, 0.55)],
+          const [0.0, 0.35, 0.6, 1.0],
+        ),
+    );
+
+    canvas.save();
+    canvas.clipRRect(body);
+
+    // Slanted glints through the block.
+    final Paint glint = Paint()..color = a(Colors.white, 0.28);
+    for (final (double y, double t) in [(0.30, 0.10), (0.47, 0.04), (0.78, 0.08)]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(-side, h * y + w * 0.5)
+          ..lineTo(w + side, h * y - w * 0.5)
+          ..lineTo(w + side, h * (y + t) - w * 0.5)
+          ..lineTo(-side, h * (y + t) + w * 0.5)
+          ..close(),
+        glint,
+      );
+    }
+
+    // Cracks, along the edges so they don't cover the colour icons.
+    final Path cracks = Path()
+      ..moveTo(-side, h * 0.40)
+      ..lineTo(w * 0.14, h * 0.45)
+      ..lineTo(w * 0.09, h * 0.52)
+      ..lineTo(w * 0.24, h * 0.57)
+      ..moveTo(w * 0.14, h * 0.45)
+      ..lineTo(w * 0.27, h * 0.42)
+      ..moveTo(w + side, h * 0.66)
+      ..lineTo(w * 0.86, h * 0.70)
+      ..lineTo(w * 0.92, h * 0.77)
+      ..lineTo(w * 0.77, h * 0.82)
+      ..moveTo(w * 0.86, h * 0.70)
+      ..lineTo(w * 0.74, h * 0.67);
+    canvas.drawPath(
+      cracks,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.3
+        ..strokeJoin = StrokeJoin.round
+        ..color = a(Colors.white, 0.95),
+    );
+    canvas.restore();
+
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..color = a(_iceEdge, 0.95),
+    );
+
+    // Frost lid with icicles hanging over the mouth.
+    final double lidBottom = 6.0 + sunk;
+    final double left = -side - 1.0;
+    final double span = w + (side + 1.0) * 2;
+    final Path lid = Path()
+      ..moveTo(left, lidBottom)
+      ..lineTo(left, block.top + 6)
+      ..quadraticBezierTo(left, block.top - 2, left + 8, block.top - 2)
+      ..lineTo(left + span - 8, block.top - 2)
+      ..quadraticBezierTo(left + span, block.top - 2, left + span, block.top + 6)
+      ..lineTo(left + span, lidBottom);
+    const drops = [0.55, 0.30, 0.75, 0.25, 0.60];
+    final double step = span / drops.length;
+    final double longest = math.min(h * 0.13, 18.0);
+    for (int i = 0; i < drops.length; i++) {
+      final double x = left + span - i * step;
+      lid
+        ..quadraticBezierTo(x - step * 0.3, lidBottom + 2, x - step * 0.5, lidBottom + longest * drops[i])
+        ..quadraticBezierTo(x - step * 0.7, lidBottom + 2, x - step, lidBottom);
+    }
+    lid.close();
+    canvas.drawPath(
+      lid,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, block.top),
+          Offset(0, lidBottom + longest),
+          [a(Colors.white, 1.0), a(_iceLight, 0.96), a(_iceMid, 0.92)],
+          const [0.0, 0.5, 1.0],
+        ),
+    );
+    canvas.drawPath(
+      lid,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeJoin = StrokeJoin.round
+        ..color = a(_iceEdge, 0.9),
+    );
   }
 
   void _renderLiquid(Canvas canvas) {
@@ -1229,7 +1397,7 @@ class TubeComponent extends PositionComponent {
   }
 
   void _renderBubbles(Canvas canvas) {
-    if (tube.colors.isEmpty || isInstantPouringEnabled) return;
+    if (tube.colors.isEmpty || isInstantPouringEnabled || _frozen) return;
 
     final paint = Paint()
       ..color = Colors.white.withValues(alpha: 0.35)

@@ -23,6 +23,8 @@ const int kStuckSearchLimit = 500;
 ///
 /// Moving a single-color tube as a whole into an empty tube only swaps tube
 /// positions, so it doesn't count as a move.
+///
+/// A frozen tube takes no part until another tube is complete (#138).
 bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   if (level.isComplete) return false;
   final tubes = level.tubes;
@@ -30,8 +32,9 @@ bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   // Fast path: no useful move at all.
   var hasMove = false;
   for (int from = 0; from < tubes.length && !hasMove; from++) {
+    if (level.isFrozen(from)) continue;
     for (int to = 0; to < tubes.length; to++) {
-      if (from != to && _isUsefulMove(tubes[from], tubes[to])) {
+      if (from != to && !level.isFrozen(to) && _isUsefulMove(tubes[from], tubes[to])) {
         hasMove = true;
         break;
       }
@@ -39,7 +42,7 @@ bool isLevelStuck(GameLevel level, {int searchLimit = kStuckSearchLimit}) {
   }
   if (!hasMove) return true;
 
-  return !_canReachCompletion(tubes, searchLimit);
+  return !_canReachCompletion(tubes, level.iceTubes, searchLimit);
 }
 
 bool _isUsefulMove(Tube from, Tube to) {
@@ -53,21 +56,21 @@ bool _isUsefulMove(Tube from, Tube to) {
 /// Breadth-first search over reachable boards. Returns true when a completed
 /// board is found or the search is cut off by [limit] (unknown: assume
 /// solvable), false only when every reachable board was checked.
-bool _canReachCompletion(List<Tube> tubes, int limit) {
+bool _canReachCompletion(List<Tube> tubes, Set<int> iceTubes, int limit) {
   final colorIds = <int, int>{};
   final start = [
     for (final t in tubes) [for (final c in t.colors) colorIds.putIfAbsent(c.toARGB32(), () => colorIds.length)],
   ];
   final capacities = [for (final t in tubes) t.capacity];
 
-  final visited = <String>{_key(start, capacities)};
+  final visited = <String>{_key(start, capacities, iceTubes)};
   final queue = Queue<List<List<int>>>()..add(start);
 
   while (queue.isNotEmpty) {
     final state = queue.removeFirst();
-    for (final next in _nextStates(state, capacities)) {
+    for (final next in _nextStates(state, capacities, iceTubes)) {
       if (_isComplete(next, capacities)) return true;
-      if (!visited.add(_key(next, capacities))) continue;
+      if (!visited.add(_key(next, capacities, iceTubes))) continue;
       if (visited.length > limit) return true;
       queue.add(next);
     }
@@ -75,10 +78,11 @@ bool _canReachCompletion(List<Tube> tubes, int limit) {
   return false;
 }
 
-Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacities) sync* {
+Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacities, Set<int> iceTubes) sync* {
+  final frozen = _frozen(state, capacities, iceTubes);
   for (int from = 0; from < state.length; from++) {
     final src = state[from];
-    if (src.isEmpty) continue;
+    if (src.isEmpty || frozen.contains(from)) continue;
     final color = src.last;
     var run = 0;
     for (int k = src.length - 1; k >= 0 && src[k] == color; k--) {
@@ -90,7 +94,7 @@ Iterable<List<List<int>>> _nextStates(List<List<int>> state, List<int> capacitie
 
     var triedEmpty = false;
     for (int to = 0; to < state.length; to++) {
-      if (to == from) continue;
+      if (to == from || frozen.contains(to)) continue;
       final dst = state[to];
       final space = capacities[to] - dst.length;
       if (space <= 0) continue;
@@ -114,16 +118,27 @@ bool _isComplete(List<List<int>> state, List<int> capacities) {
   for (int i = 0; i < state.length; i++) {
     final t = state[i];
     if (t.isEmpty) continue;
-    if (t.length != capacities[i]) return false;
-    for (final c in t) {
-      if (c != t.first) return false;
-    }
+    if (!_isTubeSolved(t, capacities[i])) return false;
   }
   return true;
 }
 
+bool _isTubeSolved(List<int> tube, int capacity) =>
+    tube.length == capacity && tube.every((c) => c == tube.first);
+
+/// The [iceTubes] still frozen in [state].
+Set<int> _frozen(List<List<int>> state, List<int> capacities, Set<int> iceTubes) {
+  if (iceTubes.isEmpty) return const {};
+  for (int i = 0; i < state.length; i++) {
+    if (_isTubeSolved(state[i], capacities[i])) return const {};
+  }
+  return iceTubes;
+}
+
 /// Tube order doesn't matter, so tubes are sorted to merge equivalent boards.
-String _key(List<List<int>> state, List<int> capacities) {
-  final parts = [for (int i = 0; i < state.length; i++) '${capacities[i]}:${state[i].join(',')}']..sort();
+/// A frozen tube is marked: it isn't interchangeable with one that can be used.
+String _key(List<List<int>> state, List<int> capacities, Set<int> iceTubes) {
+  final frozen = _frozen(state, capacities, iceTubes);
+  final parts = [for (int i = 0; i < state.length; i++) '${frozen.contains(i) ? '*' : ''}${capacities[i]}:${state[i].join(',')}']..sort();
   return parts.join('|');
 }

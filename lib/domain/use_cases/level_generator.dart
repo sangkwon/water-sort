@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:watersort/domain/models/game_level.dart';
+import 'package:watersort/domain/models/ice_tubes.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 
@@ -32,18 +33,20 @@ class LevelGenerator {
 
     final colors = _pickColors(colorCount, random);
 
-    final tubes = _generatePuzzle(
+    final (tubes, iceTubes) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
       colors: colors,
       random: random,
       levelNumber: levelNumber,
+      iceCount: IceTubes.countFor(levelNumber),
     );
 
     return GameLevel(
       levelNumber: levelNumber,
       tubes: tubes,
+      iceTubes: iceTubes,
       optimalMoves: _getPredefinedOptimalMoves(colorCount, capacity, levelNumber),
     );
   }
@@ -66,13 +69,14 @@ class LevelGenerator {
 
     final colors = _pickColors(colorCount, random);
 
-    final tubes = _generatePuzzle(
+    final (tubes, _) = _generatePuzzle(
       colorCount: colorCount,
       tubeCount: tubeCount,
       capacity: capacity,
       colors: colors,
       random: random,
       levelNumber: -1,
+      iceCount: 0,
     );
 
     return GameLevel(
@@ -110,13 +114,15 @@ class LevelGenerator {
     return indices.take(count).map((i) => AppColors.waterColors[i]).toList();
   }
 
-  List<Tube> _generatePuzzle({
+  /// The dealt tubes and which of them start frozen ([iceCount], #138).
+  (List<Tube>, Set<int>) _generatePuzzle({
     required int colorCount,
     required int tubeCount,
     required int capacity,
     required List<Color> colors,
     required Random random,
     required int levelNumber,
+    required int iceCount,
   }) {
     while (true) {
       final List<List<Color>> chunks = [];
@@ -163,10 +169,27 @@ class LevelGenerator {
           .map((cList) => Tube(colors: cList, capacity: capacity))
           .toList();
 
+      // An ice level keeps the deal it would have without ice, unless no
+      // choice of frozen tubes leaves that deal solvable.
       if (_isSolvable(candidateTubes)) {
-        return candidateTubes;
+        if (iceCount == 0) return (candidateTubes, const {});
+        final iceTubes = _pickIceTubes(candidateTubes, colorCount, iceCount, random);
+        if (iceTubes != null) return (candidateTubes, iceTubes);
       }
     }
+  }
+
+  /// Picks [count] of the [filled] first tubes to freeze so that [tubes] can
+  /// still be solved, or null when none of the picks tried works.
+  Set<int>? _pickIceTubes(List<Tube> tubes, int filled, int count, Random random) {
+    // A tube dealt complete would melt the ice before the first move.
+    if (tubes.any((t) => t.isSolved)) return null;
+    final order = List.generate(filled, (i) => i)..shuffle(random);
+    for (int start = 0; start < filled; start++) {
+      final pick = {for (int k = 0; k < count; k++) order[(start + k) % filled]};
+      if (_isSolvable(tubes, iceTubes: pick)) return pick;
+    }
+    return null;
   }
 
   /// Whether a depth-first search finishes [initialTubes] within 5000 boards.
@@ -175,7 +198,9 @@ class LevelGenerator {
   /// not change: that would change existing levels. It runs on the UI thread,
   /// many times for a late level, so it works on one byte buffer instead of
   /// copying tubes (issue #134).
-  bool _isSolvable(List<Tube> initialTubes) {
+  ///
+  /// [iceTubes] stay out of play until another tube is complete (#138).
+  bool _isSolvable(List<Tube> initialTubes, {Set<int> iceTubes = const {}}) {
     final tubeCount = initialTubes.length;
     final capacity = initialTubes.first.capacity;
     final colorIds = <Color, int>{};
@@ -218,19 +243,27 @@ class LevelGenerator {
       return true;
     }
 
+    bool hasCompleteTube() {
+      for (int i = 0; i < tubeCount; i++) {
+        if (sizes[i] == capacity && topRun(i) == capacity) return true;
+      }
+      return false;
+    }
+
     bool dfs() {
       if (visited.length > 5000) return false;
       if (!visited.add(String.fromCharCodes(cells))) return false;
       if (isComplete()) return true;
+      final frozen = iceTubes.isEmpty || hasCompleteTube() ? const <int>{} : iceTubes;
 
       for (int from = 0; from < tubeCount; from++) {
-        if (sizes[from] == 0) continue;
+        if (sizes[from] == 0 || frozen.contains(from)) continue;
         final color = cells[from * capacity + sizes[from] - 1];
         final run = topRun(from);
         final isSingleColor = run == sizes[from];
 
         for (int to = 0; to < tubeCount; to++) {
-          if (from == to) continue;
+          if (from == to || frozen.contains(to)) continue;
           final toSize = sizes[to];
           if (toSize == capacity) continue;
           if (toSize == 0) {
