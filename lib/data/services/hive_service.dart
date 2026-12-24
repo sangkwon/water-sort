@@ -227,11 +227,14 @@ class HiveService {
   bool isRandomIceEnabled() => _randomOption('ice');
   Future<void> setRandomIceEnabled(bool enabled) => _setRandomOption('ice', enabled);
 
+  bool isRandomCoverEnabled() => _randomOption('cover');
+  Future<void> setRandomCoverEnabled(bool enabled) => _setRandomOption('cover', enabled);
+
   bool isRandomHiddenWaterEnabled() => _randomOption('hidden_water');
   Future<void> setRandomHiddenWaterEnabled(bool enabled) =>
       _setRandomOption('hidden_water', enabled);
 
-  /// Special rules of random puzzles (#143), off until switched on.
+  /// Special rules of random puzzles (#143, #146), off until switched on.
   bool _randomOption(String name) =>
       _settingsBox.get('${_getActiveProfileIdSync()}_random_$name') == true;
 
@@ -424,6 +427,7 @@ class HiveService {
           'random_difficulty': _settingsBox.get('${profile.id}_random_difficulty'),
           'random_capacity': _settingsBox.get('${profile.id}_random_capacity'),
           'random_ice': _settingsBox.get('${profile.id}_random_ice'),
+          'random_cover': _settingsBox.get('${profile.id}_random_cover'),
           'random_hidden_water': _settingsBox.get('${profile.id}_random_hidden_water'),
         },
       });

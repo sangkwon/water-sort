@@ -49,6 +49,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'One tube starts frozen. Complete another tube to melt it.';
 
   @override
+  String get randomCover => 'Covered tube';
+
+  @override
+  String get randomCoverDesc =>
+      'One tube starts under a cloth. Complete the color on the cloth to take it off.';
+
+  @override
   String get randomHiddenWater => 'Hidden colors';
 
   @override

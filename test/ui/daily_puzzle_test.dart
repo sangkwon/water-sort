@@ -38,7 +38,7 @@ class _EasyGenerator extends LevelGenerator {
   GameLevel generate(int levelNumber) => easyLevel.copyWith(levelNumber: levelNumber);
 
   @override
-  GameLevel generateRandom({required int colorCount, required int seed, int capacity = 4, int iceCount = 0}) {
+  GameLevel generateRandom({required int colorCount, required int seed, int capacity = 4, int iceCount = 0, bool covered = false}) {
     lastSeed = seed;
     return easyLevel;
   }

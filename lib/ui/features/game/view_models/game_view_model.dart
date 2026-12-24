@@ -90,6 +90,7 @@ class GameViewModelState {
     this.randomColorCount,
     this.randomCapacity,
     this.randomIce = false,
+    this.randomCover = false,
     this.randomHiddenWater = false,
     this.dailyDate,
     this.dailyResult,
@@ -159,8 +160,9 @@ class GameViewModelState {
   final int? randomColorCount;
   final int? randomCapacity;
 
-  /// Special rules this random puzzle was started with (#143).
+  /// Special rules this random puzzle was started with (#143, #146).
   final bool randomIce;
+  final bool randomCover;
   final bool randomHiddenWater;
 
   /// YYYYMMDD of the daily puzzle being played (#76); null in other modes.
@@ -262,6 +264,7 @@ class GameViewModelState {
       randomColorCount: randomColorCount ?? this.randomColorCount,
       randomCapacity: randomCapacity ?? this.randomCapacity,
       randomIce: randomIce,
+      randomCover: randomCover,
       randomHiddenWater: randomHiddenWater,
       dailyDate: dailyDate ?? this.dailyDate,
       dailyResult: dailyResult != null ? dailyResult() : this.dailyResult,
@@ -491,6 +494,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     int? capacity,
     int? seed,
     bool ice = false,
+    bool cover = false,
     bool hiddenWater = false,
     List<int>? seenHidden,
   }) async {
@@ -500,6 +504,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       capacity: capacity,
       seed: seed,
       ice: ice,
+      cover: cover,
       hiddenWater: hiddenWater,
       seenHidden: seenHidden,
     );
@@ -512,6 +517,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     int? capacity,
     int? seed,
     required bool ice,
+    required bool cover,
     required bool hiddenWater,
     List<int>? seenHidden,
   }) async {
@@ -532,6 +538,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       randomColorCount: colorCount,
       randomCapacity: capacity,
       randomIce: ice,
+      randomCover: cover,
       randomHiddenWater: hiddenWater,
       isSuperHardModeEnabled: isSuperHard,
       isInstantPouringEnabled: isInstantPouring,
@@ -554,6 +561,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           savedColorCount == colorCount &&
           savedCapacity == capacity &&
           (savedMap['randomIce'] == true) == ice &&
+          (savedMap['randomCover'] == true) == cover &&
           (savedMap['randomHiddenWater'] == true) == hiddenWater &&
           (seed == null || savedMap['randomSeed'] == seed)) {
         final savedTubes = (savedMap['tubes'] as List).map((t) {
@@ -584,6 +592,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           tubes: savedTubes,
           optimalMoves: savedMap['optimalMoves'] as int? ?? 10,
           iceTubes: IceTubes.fromSaved(savedMap['iceTubes'], savedTubes),
+          covers: CoveredTubes.fromSaved(savedMap['covers'], savedTubes),
         );
 
         state = GameViewModelState(
@@ -597,6 +606,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           randomColorCount: savedColorCount,
           randomCapacity: savedCapacity,
           randomIce: ice,
+          randomCover: cover,
           randomHiddenWater: hiddenWater,
           moveCount: savedMap['moveCount'] as int,
           hintsUsed: savedMap['hintsUsed'] as int? ?? 0,
@@ -649,14 +659,20 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         }
       }
 
+      if (ice && cover) {
+        finalColorCount = max(finalColorCount, LevelGenerator.minColorsForIceAndCover);
+      }
+
       final level = _levelGenerator.generateRandom(
         colorCount: finalColorCount,
         seed: levelSeed,
         capacity: finalCapacity,
         iceCount: ice ? 1 : 0,
+        covered: cover,
       );
-      final freshHidden =
-          hiddenWater ? HiddenWater.initialRandom(finalColorCount, level.tubes) : const <int>[];
+      final freshHidden = hiddenWater
+          ? HiddenWater.initialRandom(finalColorCount, level.tubes, covered: level.covers.keys)
+          : const <int>[];
       final hidden = _keepSeen(freshHidden, seenHidden);
 
       state = state.copyWith(
@@ -763,6 +779,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     return state.isRandomMode
         ? saved['randomSeed'] != state.randomSeed ||
             (saved['randomIce'] == true) != state.randomIce ||
+            (saved['randomCover'] == true) != state.randomCover ||
             (saved['randomHiddenWater'] == true) != state.randomHiddenWater
         : saved['levelNumber'] != level.levelNumber;
   }
@@ -979,6 +996,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
             capacity: state.randomCapacity,
             seed: state.randomSeed,
             ice: state.randomIce,
+            cover: state.randomCover,
             hiddenWater: state.randomHiddenWater,
             seenHidden: state.hiddenCounts,
           );
@@ -1075,6 +1093,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       'randomColorCount': state.randomColorCount,
       'randomCapacity': state.randomCapacity,
       if (state.randomIce) 'randomIce': true,
+      if (state.randomCover) 'randomCover': true,
       if (state.randomHiddenWater) 'randomHiddenWater': true,
       if (state.isDailyMode) 'dailyDate': state.dailyDate,
       'moveCount': state.moveCount,

@@ -161,6 +161,8 @@ class ProgressRepository {
   Future<void> setRandomCapacity(int c) => _hiveService.setRandomCapacity(c);
   bool isRandomIceEnabled() => _hiveService.isRandomIceEnabled();
   Future<void> setRandomIceEnabled(bool enabled) => _hiveService.setRandomIceEnabled(enabled);
+  bool isRandomCoverEnabled() => _hiveService.isRandomCoverEnabled();
+  Future<void> setRandomCoverEnabled(bool enabled) => _hiveService.setRandomCoverEnabled(enabled);
   bool isRandomHiddenWaterEnabled() => _hiveService.isRandomHiddenWaterEnabled();
   Future<void> setRandomHiddenWaterEnabled(bool enabled) =>
       _hiveService.setRandomHiddenWaterEnabled(enabled);

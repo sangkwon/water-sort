@@ -12,6 +12,8 @@
   "randomSpecialRules": "Sonderregeln",
   "randomIce": "Eisglas",
   "randomIceDesc": "Ein Glas ist anfangs eingefroren. Es taut auf, sobald ein anderes fertig ist.",
+  "randomCover": "Verhülltes Glas",
+  "randomCoverDesc": "Ein Glas ist anfangs verhüllt. Mach die Farbe auf dem Tuch fertig, um es aufzudecken.",
   "randomHiddenWater": "Verdeckte Farben",
   "randomHiddenWaterDesc": "Die unteren Farben zeigen ?, bis sie oben liegen.",
   "startShort": "Start",
