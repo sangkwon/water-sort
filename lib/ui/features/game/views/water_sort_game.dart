@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/ui/features/game/views/sprite_cache.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/long_tube.dart';
 import 'package:watersort/domain/models/tube.dart';
@@ -20,6 +21,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         _lastSeenPour = initialState.lastPour;
 
   GameViewModelState _state;
+  final SpriteCache _sprites = SpriteCache();
   final Function(int) onTubeTap;
 
   static final Path _unitStarPath = _buildUnitStarPath();
@@ -248,6 +250,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     _pourPool?.dispose();
     _tubeCompletePool?.dispose();
     _errorPool?.dispose();
+    _sprites.clear();
     super.onRemove();
   }
 
@@ -304,6 +307,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
           index: i,
           tube: level.tubes[i],
           isSelected: _state.selectedTubeIndex == i,
+          sprites: _sprites,
         )
           ..isSuperHardModeEnabled = _state.isSuperHardModeEnabled
           ..isInstantPouringEnabled = _state.isInstantPouringEnabled
@@ -457,10 +461,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   void update(double dt) {
     final double safeDt = dt.clamp(0.0, 0.033);
     super.update(safeDt);
-    final double? layerScale = _zoom == 1.0 ? _layerScale : null;
-    for (final tube in _tubes) {
-      tube.layerScale = layerScale;
-    }
 
     for (int i = 0; i < _activePours.length;) {
       final pour = _activePours[i];
@@ -496,13 +496,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
         r.radius = 5.0 + (r.maxRadius - 5.0) * (r.life / r.maxLife).clamp(0.0, 1.0);
       }
     }
-  }
-
-  /// Physical pixels per logical one for [TubeComponent.layerScale]. At least 2,
-  /// so layers that fall between two pixels stay sharp on a 1x screen.
-  double get _layerScale {
-    final views = ui.PlatformDispatcher.instance.views;
-    return views.isEmpty ? 2.0 : math.max(2.0, views.first.devicePixelRatio);
   }
 
   /// Wooden shelf under each row of tubes.
@@ -581,8 +574,18 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
+  /// Image pixels per logical pixel. Zooming goes in steps, so a pinch does not
+  /// repaint every image on every frame.
+  double get _spriteScale {
+    final context = buildContext;
+    final double pixelRatio =
+        context == null ? 1.0 : MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    return pixelRatio * (_zoom * 2).ceil() / 2;
+  }
+
   @override
   void render(Canvas canvas) {
+    _sprites.beginFrame(_spriteScale);
     canvas.save();
     if (_zoom != 1.0 || _pan.x != 0 || _pan.y != 0) {
       final center = size / 2;
@@ -640,8 +643,11 @@ class TubeComponent extends PositionComponent {
     required this.index,
     required this.tube,
     required this.isSelected,
-  });
+    required this.sprites,
+    int? bubbleSeed,
+  }) : bubbleSeed = bubbleSeed ?? math.Random().nextInt(1000000);
 
+  final SpriteCache sprites;
   final int index;
   Tube tube;
   bool isSelected;
@@ -674,7 +680,7 @@ class TubeComponent extends PositionComponent {
 
   Vector2 originalPosition = Vector2.zero();
   double time = 0.0;
-  final int bubbleSeed = math.Random().nextInt(1000000);
+  final int bubbleSeed;
 
   /// Pours (already committed to [tube]) whose animation is still playing.
   final List<ActivePourAnimation> outgoingPours = [];
@@ -912,218 +918,167 @@ class TubeComponent extends PositionComponent {
     return AppColors.getIconForColor(color);
   }
 
-  /// Pixels per logical pixel for the cached layers, null to draw without them
-  /// (while the board is zoomed). Set by the game.
-  double? layerScale;
-
-  // A tube at rest looks the same in every frame except for its bubbles, so
-  // what lies behind and in front of them is kept as two images (#151). Drawing
-  // every tube from scratch takes too long per frame in a phone browser.
-  ui.Image? _backLayer;
-  ui.Image? _frontLayer;
-  Object? _layerKey;
-  // Room for what reaches out of the tube: the cork and ice above it, the
-  // shadow on the shelf and the cloth around it. Kept tight, as every pixel of
-  // a layer costs time.
-  static const double _layerTop = 26.0;
-  static const double _layerBottom = 12.0;
-  double get _layerSide => 9.0 + size.x * 0.08;
-
-  /// Top left corner of the layers, relative to the tube. On a whole physical
-  /// pixel of the board, so that drawing them blurs nothing.
-  Offset _layerOrigin(double scale) => Offset(
-        ((position.x - _layerSide) * scale).floor() / scale - position.x,
-        ((position.y - _layerTop) * scale).floor() / scale - position.y,
-      );
-  static final Paint _layerPaint = Paint()..filterQuality = FilterQuality.low;
-
-  bool get _isAtRest =>
-      !isSelected &&
-      _shakeTime <= 0 &&
-      incomingPours.isEmpty &&
-      outgoingPours.isEmpty &&
-      _revealProgress >= 1.0 &&
-      (_ice <= 0.0 || _ice >= 1.0) &&
-      (_cover <= 0.0 || _cover >= 1.0) &&
-      (_capProgress <= 0.0 || _capProgress >= 1.0) &&
-      position == originalPosition &&
-      sloshDisplacement.abs() < 0.15 &&
-      sloshVelocity.abs() < 1.5;
-
-  Object _currentLayerKey(double scale) => (
-        scale,
-        size.x,
-        size.y,
-        position.x,
-        position.y,
-        rowPitch,
-        tube,
-        isSuperHardModeEnabled,
-        isPourTarget,
-        onlyColor,
-        (_hiddenCount, _ice, _cover, _coverColor, _capProgress),
-      );
-
-  ui.Image _recordLayer(double scale, void Function(Canvas) draw) {
-    final Offset origin = _layerOrigin(scale);
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)
-      ..scale(scale)
-      ..translate(-origin.dx, -origin.dy);
-    draw(canvas);
-    final picture = recorder.endRecording();
-    final image = picture.toImageSync(
-      ((size.x + _layerSide - origin.dx) * scale).ceil(),
-      ((size.y + _layerBottom - origin.dy) * scale).ceil(),
-    );
-    picture.dispose();
-    return image;
-  }
-
-  void _drawLayer(Canvas canvas, ui.Image image, double scale) {
-    final double w = image.width.toDouble();
-    final double h = image.height.toDouble();
-    canvas.drawImageRect(
-      image,
-      Rect.fromLTWH(0, 0, w, h),
-      _layerOrigin(scale) & Size(w / scale, h / scale),
-      _layerPaint,
-    );
-  }
-
-  void _disposeLayers() {
-    _backLayer?.dispose();
-    _frontLayer?.dispose();
-    _backLayer = null;
-    _frontLayer = null;
-    _layerKey = null;
-  }
-
-  @override
-  void onRemove() {
-    _disposeLayers();
-    super.onRemove();
-  }
-
   @override
   void render(Canvas canvas) {
-    final double? scale = layerScale;
-    if (scale == null || !_isAtRest) {
-      _renderBack(canvas);
-      _renderFront(canvas);
-      return;
-    }
-    final Object key = _currentLayerKey(scale);
-    if (key != _layerKey) {
-      _disposeLayers();
-      // Drawn as it settles: without the last trace of the slosh.
-      sloshDisplacement = 0.0;
-      sloshVelocity = 0.0;
-      _backLayer = _recordLayer(scale, (c) => _renderBack(c, bubbles: false));
-      if (_cover < 1.0) _frontLayer = _recordLayer(scale, _renderFront);
-      _layerKey = key;
-    }
-    _drawLayer(canvas, _backLayer!, scale);
-    if (_frontLayer == null) return;
-    canvas.save();
-    canvas.clipRRect(_innerRRect);
-    _renderBubbles(canvas);
-    canvas.restore();
-    _drawLayer(canvas, _frontLayer!, scale);
-  }
-
-  static const double _topRadius = 6.0;
-  // Liquid sits inside the glass wall, so the wall thickness shows.
-  static const double _innerInset = 3.6;
-
-  RRect get _outerRRect => RRect.fromRectAndCorners(
-        Rect.fromLTWH(0, 0, size.x, size.y),
-        bottomLeft: Radius.circular(size.x / 2),
-        bottomRight: Radius.circular(size.x / 2),
-        topLeft: const Radius.circular(_topRadius),
-        topRight: const Radius.circular(_topRadius),
-      );
-
-  RRect get _innerRRect => RRect.fromRectAndCorners(
-        Rect.fromLTWH(_innerInset, _innerInset, size.x - _innerInset * 2, size.y - _innerInset * 2),
-        bottomLeft: Radius.circular(size.x / 2 - _innerInset),
-        bottomRight: Radius.circular(size.x / 2 - _innerInset),
-        topLeft: const Radius.circular(_topRadius - _innerInset),
-        topRight: const Radius.circular(_topRadius - _innerInset),
-      );
-
-  /// Everything up to the bubbles.
-  void _renderBack(Canvas canvas, {bool bubbles = true}) {
+    final double bottomRadius = size.x / 2;
+    const double topRadius = 6.0;
     // The tube is drawn as a 3D glass cylinder (#53).
-    _renderShelfShadow(canvas);
+    // Liquid sits inside the glass wall, so the wall thickness shows.
+    const double innerInset = 3.6;
+
+    final double w = size.x;
+    final double h = size.y;
+    // Room for what sticks out of the tube: rim, cork, glow, ice and cloth.
+    final Rect around = Rect.fromLTRB(-20, -24, w + 20, h + 20);
+    final (double, double, double) shape = (w, h, rowPitch);
+
+    // Stays on the shelf when the tube lifts.
+    canvas.save();
+    canvas.translate(originalPosition.x - position.x, originalPosition.y - position.y);
+    sprites.draw(
+      canvas,
+      ('shadow', shape),
+      Rect.fromLTRB(-w * 0.075 - 10, h - 15, w * 1.075 + 10, h + 13),
+      _renderShelfShadow,
+    );
+    canvas.restore();
     // Nothing of the tube shows under the cloth, so don't draw it at all.
     if (_cover >= 1.0) {
-      _renderCover(canvas);
+      sprites.draw(canvas, ('cover', shape, _coverColor), around, _renderCover);
       return;
     }
 
-    // Glass cylinder: edges darker than the middle.
-    _tubeBgPaint.shader = ui.Gradient.linear(
-      Offset.zero,
-      Offset(size.x, 0),
-      const [Color(0x99E9DCC8), Color(0x66FFFFFF), Color(0x80FFFFFF), Color(0xA0E2D2BA)],
-      const [0.0, 0.3, 0.7, 1.0],
+    final RRect outerRRect = RRect.fromRectAndCorners(
+      Rect.fromLTWH(0, 0, w, h),
+      bottomLeft: Radius.circular(bottomRadius),
+      bottomRight: Radius.circular(bottomRadius),
+      topLeft: const Radius.circular(topRadius),
+      topRight: const Radius.circular(topRadius),
     );
-    canvas.drawRRect(_outerRRect, _tubeBgPaint);
+    sprites.draw(canvas, ('back', shape), around, (c) {
+      // Glass cylinder: edges darker than the middle.
+      _tubeBgPaint.shader = ui.Gradient.linear(
+        Offset.zero,
+        Offset(w, 0),
+        const [Color(0x99E9DCC8), Color(0x66FFFFFF), Color(0x80FFFFFF), Color(0xA0E2D2BA)],
+        const [0.0, 0.3, 0.7, 1.0],
+      );
+      c.drawRRect(outerRRect, _tubeBgPaint);
+    });
 
-    canvas.save();
-    canvas.clipRRect(_innerRRect);
-
-    _renderLiquid(canvas);
-    _renderIcons(canvas);
-    if (bubbles) _renderBubbles(canvas);
-
-    canvas.restore();
-  }
-
-  /// Everything over the bubbles.
-  void _renderFront(Canvas canvas) {
-    // Nothing of the tube shows under the cloth: [_renderBack] drew it.
-    if (_cover >= 1.0) return;
-
-    const double borderWidth = 2.4;
-    final RRect outerRRect = _outerRRect;
-    _renderGlass3d(canvas, outerRRect, _innerRRect);
-
-    final glowBorderWidth = isSelected ? 2.8 : borderWidth;
-    const Color idleBorder = _cafeGlassBorder;
-    if (isSelected) {
-      _borderPaint
-        ..color = _cafeSelected
-        ..strokeWidth = 3.0;
-    } else if (_capProgress > 0) {
-      // Completed tube: tint the outline with its color.
-      _borderPaint
-        ..color = Color.lerp(idleBorder, tube.colors.first, _capProgress)!
-        ..strokeWidth = 2.4;
-    } else {
-      _borderPaint
-        ..color = idleBorder
-        ..strokeWidth = glowBorderWidth;
+    final RRect innerRRect = RRect.fromRectAndCorners(
+      Rect.fromLTWH(innerInset, innerInset, w - innerInset * 2, h - innerInset * 2),
+      bottomLeft: Radius.circular(bottomRadius - innerInset),
+      bottomRight: Radius.circular(bottomRadius - innerInset),
+      topLeft: Radius.circular(math.max(0.0, topRadius - innerInset)),
+      topRight: Radius.circular(math.max(0.0, topRadius - innerInset)),
+    );
+    void renderWater(Canvas c) {
+      c.save();
+      c.clipRRect(innerRRect);
+      _renderLiquid(c);
+      _renderIcons(c);
+      c.restore();
     }
 
+    if (_isWaterStill) {
+      if (tube.colors.isNotEmpty) {
+        final water = (shape, _colorsKey, _hiddenCount, isSuperHardModeEnabled);
+        sprites.draw(canvas, water, around, renderWater);
+      }
+    } else {
+      renderWater(canvas);
+    }
+    _renderBubbles(canvas, innerRRect);
+
+    // The swelling name tag and the dropping cork change from frame to frame.
+    final bool isEdgeStill = (_capProgress <= 0 || _capProgress >= 1) &&
+        (onlyColor == null || _shakeTime <= 0);
+    final edge = (
+      shape,
+      isSelected,
+      isPourTarget,
+      onlyColor,
+      _capProgress > 0 ? (tube.colors.first, bubbleSeed) : null,
+    );
+    void renderGlass(Canvas c) => _renderGlass3d(c, outerRRect, innerRRect);
+    void renderEdge(Canvas c) => _renderEdge(c, outerRRect);
+
     if (isSelected) {
-      _glowPaint
-        ..color = _cafeSelected.withValues(
-            alpha: isInstantPouringEnabled
-                ? 0.35
-                : 0.35 + 0.15 * math.sin(time * 5.0))
-        ..strokeWidth = glowBorderWidth + 4.0;
-      canvas.drawRRect(outerRRect, _glowPaint);
-    } else if (isPourTarget) {
+      sprites.draw(canvas, ('glass', shape), around, renderGlass);
+      sprites.draw(
+        canvas,
+        ('glow', shape),
+        around,
+        (c) {
+          _glowPaint
+            ..color = _cafeSelected
+            ..strokeWidth = 6.8;
+          c.drawRRect(outerRRect, _glowPaint);
+        },
+        opacity: isInstantPouringEnabled ? 0.35 : 0.35 + 0.15 * math.sin(time * 5.0),
+      );
+      if (isEdgeStill) {
+        sprites.draw(canvas, ('edge', edge), around, renderEdge);
+      } else {
+        renderEdge(canvas);
+      }
+    } else if (isEdgeStill) {
+      sprites.draw(canvas, ('front', edge), around, (c) {
+        renderGlass(c);
+        renderEdge(c);
+      });
+    } else {
+      sprites.draw(canvas, ('glass', shape), around, renderGlass);
+      renderEdge(canvas);
+    }
+
+    if (_ice >= 1.0) {
+      sprites.draw(canvas, ('ice', shape), around, _renderIce);
+    } else if (_ice > 0) {
+      _renderIce(canvas);
+    }
+    if (_cover > 0) _renderCover(canvas);
+  }
+
+  /// Nothing moves the water: no pour, no slosh, no `?` fading away.
+  bool get _isWaterStill =>
+      outgoingPours.isEmpty &&
+      incomingPours.isEmpty &&
+      sloshDisplacement == 0.0 &&
+      _revealProgress >= 1.0;
+
+  List<Color>? _keyedColors;
+  String _colorsText = '';
+
+  /// The colours as text, for the image of still water.
+  String get _colorsKey {
+    if (!identical(_keyedColors, tube.colors)) {
+      _keyedColors = tube.colors;
+      _colorsText = tube.colors.map((c) => c.toARGB32()).join(',');
+    }
+    return _colorsText;
+  }
+
+  /// Outline, name tag and mouth or cork.
+  void _renderEdge(Canvas canvas, RRect outer) {
+    const double borderWidth = 2.4;
+    _borderPaint
+      ..color = isSelected
+          ? _cafeSelected
+          // Completed tube: tint the outline with its color.
+          : _capProgress > 0
+              ? Color.lerp(_cafeGlassBorder, tube.colors.first, _capProgress)!
+              : _cafeGlassBorder
+      ..strokeWidth = isSelected ? 3.0 : borderWidth;
+    if (isPourTarget && !isSelected) {
       _glowPaint
         ..color = _pourTargetColor.withValues(alpha: 0.30)
         ..strokeWidth = borderWidth + 4.0;
-      canvas.drawRRect(outerRRect, _glowPaint);
+      canvas.drawRRect(outer, _glowPaint);
       _borderPaint.color = Color.lerp(_borderPaint.color, _pourTargetColor, 0.55)!;
     }
-
-    canvas.drawRRect(outerRRect, _borderPaint);
+    canvas.drawRRect(outer, _borderPaint);
     if (onlyColor != null) _renderNameTag(canvas, onlyColor!);
 
     if (_capProgress > 0) {
@@ -1131,8 +1086,6 @@ class TubeComponent extends PositionComponent {
     } else {
       _renderRim3d(canvas);
     }
-    if (_ice > 0) _renderIce(canvas);
-    if (_cover > 0) _renderCover(canvas);
   }
 
   // Undyed linen: no water colour comes close to it, so the ribbon and the
@@ -1392,18 +1345,10 @@ class TubeComponent extends PositionComponent {
     _renderPatch(canvas, color, Offset(size.x / 2, neck + radius + 4.0), radius * (1.0 + 0.2 * refusal));
   }
 
-  /// Laid-out icons, as laying them out again in every frame is slow (#151).
-  static final Map<(IconData, double, Color), TextPainter> _iconPainters = {};
-
-  static TextPainter _iconPainter(IconData icon, double fontSize, Color tint) {
-    // Sizes change with the layout only, so this stays small in practice.
-    if (_iconPainters.length > 300) {
-      for (final painter in _iconPainters.values) {
-        painter.dispose();
-      }
-      _iconPainters.clear();
-    }
-    return _iconPainters[(icon, fontSize, tint)] ??= TextPainter(
+  /// Paints the usual icon of [color] in [tint], centred on [center].
+  void _paintColorIcon(Canvas canvas, Color color, Offset center, double fontSize, Color tint) {
+    final IconData icon = _getIconForColor(color);
+    final textPainter = TextPainter(
       textDirection: TextDirection.ltr,
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),
@@ -1414,12 +1359,8 @@ class TubeComponent extends PositionComponent {
         ),
       ),
     )..layout();
-  }
-
-  /// Paints the usual icon of [color] in [tint], centred on [center].
-  void _paintColorIcon(Canvas canvas, Color color, Offset center, double fontSize, Color tint) {
-    final textPainter = _iconPainter(_getIconForColor(color), fontSize, tint);
     textPainter.paint(canvas, center - Offset(textPainter.width / 2, textPainter.height / 2));
+    textPainter.dispose();
   }
 
   static const Color _iceLight = Color(0xFFF4FCFF);
@@ -1755,13 +1696,11 @@ class TubeComponent extends PositionComponent {
     canvas.restore();
   }
 
-  /// Soft contact shadow on the shelf; stays on the shelf when the tube lifts.
+  /// Soft contact shadow on the shelf.
   void _renderShelfShadow(Canvas canvas) {
-    final double dx = originalPosition.x - position.x;
-    final double dy = originalPosition.y - position.y;
     canvas.drawOval(
       Rect.fromCenter(
-        center: Offset(size.x / 2 + dx, size.y - 1.0 + dy),
+        center: Offset(size.x / 2, size.y - 1.0),
         width: size.x * 1.15,
         height: 7.0,
       ),
@@ -2004,6 +1943,8 @@ class TubeComponent extends PositionComponent {
       final double centerY = bottomY - segmentHeight / 2;
 
       final icon = _getIconForColor(color);
+      final codePoint = icon.codePoint;
+      final fontFamily = icon.fontFamily ?? 'MaterialIcons';
       final iconColor = AppColors.getIconColorForColor(color);
       final isBlack = iconColor.computeLuminance() < 0.5;
 
@@ -2015,11 +1956,18 @@ class TubeComponent extends PositionComponent {
       canvas.drawCircle(Offset(size.x / 2, centerY), maxDiameter / 2, bgPaint);
 
       final iconSize = maxDiameter * 0.8;
-      final textPainter = _iconPainter(
-        icon,
-        iconSize,
-        (isBlack ? Colors.black87 : Colors.white).withValues(alpha: 0.85),
+      final textPainter = TextPainter(
+        textDirection: TextDirection.ltr,
+        text: TextSpan(
+          text: String.fromCharCode(codePoint),
+          style: TextStyle(
+            fontSize: iconSize,
+            fontFamily: fontFamily,
+            color: (isBlack ? Colors.black87 : Colors.white).withValues(alpha: 0.85),
+          ),
+        ),
       );
+      textPainter.layout();
       textPainter.paint(
         canvas,
         Offset(
@@ -2027,6 +1975,7 @@ class TubeComponent extends PositionComponent {
           centerY - textPainter.height / 2,
         ),
       );
+      textPainter.dispose();
     }
   }
 
@@ -2051,7 +2000,7 @@ class TubeComponent extends PositionComponent {
     textPainter.dispose();
   }
 
-  void _renderBubbles(Canvas canvas) {
+  void _renderBubbles(Canvas canvas, RRect inner) {
     if (tube.colors.isEmpty || isInstantPouringEnabled || _frozen) return;
 
     final paint = Paint()
@@ -2074,8 +2023,37 @@ class TubeComponent extends PositionComponent {
       final x = xRatio * size.x + math.sin(time * 2.0 + i) * 1.5;
       double y = size.y - ((yRatio + time * 0.22 * speed * speedMultiplier) % 1.0) * totalLiquidHeight;
       if (y > size.y - totalLiquidHeight && y < size.y) {
-        canvas.drawCircle(Offset(x, y), bubbleSize, paint);
+        _renderBubble(canvas, Offset(x, y), bubbleSize, inner, paint);
       }
+    }
+  }
+
+  /// Clips only a bubble that touches the glass: clipping to the round bottom
+  /// is what costs most in a frame.
+  void _renderBubble(Canvas canvas, Offset center, double radius, RRect inner, Paint paint) {
+    final double bowl = inner.blRadiusX;
+    final double bowlY = inner.bottom - bowl;
+    if (center.dy + radius <= bowlY) {
+      final bool isInside =
+          center.dx - radius >= inner.left && center.dx + radius <= inner.right;
+      if (isInside) {
+        canvas.drawCircle(center, radius, paint);
+      } else {
+        canvas.save();
+        canvas.clipRect(inner.outerRect);
+        canvas.drawCircle(center, radius, paint);
+        canvas.restore();
+      }
+      return;
+    }
+    final double distance = (center - Offset(inner.center.dx, bowlY)).distance;
+    if (distance + radius <= bowl) {
+      canvas.drawCircle(center, radius, paint);
+    } else if (distance - radius < bowl || center.dy < bowlY) {
+      canvas.save();
+      canvas.clipRRect(inner);
+      canvas.drawCircle(center, radius, paint);
+      canvas.restore();
     }
   }
 
