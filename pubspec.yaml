@@ -83,6 +83,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/Fredoka-700.ttf
           weight: 700
+    # The Korean logo only: holds no letters but those of "워터소트" (#158).
+    - family: JuaLogo
+      fonts:
+        - asset: assets/fonts/Jua-Logo.ttf
 
   assets:
     - assets/audio/
