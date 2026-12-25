@@ -278,6 +278,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupImportFailed => 'Failed to import backup.';
 
   @override
+  String get backupDownloadStarted =>
+      'Backup download started. Check your downloads.';
+
+  @override
+  String get webStorageNote =>
+      'Your progress is saved only in this browser, not on a server. Clearing browser data erases it, and other devices do not have it. Export a backup now and then.';
+
+  @override
+  String get installApp => 'Install app';
+
+  @override
+  String get installAppDesc =>
+      'Open the game from your home screen, like any other app';
+
+  @override
+  String get iosInstallTitle => 'Add to Home Screen';
+
+  @override
+  String get iosInstallReason =>
+      'The game opens like an app. Safari may also erase the data of sites you have not used for a while, but not that of apps on the Home Screen.';
+
+  @override
+  String get iosInstallStepBackup =>
+      'The new app starts without your progress. To take it along, export a backup first.';
+
+  @override
+  String get iosInstallStepShare =>
+      'Tap Share in your browser (it may be inside the ... menu), then Add to Home Screen. Leave Open as Web App turned on.';
+
+  @override
+  String get iosInstallStepImport =>
+      'Open the game from the Home Screen and choose Import Backup in its settings.';
+
+  @override
+  String get closeShort => 'Close';
+
+  @override
   String get resetProgressTitle => 'Reset Progress?';
 
   @override

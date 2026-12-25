@@ -140,6 +140,24 @@
     })();
   </script>
   <!--
+    The browser's offer to install the game (#169). It can come before the app
+    has started, so it is kept here for lib/ui/core/web_app, whose button shows
+    the dialog. Without preventDefault, Chrome on Android adds a bar of its own.
+  -->
+  <script>
+    (() => {
+      const keep = (event) => {
+        window.installPromptEvent = event;
+        window.dispatchEvent(new Event('installpromptchange'));
+      };
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        keep(event);
+      });
+      window.addEventListener('appinstalled', () => keep(null));
+    })();
+  </script>
+  <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
     or to give the user feedback during the initialization process.

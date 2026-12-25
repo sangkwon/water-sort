@@ -16,6 +16,7 @@ import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/features/home/views/cafe_logo.dart';
+import 'package:watersort/ui/features/home/views/install_app.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
 import 'package:watersort/ui/features/multiplayer/views/multiplayer_view.dart';
 
@@ -104,12 +105,18 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
           child: Column(
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (state.activeProfile != null)
-                    _profileChip(state.activeProfile!)
-                  else
-                    const SizedBox.shrink(),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: state.activeProfile != null
+                          ? _profileChip(state.activeProfile!)
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const InstallAppButton(),
+                  const SizedBox(width: 8),
                   _SettingsButton(
                     tooltip: l10n.settings,
                     onTap: () => _push(const SettingsView()),
@@ -181,12 +188,16 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
               style: const TextStyle(fontSize: 16),
             ),
             const SizedBox(width: 6),
-            Text(
-              profile.name,
-              style: TextStyle(
-                color: AppColors.headingWhite,
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
+            Flexible(
+              child: Text(
+                profile.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.headingWhite,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],

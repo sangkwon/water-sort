@@ -278,6 +278,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupImportFailed => 'Import des Backups fehlgeschlagen.';
 
   @override
+  String get backupDownloadStarted =>
+      'Backup-Download gestartet. Sieh in deinen Downloads nach.';
+
+  @override
+  String get webStorageNote =>
+      'Dein Fortschritt wird nur in diesem Browser gespeichert, nicht auf einem Server. Beim Löschen der Browserdaten geht er verloren, und andere Geräte haben ihn nicht. Exportiere ab und zu ein Backup.';
+
+  @override
+  String get installApp => 'App installieren';
+
+  @override
+  String get installAppDesc =>
+      'Öffne das Spiel vom Startbildschirm wie jede andere App';
+
+  @override
+  String get iosInstallTitle => 'Zum Home-Bildschirm';
+
+  @override
+  String get iosInstallReason =>
+      'Das Spiel öffnet sich wie eine App. Außerdem löscht Safari manchmal Daten von Websites, die du länger nicht genutzt hast, aber nicht die von Apps auf dem Home-Bildschirm.';
+
+  @override
+  String get iosInstallStepBackup =>
+      'Die neue App startet ohne deinen Fortschritt. Um ihn mitzunehmen, exportiere zuerst ein Backup.';
+
+  @override
+  String get iosInstallStepShare =>
+      'Tippe im Browser auf „Teilen“ (eventuell im Menü „...“) und dann auf „Zum Home-Bildschirm“. Lass „Als Web-App öffnen“ eingeschaltet.';
+
+  @override
+  String get iosInstallStepImport =>
+      'Öffne das Spiel vom Home-Bildschirm und wähle in den Einstellungen „Backup importieren“.';
+
+  @override
+  String get closeShort => 'Schließen';
+
+  @override
   String get resetProgressTitle => 'Fortschritt zurücksetzen?';
 
   @override

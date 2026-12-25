@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
+import 'package:watersort/domain/models/saved_game.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'user_progress_adapter.dart';
@@ -129,6 +130,14 @@ class HiveService {
     final anchor = _settingsBox.get('${profileId}_extra_tube_anchor');
     if (charges is! int || anchor is! int) return null;
     return (charges, anchor);
+  }
+
+  /// For a backup; null while no extra tube was ever used, which means full.
+  Map<String, int>? _extraTubesOf(String profileId) {
+    final charges = _settingsBox.get('${profileId}_extra_tube_charges');
+    final anchor = _settingsBox.get('${profileId}_extra_tube_anchor');
+    if (charges is! int || anchor is! int) return null;
+    return {'charges': charges, 'anchor': anchor};
   }
 
   Future<void> setExtraTubeCharges(int charges, int anchorMs) async {
@@ -363,6 +372,9 @@ class HiveService {
     await _settingsBox.put('${profileId}_level_stars', starsMap);
   }
 
+  /// Everything saved, for a file that [importBackup] reads. The app and the
+  /// web share the format. Only add to it: files made earlier must still be
+  /// restored, and older versions skip what they do not know.
   Future<Map<String, dynamic>> exportBackup() async {
     final profiles = await getProfiles();
     final activeProfileId = await getActiveProfileId();
@@ -396,6 +408,10 @@ class HiveService {
           for (final e in _parseDailyRecords(_settingsBox.get('${profile.id}_daily_records')).entries)
             e.key.toString(): e.value.toMap(),
         },
+        // Null when there is none, so that restoring removes a later one (#169).
+        'saved_level_state': SavedGame.read(_settingsBox.get('${profile.id}_saved_level_state')),
+        'daily_state': SavedGame.read(_settingsBox.get('${profile.id}_daily_state')),
+        'extra_tubes': _extraTubesOf(profile.id),
         'settings': {
           'super_hard_mode': _settingsBox.get('${profile.id}_super_hard_mode'),
           'instant_pouring': _settingsBox.get('${profile.id}_instant_pouring'),
@@ -433,6 +449,7 @@ class HiveService {
     final profiles = <String, UserProfile>{};
     final progress = <String, UserProgress>{};
     final settings = <String, dynamic>{};
+    final removedSettings = <String>[];
     for (final item in rawProfiles) {
       if (item is! Map) return false;
       final profMap = item['profile'];
@@ -488,11 +505,35 @@ class HiveService {
           }
         }
       }
+
+      // Files from before #169 have none of these, and leave them as they are.
+      for (final key in ['saved_level_state', 'daily_state']) {
+        if (!item.containsKey(key)) continue;
+        // The rest of the backup is worth restoring without an unreadable game.
+        final game = SavedGame.read(item[key]);
+        if (game != null) {
+          settings['${id}_$key'] = game;
+        } else {
+          removedSettings.add('${id}_$key');
+        }
+      }
+      if (item.containsKey('extra_tubes')) {
+        final tubes = item['extra_tubes'];
+        final charges = tubes is Map ? tubes['charges'] : null;
+        final anchor = tubes is Map ? tubes['anchor'] : null;
+        if (charges is num && anchor is num) {
+          settings['${id}_extra_tube_charges'] = charges.toInt();
+          settings['${id}_extra_tube_anchor'] = anchor.toInt();
+        } else {
+          removedSettings.addAll(['${id}_extra_tube_charges', '${id}_extra_tube_anchor']);
+        }
+      }
     }
 
     // Settings go first: their keys come from the file, and Hive refuses one
     // it cannot store before writing any of them.
     await _settingsBox.putAll(settings);
+    await _settingsBox.deleteAll(removedSettings);
     await _progressBox.putAll(progress);
     await _profilesBox.putAll(profiles);
 

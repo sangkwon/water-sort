@@ -559,6 +559,66 @@ abstract class AppLocalizations {
   /// **'Failed to import backup.'**
   String get backupImportFailed;
 
+  /// No description provided for @backupDownloadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup download started. Check your downloads.'**
+  String get backupDownloadStarted;
+
+  /// No description provided for @webStorageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress is saved only in this browser, not on a server. Clearing browser data erases it, and other devices do not have it. Export a backup now and then.'**
+  String get webStorageNote;
+
+  /// No description provided for @installApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Install app'**
+  String get installApp;
+
+  /// No description provided for @installAppDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the game from your home screen, like any other app'**
+  String get installAppDesc;
+
+  /// No description provided for @iosInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Home Screen'**
+  String get iosInstallTitle;
+
+  /// No description provided for @iosInstallReason.
+  ///
+  /// In en, this message translates to:
+  /// **'The game opens like an app. Safari may also erase the data of sites you have not used for a while, but not that of apps on the Home Screen.'**
+  String get iosInstallReason;
+
+  /// No description provided for @iosInstallStepBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'The new app starts without your progress. To take it along, export a backup first.'**
+  String get iosInstallStepBackup;
+
+  /// No description provided for @iosInstallStepShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Share in your browser (it may be inside the ... menu), then Add to Home Screen. Leave Open as Web App turned on.'**
+  String get iosInstallStepShare;
+
+  /// No description provided for @iosInstallStepImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the game from the Home Screen and choose Import Backup in its settings.'**
+  String get iosInstallStepImport;
+
+  /// No description provided for @closeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeShort;
+
   /// No description provided for @resetProgressTitle.
   ///
   /// In en, this message translates to:

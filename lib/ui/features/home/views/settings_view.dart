@@ -11,7 +11,10 @@ import 'package:watersort/app_license.dart';
 import 'package:watersort/app_version/app_version.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
+import 'package:watersort/ui/core/web_app/web_app.dart';
 import 'package:watersort/ui/core/widgets/premium_switch.dart';
+import 'package:watersort/ui/features/home/views/backup_export.dart';
+import 'package:watersort/ui/features/home/views/install_app.dart';
 import 'package:watersort/ui/providers.dart';
 
 /// Privacy policy page, hosted on commit101.com.
@@ -39,36 +42,11 @@ class SettingsView extends ConsumerWidget {
 
   Future<void> _exportBackup(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
-    try {
-      final jsonString = await ref
-          .read(homeViewModelProvider.notifier)
-          .exportBackupJson();
-      final bytes = Uint8List.fromList(utf8.encode(jsonString));
-      final fileName =
-          'watersort_backup_${DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first}.json';
-      final uri = await FilePicker.saveFile(
-        fileName: fileName,
-        bytes: bytes,
-        mimeType: 'application/json',
-      );
-      if (uri != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.backupExportedSuccess),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.backupExportFailed),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
-    }
+    final message = await exportBackup(ref, l10n);
+    if (message == null || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+    );
   }
 
   Future<void> _resetExtraTubes(BuildContext context, WidgetRef ref) async {
@@ -322,6 +300,8 @@ class SettingsView extends ConsumerWidget {
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 18 + side),
                 children: [
+                  // First on the web, where the save is easily lost (#169).
+                  if (WebApp.isWeb) ..._backupSection(context, ref, l10n),
                   _buildSectionHeader(
                     icon: Icons.sports_esports_rounded,
                     title: l10n.sectionGameplayRules,
@@ -487,39 +467,7 @@ class SettingsView extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  _buildSectionHeader(
-                    icon: Icons.backup_rounded,
-                    title: l10n.sectionBackupRestore,
-                  ),
-                  _buildCardGroup(
-                    children: [
-                      _buildActionRow(
-                        icon: Icons.file_upload_rounded,
-                        iconColor: const Color(0xFF38BDF8),
-                        title: l10n.actionExportBackupTitle,
-                        description: l10n.actionExportBackupDesc,
-                        onTap: () => _exportBackup(context, ref),
-                        trailing: Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: AppColors.subtext,
-                          size: 14,
-                        ),
-                      ),
-                      _buildDivider(),
-                      _buildActionRow(
-                        icon: Icons.file_download_rounded,
-                        iconColor: const Color(0xFF10B981),
-                        title: l10n.actionImportBackupTitle,
-                        description: l10n.actionImportBackupDesc,
-                        onTap: () => _importBackup(context, ref),
-                        trailing: Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: AppColors.subtext,
-                          size: 14,
-                        ),
-                      ),
-                    ],
-                  ),
+                  if (!WebApp.isWeb) ..._backupSection(context, ref, l10n),
                   _buildSectionHeader(
                     icon: Icons.help_outline_rounded,
                     title: l10n.sectionSupportAbout,
@@ -615,6 +563,65 @@ class SettingsView extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  List<Widget> _backupSection(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+    final arrow = Icon(Icons.arrow_forward_ios_rounded, color: AppColors.subtext, size: 14);
+    return [
+      _buildSectionHeader(icon: Icons.backup_rounded, title: l10n.sectionBackupRestore),
+      if (WebApp.isWeb)
+        Container(
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.accent.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            l10n.webStorageNote,
+            style: TextStyle(fontSize: 13, color: AppColors.headingWhite, height: 1.4),
+          ),
+        ),
+      _buildCardGroup(
+        children: [
+          _buildActionRow(
+            icon: Icons.file_upload_rounded,
+            iconColor: const Color(0xFF38BDF8),
+            title: l10n.actionExportBackupTitle,
+            description: l10n.actionExportBackupDesc,
+            onTap: () => _exportBackup(context, ref),
+            trailing: arrow,
+          ),
+          _buildDivider(),
+          _buildActionRow(
+            icon: Icons.file_download_rounded,
+            iconColor: const Color(0xFF10B981),
+            title: l10n.actionImportBackupTitle,
+            description: l10n.actionImportBackupDesc,
+            onTap: () => _importBackup(context, ref),
+            trailing: arrow,
+          ),
+          ValueListenableBuilder(
+            valueListenable: WebApp.install,
+            builder: (context, install, _) => install == WebInstall.none
+                ? const SizedBox.shrink()
+                : Column(
+                    children: [
+                      _buildDivider(),
+                      _buildActionRow(
+                        icon: Icons.install_mobile_rounded,
+                        iconColor: const Color(0xFFF5A33C),
+                        title: l10n.installApp,
+                        description: l10n.installAppDesc,
+                        onTap: () => installApp(context),
+                        trailing: arrow,
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    ];
   }
 
   Widget _buildSectionHeader({
