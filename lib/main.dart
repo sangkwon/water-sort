@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,7 +39,9 @@ class WaterSortApp extends ConsumerWidget {
 
     return MaterialApp(
       locale: localeCode != null ? Locale(localeCode) : null,
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+      // On the web the title is that of web/index.html, for search engines.
+      title: kIsWeb ? null : '',
+      onGenerateTitle: kIsWeb ? null : (context) => AppLocalizations.of(context)!.appTitle,
       localizationsDelegates: [
         ...AppLocalizations.localizationsDelegates,
         GlobalMaterialLocalizations.delegate,

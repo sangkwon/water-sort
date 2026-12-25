@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,7 +18,17 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A water sort puzzle game">
+
+  <!--
+    For search engines (#165). They show one language for each address, so
+    this page is Korean and tool/build_web.sh makes an English copy, /en/. The
+    game itself is the same and follows the language of the browser.
+  -->
+  <meta name="description" content="광고 없이, 횟수 제한 없이 하고 싶은 만큼 즐기는 무료 퍼즐 게임. 색깔 물을 옮겨 같은 색끼리 모으세요. 레벨은 끝없이 이어지고, 설치 없이 바로 시작합니다.">
+  <link rel="canonical" href="https://watersort.commit101.com/">
+  <link rel="alternate" hreflang="ko" href="https://watersort.commit101.com/">
+  <link rel="alternate" hreflang="en" href="https://watersort.commit101.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://watersort.commit101.com/en/">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -41,7 +51,7 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="/favicon.png"/>
 
-  <title>Water Sort</title>
+  <title>워터 소트 (Water Sort) - 광고 없는 무제한 물 색깔 퍼즐</title>
   <!--
     These have a "/" because tool/build_web.sh moves the base to the folder of
     the build. An app on the home screen must not start from there: the folder
