@@ -859,48 +859,6 @@ abstract class AppLocalizations {
   /// **'한국어'**
   String get localeKo;
 
-  /// No description provided for @holidayModeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Holiday Mode'**
-  String get holidayModeTitle;
-
-  /// No description provided for @holidayModeDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Festive winter backgrounds, snowfall, and holiday effects.'**
-  String get holidayModeDesc;
-
-  /// No description provided for @holidayGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Happy Holidays'**
-  String get holidayGreeting;
-
-  /// No description provided for @holidayDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Happy Holidays!'**
-  String get holidayDialogTitle;
-
-  /// No description provided for @holidayDialogMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.'**
-  String get holidayDialogMessage;
-
-  /// No description provided for @holidayDialogTryBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Try Holiday Mode'**
-  String get holidayDialogTryBtn;
-
-  /// No description provided for @holidayDialogLaterBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Maybe Later'**
-  String get holidayDialogLaterBtn;
-
   /// No description provided for @homeGiftMe.
   ///
   /// In en, this message translates to:

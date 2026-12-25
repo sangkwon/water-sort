@@ -203,13 +203,6 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
     }
   }
 
-  static const List<Color> _holidayBurstColors = [
-    Color(0xFFFFD166),
-    Color(0xFFE53935),
-    Color(0xFF43A047),
-    Color(0xFFFFFFFF),
-  ];
-
   void _spawnVictoryBurst(TubeComponent tubeComp, Color color) {
     final random = math.Random();
     final center = tubeComp.position + tubeComp.size / 2;
@@ -218,15 +211,12 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       final double speed = 80.0 + random.nextDouble() * 220.0;
       final double angle = -math.pi / 2 + (random.nextDouble() - 0.5) * math.pi * 1.5;
       final double maxLife = 0.6 + random.nextDouble() * 0.6;
-      final particleColor = _state.isHolidayModeEnabled && i.isEven
-          ? _holidayBurstColors[i % _holidayBurstColors.length]
-          : color;
 
       _particles.add(
         GameParticle(
           position: center.clone(),
           velocity: Vector2(math.cos(angle) * speed, math.sin(angle) * speed),
-          color: particleColor,
+          color: color,
           size: 4.0 + random.nextDouble() * 4.0,
           life: 0.0,
           maxLife: maxLife,
@@ -278,12 +268,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   }
 
   @override
-  Color backgroundColor() {
-    if (_state.isHolidayModeEnabled) {
-      return Colors.transparent;
-    }
-    return AppColors.bg;
-  }
+  Color backgroundColor() => AppColors.bg;
 
   @override
   void onGameResize(Vector2 size) {

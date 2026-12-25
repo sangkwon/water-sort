@@ -432,17 +432,6 @@ class SettingsView extends ConsumerWidget {
                             .read(homeViewModelProvider.notifier)
                             .toggleInstantPouring(),
                       ),
-                      _buildDivider(),
-                      _buildSettingRow(
-                        icon: Icons.ac_unit_rounded,
-                        iconColor: const Color(0xFFFFD166),
-                        title: l10n.holidayModeTitle,
-                        description: l10n.holidayModeDesc,
-                        value: state.isHolidayModeEnabled,
-                        onTap: () => ref
-                            .read(homeViewModelProvider.notifier)
-                            .toggleHolidayMode(),
-                      ),
                     ],
                   ),
                   _buildSectionHeader(

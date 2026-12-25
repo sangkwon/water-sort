@@ -52,7 +52,6 @@ void main() {
   setUp(installFakeAudio);
   setUp(() async {
     hive = await TestHive.open();
-    await hive.repository().setHolidayGreetingShown();
     await hive.repository().setLocale('en');
     WideScreen.enabled = true;
   });

@@ -26,8 +26,6 @@ void main() {
   setUp(installFakeAudio);
   setUp(() async {
     hive = await TestHive.open();
-    // The holiday greeting depends on today's date; keep it out of the way.
-    await hive.repository().setHolidayGreetingShown();
   });
   tearDown(() async => hive.dispose());
 

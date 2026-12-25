@@ -10,7 +10,6 @@ import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
-import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
@@ -255,7 +254,6 @@ class _GameViewState extends ConsumerState<GameView> {
           s.isSolving,
           s.isHintHelperEnabled,
           s.isSolvabilityIndicatorEnabled,
-          s.isHolidayModeEnabled,
           s.moveHistory.length,
           s.extraTubeCharges,
           s.nextExtraTubeIn,
@@ -282,8 +280,7 @@ class _GameViewState extends ConsumerState<GameView> {
               !identical(prev?.lastBlockedTap, next.lastBlockedTap) ||
               prev?.isComplete != next.isComplete ||
               prev?.isInstantPouringEnabled != next.isInstantPouringEnabled ||
-              prev?.isSoundEffectsEnabled != next.isSoundEffectsEnabled ||
-              prev?.isHolidayModeEnabled != next.isHolidayModeEnabled)) {
+              prev?.isSoundEffectsEnabled != next.isSoundEffectsEnabled)) {
         _game!.updateState(next);
       }
       if (next.isComplete && !(prev?.isComplete ?? false)) {
@@ -305,29 +302,11 @@ class _GameViewState extends ConsumerState<GameView> {
       }
     });
 
-    final bgImage = holidayBackgroundImage(state.isHolidayModeEnabled);
-
     return Scaffold(
       backgroundColor: AppColors.bg,
-      body: Container(
-        decoration: bgImage != null
-            ? BoxDecoration(
-                image: DecorationImage(
-                  image: bgImage,
-                  fit: BoxFit.cover,
-                  colorFilter: ColorFilter.mode(
-                    Colors.black.withValues(alpha: 0.3),
-                    BlendMode.darken,
-                  ),
-                ),
-              )
-            : null,
-        child: Stack(
+      body: SafeArea(
+        child: Column(
           children: [
-            if (state.isHolidayModeEnabled) const SnowfallOverlay(),
-            SafeArea(
-              child: Column(
-                children: [
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: 16 + WideScreen.margin(context),
@@ -410,9 +389,6 @@ class _GameViewState extends ConsumerState<GameView> {
                   : _buildGame(state),
             ),
             _buildBottomBar(state),
-            ],
-          ),
-        ),
           ],
         ),
       ),

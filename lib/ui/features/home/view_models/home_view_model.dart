@@ -7,7 +7,6 @@ import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
-import 'package:watersort/ui/core/theme/app_colors.dart';
 
 /// What the Continue button will open: the saved unfinished game if there is
 /// one, otherwise the player's current level (#59).
@@ -63,8 +62,6 @@ class HomeViewModelState {
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
     this.levelStars = const {},
-    this.isHolidayModeEnabled = false,
-    this.shouldShowHolidayGreeting = false,
     this.localeCode,
     this.continueTarget,
     this.daily,
@@ -90,8 +87,6 @@ class HomeViewModelState {
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
   final Map<dynamic, dynamic> levelStars;
-  final bool isHolidayModeEnabled;
-  final bool shouldShowHolidayGreeting;
   final String? localeCode;
   final ContinueTarget? continueTarget;
 
@@ -121,8 +116,6 @@ class HomeViewModelState {
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
     Map<dynamic, dynamic>? levelStars,
-    bool? isHolidayModeEnabled,
-    bool? shouldShowHolidayGreeting,
     String? Function()? localeCode,
     ContinueTarget? continueTarget,
     DailySummary? daily,
@@ -151,9 +144,6 @@ class HomeViewModelState {
       isSoundEffectsEnabled:
           isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
       levelStars: levelStars ?? this.levelStars,
-      isHolidayModeEnabled: isHolidayModeEnabled ?? this.isHolidayModeEnabled,
-      shouldShowHolidayGreeting:
-          shouldShowHolidayGreeting ?? this.shouldShowHolidayGreeting,
       localeCode: localeCode != null ? localeCode() : this.localeCode,
       continueTarget: continueTarget ?? this.continueTarget,
       daily: daily ?? this.daily,
@@ -214,11 +204,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
       final isUndoDecrementsMovesEnabled = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffectsEnabled = _progressRepository.isSoundEffectsEnabled();
       final levelStars = _progressRepository.getAllLevelStars();
-      final isHolidayMode = _progressRepository.isHolidayModeEnabled();
-      final shouldShowGreeting =
-          isHolidaySeason() &&
-          !isHolidayMode &&
-          !_progressRepository.hasShownHolidayGreeting();
       final localeCode = _progressRepository.getLocale();
       final randomDifficulty = randomDifficulties.contains(_progressRepository.getRandomDifficulty())
           ? _progressRepository.getRandomDifficulty()
@@ -236,8 +221,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled,
         isSoundEffectsEnabled: isSoundEffectsEnabled,
         levelStars: levelStars,
-        isHolidayModeEnabled: isHolidayMode,
-        shouldShowHolidayGreeting: shouldShowGreeting,
         localeCode: () => localeCode,
         continueTarget: _continueTarget(progress),
         daily: _progressRepository.getDailySummary(),
@@ -291,17 +274,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     final newValue = !state.randomHiddenWater;
     await _progressRepository.setRandomHiddenWaterEnabled(newValue);
     state = state.copyWith(randomHiddenWater: newValue);
-  }
-
-  Future<void> toggleHolidayMode() async {
-    final newValue = !state.isHolidayModeEnabled;
-    await _progressRepository.setHolidayModeEnabled(newValue);
-    state = state.copyWith(isHolidayModeEnabled: newValue);
-  }
-
-  Future<void> markHolidayGreetingShown() async {
-    await _progressRepository.setHolidayGreetingShown();
-    state = state.copyWith(shouldShowHolidayGreeting: false);
   }
 
   Future<void> toggleSuperHardMode() async {

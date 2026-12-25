@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
-import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/ui/features/daily/daily_widgets.dart';
@@ -91,180 +90,62 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
     );
   }
 
-  void _showHolidayGreetingDialog(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: const Color(0xFFFFD166).withValues(alpha: 0.45),
-            width: 1.2,
-          ),
-        ),
-        title: Row(
-          children: [
-            const Icon(
-              Icons.ac_unit_rounded,
-              color: Color(0xFFFFD166),
-              size: 22,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                l10n.holidayDialogTitle,
-                style: TextStyle(
-                  fontFamily: AppColors.font,
-                  fontSize: 24,
-                  color: AppColors.headingWhite,
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          l10n.holidayDialogMessage,
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.headingWhite.withValues(alpha: 0.85),
-            height: 1.4,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(
-              l10n.holidayDialogLaterBtn,
-              style: TextStyle(
-                fontFamily: AppColors.font,
-                fontSize: 15,
-                color: AppColors.subtext,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFD166),
-              foregroundColor: const Color(0xFF141418),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              if (!ref.read(homeViewModelProvider).isHolidayModeEnabled) {
-                ref.read(homeViewModelProvider.notifier).toggleHolidayMode();
-              }
-            },
-            icon: const Icon(Icons.ac_unit_rounded, size: 18),
-            label: Text(
-              l10n.holidayDialogTryBtn,
-              style: TextStyle(
-                fontFamily: AppColors.font,
-                fontSize: 15,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    ref.listen(homeViewModelProvider, (prev, next) {
-      if (next.shouldShowHolidayGreeting &&
-          !(prev?.shouldShowHolidayGreeting ?? false)) {
-        ref.read(homeViewModelProvider.notifier).markHolidayGreetingShown();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _showHolidayGreetingDialog(context);
-        });
-      }
-    });
-
     final state = ref.watch(homeViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
-    final bgImage = holidayBackgroundImage(state.isHolidayModeEnabled);
     final side = WideScreen.margin(context);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
-      body: Container(
-        decoration: bgImage != null
-            ? BoxDecoration(
-                image: DecorationImage(
-                  image: bgImage,
-                  fit: BoxFit.cover,
-                  colorFilter: ColorFilter.mode(
-                    Colors.black.withValues(alpha: 0.45),
-                    BlendMode.darken,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20 + side, 12, 20 + side, 16),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (state.activeProfile != null)
+                    _profileChip(state.activeProfile!)
+                  else
+                    const SizedBox.shrink(),
+                  _SettingsButton(
+                    tooltip: l10n.settings,
+                    onTap: () => _push(const SettingsView()),
                   ),
-                ),
-              )
-            : null,
-        child: Stack(
-          children: [
-            if (state.isHolidayModeEnabled) const SnowfallOverlay(),
-            SafeArea(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(20 + side, 12, 20 + side, 16),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        if (state.activeProfile != null)
-                          _profileChip(state.activeProfile!)
-                        else
-                          const SizedBox.shrink(),
-                        _SettingsButton(
-                          tooltip: l10n.settings,
-                          onTap: () => _push(const SettingsView()),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    if (state.isHolidayModeEnabled) ...[
-                      _holidayPill(l10n),
-                      const SizedBox(height: 8),
-                    ],
-                    // Home never scrolls (#81) and is not scaled down (#88):
-                    // the menu keeps its size and the logo takes what is left.
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, area) => Column(
-                          children: [
-                            Expanded(child: _hero(l10n)),
-                            // Only shrinks when the menu alone is taller than
-                            // the window, e.g. in split screen.
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxHeight: area.maxHeight),
-                              child: FittedBox(
-                                key: const Key('home_menu'),
-                                fit: BoxFit.scaleDown,
-                                child: SizedBox(
-                                  width: area.maxWidth,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: _buildMenu(state, l10n),
-                                  ),
-                                ),
-                              ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Home never scrolls (#81) and is not scaled down (#88):
+              // the menu keeps its size and the logo takes what is left.
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, area) => Column(
+                    children: [
+                      Expanded(child: _hero(l10n)),
+                      // Only shrinks when the menu alone is taller than
+                      // the window, e.g. in split screen.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: area.maxHeight),
+                        child: FittedBox(
+                          key: const Key('home_menu'),
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: area.maxWidth,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: _buildMenu(state, l10n),
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -310,46 +191,6 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _holidayPill(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 4,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(
-          0xFFFFD166,
-        ).withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(
-            0xFFFFD166,
-          ).withValues(alpha: 0.55),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.ac_unit_rounded,
-            size: 14,
-            color: Color(0xFFFFD166),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            l10n.holidayGreeting,
-            style: TextStyle(
-              fontFamily: AppColors.font,
-              fontSize: 13,
-              color: Color(0xFFFFD166),
-              letterSpacing: 1.2,
-            ),
-          ),
-        ],
       ),
     );
   }

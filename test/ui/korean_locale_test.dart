@@ -65,7 +65,6 @@ void main() {
 
     setUp(() async {
       hive = await TestHive.open();
-      await hive.repository().setHolidayGreetingShown();
     });
     tearDown(() async => hive.dispose());
 

@@ -270,22 +270,6 @@ class ProgressRepository {
     await _hiveService.saveLevelStars(levelNumber, stars);
   }
 
-  bool isHolidayModeEnabled() {
-    return _hiveService.isHolidayModeEnabled();
-  }
-
-  Future<void> setHolidayModeEnabled(bool enabled) async {
-    await _hiveService.setHolidayModeEnabled(enabled);
-  }
-
-  bool hasShownHolidayGreeting() {
-    return _hiveService.hasShownHolidayGreeting();
-  }
-
-  Future<void> setHolidayGreetingShown() async {
-    await _hiveService.setHolidayGreetingShown();
-  }
-
   Future<Map<String, dynamic>> exportBackup() {
     return _hiveService.exportBackup();
   }

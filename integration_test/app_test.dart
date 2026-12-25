@@ -21,9 +21,6 @@ void main() {
   setUp(() async {
     hive = HiveService();
     await hive.init(inMemory: true);
-    final repo = ProviderContainer(overrides: [hiveServiceProvider.overrideWithValue(hive)])
-        .read(progressRepositoryProvider);
-    await repo.setHolidayGreetingShown();
   });
 
   Future<void> idle(WidgetTester tester, [int ms = 1500]) async {

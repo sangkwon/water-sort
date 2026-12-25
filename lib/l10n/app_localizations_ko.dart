@@ -429,28 +429,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get localeKo => '한국어';
 
   @override
-  String get holidayModeTitle => '연말 모드';
-
-  @override
-  String get holidayModeDesc => '겨⁠울 축⁠제 배⁠경, 눈 내⁠리⁠는 효⁠과⁠와 연⁠말 분⁠위⁠기 효⁠과.';
-
-  @override
-  String get holidayGreeting => '즐거운 연말 보내세요';
-
-  @override
-  String get holidayDialogTitle => '즐거운 연말 보내세요!';
-
-  @override
-  String get holidayDialogMessage =>
-      '행⁠복⁠한 연⁠말 되⁠세⁠요! 겨⁠울 풍⁠경⁠과 눈⁠이 내⁠리⁠는 새 연⁠말 테⁠마⁠를 사⁠용⁠해 보⁠세⁠요.';
-
-  @override
-  String get holidayDialogTryBtn => '연말 모드 사용하기';
-
-  @override
-  String get holidayDialogLaterBtn => '다음에';
-
-  @override
   String get homeGiftMe => '선물하기';
 
   @override
