@@ -381,6 +381,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 게⁠임⁠은 GPL-3.0 자⁠유 소⁠프⁠트⁠웨⁠어⁠예⁠요. 저⁠작⁠권, 소⁠스 코⁠드, 라⁠이⁠선⁠스⁠를 확⁠인⁠하⁠세⁠요.';
 
   @override
+  String appVersion(String version) {
+    return '버전 $version';
+  }
+
+  @override
   String get actionResetExtraTubesTitle => '추가 빈 병 리셋하기';
 
   @override

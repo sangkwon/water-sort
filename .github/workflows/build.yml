@@ -100,6 +100,10 @@ jobs:
         env:
           BUILD_ARGS: --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
         run: |
+          # 설정 화면에 보이는 버전: 마지막으로 머지된 PR 번호 (#161)
+          APP_VERSION=$(tool/version.sh)
+          echo "App version: $APP_VERSION"
+          BUILD_ARGS="$BUILD_ARGS --dart-define=APP_VERSION=$APP_VERSION"
           flutter build apk $BUILD_ARGS
           flutter build appbundle $BUILD_ARGS
           cd build/app/outputs

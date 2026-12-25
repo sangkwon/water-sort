@@ -146,6 +146,8 @@
   "actionPrivacyPolicyDesc": "So geht die App mit deinen Daten um. Es wird nichts erfasst.",
   "actionLicensesTitle": "Lizenzen",
   "actionLicensesDesc": "Dieses Spiel ist freie Software unter der GPL-3.0. Urheberrecht, Quellcode und Lizenzen ansehen.",
+  "appVersion": "Version {version}",
+  "@appVersion": {"placeholders": {"version": {"type": "String"}}},
   "actionResetExtraTubesTitle": "Zusätzliche Gläser zurücksetzen",
   "actionResetExtraTubesDesc": "Füllt die zusätzlichen leeren Gläser auf das Maximum (5) auf.",
   "extraTubesResetSuccess": "Zusätzliche Gläser auf 5 aufgefüllt.",

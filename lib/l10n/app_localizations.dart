@@ -769,6 +769,12 @@ abstract class AppLocalizations {
   /// **'This game is free software under GPL-3.0. View copyright, source code, and licenses.'**
   String get actionLicensesDesc;
 
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
   /// No description provided for @actionResetExtraTubesTitle.
   ///
   /// In en, this message translates to:

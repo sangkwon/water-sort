@@ -395,6 +395,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Spiel ist freie Software unter der GPL-3.0. Urheberrecht, Quellcode und Lizenzen ansehen.';
 
   @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get actionResetExtraTubesTitle => 'Zusätzliche Gläser zurücksetzen';
 
   @override

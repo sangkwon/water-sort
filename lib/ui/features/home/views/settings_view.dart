@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/app_license.dart';
+import 'package:watersort/app_version/app_version.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/premium_switch.dart';
@@ -608,6 +609,14 @@ class SettingsView extends ConsumerWidget {
                         ),
                       ),
                     ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Text(
+                      l10n.appVersion(appVersion()),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12, color: AppColors.subtext),
+                    ),
                   ),
                   const SizedBox(height: 24),
                 ],
