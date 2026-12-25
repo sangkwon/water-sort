@@ -6,6 +6,7 @@ import 'package:flame/game.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/ui/features/game/views/sprite_cache.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/long_tube.dart';
@@ -312,6 +313,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       colorCount: level.colorCount,
       extraTubes: _state.extraTubesAdded,
       reservedSlots: ExtraTubeCharges.perLevelLimit,
+      wide: WideScreen.isWide(containerWidth),
+      rowCount: hasLong ? LongTube.rows : null,
     );
     final bestRowCounts = layout.rowCounts;
     final bestTubeWidth = layout.tubeWidth;

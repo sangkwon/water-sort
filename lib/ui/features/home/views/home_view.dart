@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/snowfall_overlay.dart';
@@ -188,6 +189,7 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
     final state = ref.watch(homeViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
     final bgImage = holidayBackgroundImage(state.isHolidayModeEnabled);
+    final side = WideScreen.margin(context);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -209,7 +211,7 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
             if (state.isHolidayModeEnabled) const SnowfallOverlay(),
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                padding: EdgeInsets.fromLTRB(20 + side, 12, 20 + side, 16),
                 child: Column(
                   children: [
                     Row(
@@ -548,7 +550,8 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
-              child: Padding(
+              child: SingleChildScrollView(
+                child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -691,6 +694,7 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
                   ],
                 ),
               ),
+              ),
             );
           },
         );
@@ -716,7 +720,8 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
-              child: Padding(
+              child: SingleChildScrollView(
+                child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -826,6 +831,7 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
                   ],
                 ),
               ),
+              ),
             );
           },
         );
@@ -851,7 +857,8 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: AppColors.surface, width: 1.0),
               ),
-              child: Padding(
+              child: SingleChildScrollView(
+                child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -964,6 +971,7 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
                     ),
                   ],
                 ),
+              ),
               ),
             );
           },
