@@ -17,6 +17,7 @@ import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:watersort/domain/models/user_profile.dart';
 import 'package:watersort/ui/features/home/views/settings_view.dart';
+import 'package:watersort/ui/features/home/views/water_logo.dart';
 import 'package:watersort/ui/features/multiplayer/views/multiplayer_view.dart';
 
 /// Tells [HomeView] when the page above it closes. Must be one of the app
@@ -391,12 +392,7 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // The logo is a picture: it does not follow the font size.
-                MediaQuery.withClampedTextScaling(
-                  minScaleFactor: 1.15,
-                  maxScaleFactor: 1.15,
-                  child: CafeLogo(text: l10n.appTitle.toUpperCase()),
-                ),
+                WaterLogo(text: l10n.appTitle),
                 const SizedBox(height: 6),
                 Text(
                   l10n.homeSubtitle.toUpperCase(),
@@ -977,68 +973,6 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
           },
         );
       },
-    );
-  }
-}
-
-/// Chunky two-tone "WATER SORT" logo.
-class CafeLogo extends StatelessWidget {
-  const CafeLogo({super.key, required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = text.split(' ');
-    final display = words.length == 2 ? '${words[0]}\n${words[1]}' : text;
-    TextStyle style(Paint? fg, Color? color) => TextStyle(
-          fontFamily: 'Fredoka',
-          fontSize: 58,
-          height: 0.95,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.0,
-          foreground: fg,
-          color: color,
-        );
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // Drop shadow.
-        Transform.translate(
-          offset: const Offset(0, 5),
-          child: Text(
-            display,
-            textAlign: TextAlign.center,
-            style: style(null, const Color(0xFFB0773A)),
-          ),
-        ),
-        // Brown outline.
-        Text(
-          display,
-          textAlign: TextAlign.center,
-          style: style(
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 7
-              ..strokeJoin = StrokeJoin.round
-              ..color = const Color(0xFF8A5527),
-            null,
-          ),
-        ),
-        // Honey gradient fill.
-        ShaderMask(
-          shaderCallback: (rect) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFE9A6), Color(0xFFFFC94D), Color(0xFFF2A23A)],
-          ).createShader(rect),
-          child: Text(
-            display,
-            textAlign: TextAlign.center,
-            style: style(null, Colors.white),
-          ),
-        ),
-      ],
     );
   }
 }
