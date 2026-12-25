@@ -445,29 +445,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localeKo => '한국어';
 
   @override
-  String get holidayModeTitle => 'Holiday Mode';
-
-  @override
-  String get holidayModeDesc =>
-      'Festive winter backgrounds, snowfall, and holiday effects.';
-
-  @override
-  String get holidayGreeting => 'Happy Holidays';
-
-  @override
-  String get holidayDialogTitle => 'Happy Holidays!';
-
-  @override
-  String get holidayDialogMessage =>
-      'Wishing you a joyful holiday season! Try out our new festive holiday theme with winter scenes and snowfall.';
-
-  @override
-  String get holidayDialogTryBtn => 'Try Holiday Mode';
-
-  @override
-  String get holidayDialogLaterBtn => 'Maybe Later';
-
-  @override
   String get homeGiftMe => 'Gift Me';
 
   @override

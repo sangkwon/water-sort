@@ -60,7 +60,6 @@ void main() {
     DailyPuzzle.clock = () => now;
     hive = await TestHive.open();
     repo = hive.repository();
-    await repo.setHolidayGreetingShown();
     generator = _EasyGenerator();
     vm = GameViewModel(progressRepository: repo, levelGenerator: generator);
   });

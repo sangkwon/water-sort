@@ -13,12 +13,11 @@ void main() {
   for (final (w, h) in [(411.0, 914.0), (360.0, 780.0), (360.0, 760.0), (360.0, 759.0), (320.0, 693.0)]) {
     testWidgets('home fits at $w x $h', (tester) async {
       final hive = await tester.runAsync(TestHive.open);
-      await hive!.repository().setHolidayGreetingShown();
       tester.view.physicalSize = Size(w * 2, h * 2);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        ProviderScope(overrides: [hiveServiceProvider.overrideWithValue(hive.service)], child: const WaterSortApp()),
+        ProviderScope(overrides: [hiveServiceProvider.overrideWithValue(hive!.service)], child: const WaterSortApp()),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

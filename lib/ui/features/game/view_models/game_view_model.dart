@@ -106,7 +106,6 @@ class GameViewModelState {
     this.isIdleHintEnabled = false,
     this.isUndoDecrementsMovesEnabled = false,
     this.isSoundEffectsEnabled = true,
-    this.isHolidayModeEnabled = false,
     this.isSolving = false,
   });
 
@@ -189,7 +188,6 @@ class GameViewModelState {
   final bool isIdleHintEnabled;
   final bool isUndoDecrementsMovesEnabled;
   final bool isSoundEffectsEnabled;
-  final bool isHolidayModeEnabled;
   final bool isSolving;
 
   bool get canUndo => moveHistory.isNotEmpty && !isComplete;
@@ -241,7 +239,6 @@ class GameViewModelState {
     bool? isIdleHintEnabled,
     bool? isUndoDecrementsMovesEnabled,
     bool? isSoundEffectsEnabled,
-    bool? isHolidayModeEnabled,
     bool? isSolving,
   }) {
     return GameViewModelState(
@@ -281,7 +278,6 @@ class GameViewModelState {
       isIdleHintEnabled: isIdleHintEnabled ?? this.isIdleHintEnabled,
       isUndoDecrementsMovesEnabled: isUndoDecrementsMovesEnabled ?? this.isUndoDecrementsMovesEnabled,
       isSoundEffectsEnabled: isSoundEffectsEnabled ?? this.isSoundEffectsEnabled,
-      isHolidayModeEnabled: isHolidayModeEnabled ?? this.isHolidayModeEnabled,
       isSolving: isSolving ?? this.isSolving,
     );
   }
@@ -427,7 +423,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
             isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
         final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
         final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
-        final isHolidayMode = _progressRepository.isHolidayModeEnabled();
 
         state = GameViewModelState(
           level: level,
@@ -445,7 +440,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
-          isHolidayModeEnabled: isHolidayMode,
         );
         return;
       }
@@ -458,7 +452,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
       final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
       final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
-      final isHolidayMode = _progressRepository.isHolidayModeEnabled();
       debugPrint('LOAD LEVEL: isSuperHard = $isSuperHard');
       final freshHidden = HiddenWater.initial(levelNumber, level.tubes);
       final hidden = _keepSeen(freshHidden, seenHidden);
@@ -473,7 +466,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
         isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
         isSoundEffectsEnabled: isSoundEffects,
-        isHolidayModeEnabled: isHolidayMode,
       );
       _saveSeenHidden(hidden, freshHidden);
     } catch (e) {
@@ -536,7 +528,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
     final isUndoDecrementsMoves = _progressRepository.isUndoDecrementsMovesEnabled();
     final isSoundEffects = _progressRepository.isSoundEffectsEnabled();
-    final isHolidayMode = _progressRepository.isHolidayModeEnabled();
     state = GameViewModelState(
       isLoading: true,
       isRandomMode: true,
@@ -555,7 +546,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
       isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
       isSoundEffectsEnabled: isSoundEffects,
-      isHolidayModeEnabled: isHolidayMode,
     );
 
     try {
@@ -628,7 +618,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: isUndoDecrementsMoves,
           isSoundEffectsEnabled: isSoundEffects,
-          isHolidayModeEnabled: isHolidayMode,
         );
         return;
       }
@@ -724,7 +713,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
           isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
           isUndoDecrementsMovesEnabled: _progressRepository.isUndoDecrementsMovesEnabled(),
           isSoundEffectsEnabled: _progressRepository.isSoundEffectsEnabled(),
-          isHolidayModeEnabled: _progressRepository.isHolidayModeEnabled(),
         );
     state = base().copyWith(isLoading: true);
 

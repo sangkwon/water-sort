@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
 /// The app's single colour scheme: the light "Cafe" look (#75 removed the
@@ -115,24 +113,3 @@ class AppColors {
     return getIconForSlot(index);
   }
 }
-
-const List<String> _holidayBackgroundAssets = [
-  'assets/images/1.webp',
-  'assets/images/2.webp',
-  'assets/images/3.webp',
-  'assets/images/4.webp',
-];
-
-bool isHolidaySeason([DateTime? now]) {
-  final d = now ?? DateTime.now();
-  return (d.month == 12 && d.day >= 1) || (d.month == 1 && d.day <= 5);
-}
-
-/// One holiday background per app session, picked at random.
-final String _sessionHolidayAsset =
-    _holidayBackgroundAssets[Random().nextInt(_holidayBackgroundAssets.length)];
-
-/// The background picture behind the home and game screens: a holiday image
-/// while Holiday Mode is on, otherwise none.
-ImageProvider? holidayBackgroundImage(bool isHolidayMode) =>
-    isHolidayMode ? AssetImage(_sessionHolidayAsset) : null;
