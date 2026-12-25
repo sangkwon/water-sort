@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:watersort/data/repositories/progress_repository.dart';
 import 'package:watersort/data/services/hive_service.dart';
 import 'package:watersort/domain/models/user_profile.dart';
