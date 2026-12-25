@@ -137,9 +137,12 @@ class CafeLogoPainter extends CustomPainter {
     size = Size(width + _margin * 2, lines.length * lineHeight + _margin * 2 + 4);
   }
 
+  /// The point a letter is tilted around, and the origin while it is drawn.
+  static Offset _middleOf(_Letter letter) => letter.center - Offset(0, letter.fontSize * 0.35);
+
   void _drawLetter(Canvas canvas, _Letter letter, Paint paint) {
     final text = letter.text(paint);
-    final middle = letter.center - Offset(0, letter.fontSize * 0.35);
+    final middle = _middleOf(letter);
     canvas
       ..save()
       ..translate(middle.dx, middle.dy)
@@ -189,37 +192,46 @@ class CafeLogoPainter extends CustomPainter {
       final left = letter.center.dx - reach;
       final level = letter.center.dy - letter.fontSize * _levels[i % _levels.length];
       final bottom = letter.center.dy + letter.fontSize * 0.4;
-      final surface = Path()
-        ..moveTo(left, level)
+      // The part of the picture under the water surface, moved down by [drop].
+      Path below(double drop) => Path()
+        ..moveTo(left, level + drop)
         ..relativeQuadraticBezierTo(reach / 2, -letter.fontSize * 0.09, reach, 0)
-        ..relativeQuadraticBezierTo(reach / 2, letter.fontSize * 0.09, reach, 0);
-      final water = Path.from(surface)
+        ..relativeQuadraticBezierTo(reach / 2, letter.fontSize * 0.09, reach, 0)
         ..lineTo(left + reach * 2, bottom)
         ..lineTo(left, bottom)
         ..close();
 
-      canvas.saveLayer(bounds, Paint());
+      // The water is the letter drawn again and clipped. Blending it onto the
+      // letter with srcATop shows no water on Android phones that draw with
+      // Impeller on OpenGL ES.
+      final middle = _middleOf(letter);
+      canvas
+        ..save()
+        // Only above the water, or it shows as a pale edge around the water.
+        ..clipPath(Path.combine(PathOperation.difference, Path()..addRect(bounds), below(1.5)));
       _drawLetter(canvas, letter, Paint()..color = _glass);
       canvas
-        ..drawPath(
-          water,
-          Paint()
-            ..blendMode = BlendMode.srcATop
-            ..shader = LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: _water[i % _water.length],
-            ).createShader(Rect.fromLTRB(left, level, left + reach * 2, letter.center.dy)),
-        )
-        ..drawPath(
-          surface,
-          Paint()
-            ..blendMode = BlendMode.srcATop
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3
-            ..color = const Color(0x8CFFFFFF),
-        )
-        ..restore();
+        ..restore()
+        ..save()
+        ..clipPath(below(0));
+      _drawLetter(
+        canvas,
+        letter,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: _water[i % _water.length],
+          ).createShader(
+            Rect.fromLTRB(left, level, left + reach * 2, letter.center.dy).shift(-middle),
+          ),
+      );
+      canvas
+        ..restore()
+        ..save()
+        ..clipPath(Path.combine(PathOperation.difference, below(-1.5), below(1.5)));
+      _drawLetter(canvas, letter, Paint()..color = const Color(0x8CFFFFFF));
+      canvas.restore();
     }
   }
 
