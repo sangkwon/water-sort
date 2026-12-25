@@ -395,6 +395,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This game is free software under GPL-3.0. View copyright, source code, and licenses.';
 
   @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get actionResetExtraTubesTitle => 'Reset Extra Tubes';
 
   @override

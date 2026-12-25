@@ -14,12 +14,14 @@
 # the address, and nothing is downloaded again.
 #
 # Flutter must be in PATH. On Cloudflare Pages the commit comes from
-# CF_PAGES_COMMIT_SHA; it is only noted in index.html.
+# CF_PAGES_COMMIT_SHA; it is only noted in index.html. So is the version, which
+# the settings screen reads from there: in the app it would change the hash.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 out=build/web
 commit=${CF_PAGES_COMMIT_SHA:-$(git rev-parse HEAD)}
+version=$(tool/version.sh)
 
 sha256() {
   if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi
@@ -61,7 +63,8 @@ rm -f "$out"/{flutter_service_worker.js,flutter.js.map,.last_build_id}
 build=$(folder_hash "$app")
 mv "$app" "$out/b/$build"
 replace "$out/index.html" '  <base href="/">' "  <base href=\"/b/$build/\">
-  <meta name=\"commit\" content=\"$commit\">"
+  <meta name=\"commit\" content=\"$commit\">
+  <meta name=\"version\" content=\"$version\">"
 
 # The page again with the English texts for search engines (#165).
 mkdir -p "$out/en"
@@ -86,4 +89,4 @@ for file in flutter_bootstrap.js main.dart.js main.dart.wasm assets/FontManifest
   [ -f "$out/b/$build/$file" ] || { echo "build_web.sh: b/$build/$file is missing" >&2; exit 1; }
 done
 
-echo "Built $out: commit $commit, app b/$build, engine e/$engine"
+echo "Built $out: version $version, commit $commit, app b/$build, engine e/$engine"
