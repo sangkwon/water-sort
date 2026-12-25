@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flame/components.dart';
@@ -76,6 +77,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   AudioPool? _pourPool;
   AudioPool? _tubeCompletePool;
   AudioPool? _errorPool;
+  bool _isRemoved = false;
   BlockedTapEvent? _lastSeenBlockedTap;
 
   void updateState(GameViewModelState newState) {
@@ -238,15 +240,35 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    // Not awaited: Flame shows the board only once onLoad is done, and on the
+    // web the sounds have to be downloaded first (#153).
+    unawaited(_loadSound('pouring.mp3', (pool) => _pourPool = pool));
+    unawaited(_loadSound('tube_complete.mp3', (pool) => _tubeCompletePool = pool));
+    unawaited(_loadSound('error_beep.mp3', (pool) => _errorPool = pool));
+  }
+
+  /// Makes the players of a sound. Tests put in their own.
+  @visibleForTesting
+  static Future<AudioPool> Function(String file) createPool = _createPool;
+
+  static Future<AudioPool> _createPool(String file) => FlameAudio.createPool(file, maxPlayers: 2);
+
+  /// Hands over the sound [file] once it is ready. Until then, and if it cannot
+  /// be loaded, the game goes without it.
+  Future<void> _loadSound(String file, void Function(AudioPool pool) onReady) async {
     try {
-      _pourPool = await FlameAudio.createPool('pouring.mp3', maxPlayers: 2);
-      _tubeCompletePool = await FlameAudio.createPool('tube_complete.mp3', maxPlayers: 2);
-      _errorPool = await FlameAudio.createPool('error_beep.mp3', maxPlayers: 2);
+      final pool = await createPool(file);
+      if (_isRemoved) {
+        await pool.dispose();
+      } else {
+        onReady(pool);
+      }
     } catch (_) {}
   }
 
   @override
   void onRemove() {
+    _isRemoved = true;
     _pourPool?.dispose();
     _tubeCompletePool?.dispose();
     _errorPool?.dispose();

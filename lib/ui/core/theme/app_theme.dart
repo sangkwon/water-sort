@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/ui/core/web_fonts/web_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
@@ -23,6 +24,7 @@ class AppTheme {
     ),
     scaffoldBackgroundColor: AppColors.bg,
     fontFamily: AppColors.font, // Set default fallback font family globally
+    fontFamilyFallback: WebFonts.fallback,
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       // A transparent AppBar would otherwise pick light icons (it guesses the
@@ -33,6 +35,7 @@ class AppTheme {
       centerTitle: true,
       titleTextStyle: TextStyle(
         fontFamily: AppColors.font,
+        fontFamilyFallback: WebFonts.fallback,
         fontSize: 26,
         fontWeight: FontWeight.w900,
         color: AppColors.headingWhite,
