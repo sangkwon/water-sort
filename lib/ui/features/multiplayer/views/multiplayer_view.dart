@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
@@ -112,6 +113,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final code = _encodeRoom(_selectedDifficulty, _seed);
+    final side = WideScreen.margin(context);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -119,7 +121,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 16 + side, vertical: 8),
               child: Row(
                 children: [
                   GestureDetector(
@@ -157,7 +159,7 @@ class _MultiplayerViewState extends State<MultiplayerView> {
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 24 + side, vertical: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

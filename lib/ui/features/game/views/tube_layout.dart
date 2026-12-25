@@ -106,6 +106,9 @@ int _rowsFor(int tubeCount) {
 /// its tubes stay large; there an added tube starts a second row.
 ///
 /// Added tubes past that start new rows; only then do tubes shrink.
+///
+/// A [wide] board (#156) takes as many rows as give the largest tubes, and
+/// tubes grow with its height; up to 4 tubes stay in one. [rowCount] is a number of rows it has to keep.
 TubeLayout computeTubeLayout({
   required double width,
   required double height,
@@ -114,10 +117,12 @@ TubeLayout computeTubeLayout({
   required int colorCount,
   int extraTubes = 0,
   int reservedSlots = 0,
+  bool wide = false,
+  int? rowCount,
 }) {
   final int extra = extraTubes.clamp(0, math.max(0, tubeCount - 1));
   final int own = tubeCount - extra;
-  final bool reserve = reservedSlots > 0 && own > 4;
+  final bool reserve = reservedSlots > 0 && (wide || own > 4);
 
   TubeLayout fit(List<int> rowCounts, {required bool sideSlot}) =>
       _fit(
@@ -127,6 +132,7 @@ TubeLayout computeTubeLayout({
         height: height,
         capacity: capacity,
         colorCount: colorCount,
+        wide: wide,
       ) ??
       _smallest(rowCounts, height);
 
@@ -135,8 +141,19 @@ TubeLayout computeTubeLayout({
     return fit(rows, sideSlot: reserve && rows.last == rows.first);
   }
 
-  TubeLayout layout = fitOwn(_rowsFor(own));
-  if (own == 11 || own == 12) {
+  TubeLayout layout;
+  if (wide) {
+    double area(TubeLayout l) => l.tubeWidth * l.tubeHeight;
+    final options = [
+      for (final rows in rowCount != null ? [rowCount] : own <= 4 ? [1] : [1, 2, 3, 4]) fitOwn(rows),
+    ];
+    final largest = options.map(area).reduce(math.max);
+    // Fewer rows when that costs little: they are easier to look over.
+    layout = options.firstWhere((l) => area(l) >= largest * 0.9);
+  } else {
+    layout = fitOwn(_rowsFor(own));
+  }
+  if (!wide && (own == 11 || own == 12)) {
     final two = fitOwn(2);
     if (two.tubeWidth * two.tubeHeight > layout.tubeWidth * layout.tubeHeight * 1.15) {
       layout = two;
@@ -182,13 +199,20 @@ TubeLayout? _fit({
   required double height,
   required int capacity,
   required int colorCount,
+  required bool wide,
 }) {
   final int rows = rowCounts.length;
   final int cols = rowCounts.reduce(math.max);
 
   // Keep the board off the screen edges (issue #29).
-  final double availW = width - math.max(22.0, width * 0.06) * 2;
+  // A wide board keeps its tubes together in the middle (#156).
+  final double gridW = wide ? math.min(width, math.max(height * _kWideBoardRatio, _kMinWideGrid)) : width;
+  final double availW = gridW - math.max(22.0, gridW * 0.06) * 2;
   final double availH = height - math.max(28.0, height * 0.05) * 2;
+
+  final double maxTubeWidth = wide
+      ? (height * 0.17).clamp(_kMaxTubeWidth, _kMaxWideTubeWidth)
+      : _kMaxTubeWidth;
 
   // Height to width of a tube, following the level's size (#75).
   final double maxRatio;
@@ -204,14 +228,16 @@ TubeLayout? _fit({
     minRatio = 2.3;
   }
 
-  final double minSpacingX = (cols >= 5 || width < 360) ? 6.0 : 8.0;
-  final double maxSpacingX = cols <= 3 ? 24.0 : 18.0;
+  // Larger tubes have wider rims, so the gaps grow with them.
+  final double gapScale = maxTubeWidth / _kMaxTubeWidth;
+  final double minSpacingX = ((cols >= 5 || width < 360) ? 6.0 : 8.0) * gapScale;
+  final double maxSpacingX = (cols <= 3 ? 24.0 : 18.0) * gapScale;
   // Extra room between shelves so a lifted tube clears the row above.
   final double spacingY = (rows >= 4 || height < 600) ? 16.0 : 26.0;
 
   // Tubes are drawn at [kTubeScale] while the spacing stays, so the grid
   // gains margin around it instead of getting cramped.
-  double maxW = math.min((availW - (cols - 1) * minSpacingX) / cols, _kMaxTubeWidth) * kTubeScale;
+  double maxW = math.min((availW - (cols - 1) * minSpacingX) / cols, maxTubeWidth) * kTubeScale;
   // With a slot on the right, the centred grid needs the same room on both
   // sides: cols + 2 tubes and the gaps between them.
   final double sideW = width - kAddedTubeMargin * 2;
@@ -241,6 +267,15 @@ TubeLayout? _fit({
 
 /// Widest a tube gets before [kTubeScale], so small levels stay in proportion.
 const double _kMaxTubeWidth = 83.0;
+
+/// The same on the tallest [wide] boards (#156).
+const double _kMaxWideTubeWidth = 160.0;
+
+/// Widest a grid gets on a wide board, in heights of the board.
+const double _kWideBoardRatio = 1.5;
+
+/// But a low board, like a phone on its side, may use this much.
+const double _kMinWideGrid = 640.0;
 
 /// For a board too small for [_fit].
 TubeLayout _smallest(List<int> rowCounts, double height) {

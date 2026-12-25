@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/app_license.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
@@ -133,7 +134,8 @@ class SettingsView extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: AppColors.border, width: 1.0),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
+          child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -242,6 +244,7 @@ class SettingsView extends ConsumerWidget {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -250,6 +253,7 @@ class SettingsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(homeViewModelProvider);
     final l10n = AppLocalizations.of(context)!;
+    final side = WideScreen.margin(context);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -257,7 +261,7 @@ class SettingsView extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 16 + side, vertical: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -315,7 +319,7 @@ class SettingsView extends ConsumerWidget {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: EdgeInsets.symmetric(horizontal: 18 + side),
                 children: [
                   _buildSectionHeader(
                     icon: Icons.sports_esports_rounded,
