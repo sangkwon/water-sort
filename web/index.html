@@ -39,15 +39,99 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Water Sort">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/Icon-192.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="/favicon.png"/>
 
   <title>Water Sort</title>
-  <link rel="manifest" href="manifest.json">
+  <!--
+    These have a "/" because tool/build_web.sh moves the base to the folder of
+    the build. An app on the home screen must not start from there: the folder
+    is gone after the next deploy.
+  -->
+  <link rel="manifest" href="/manifest.json">
+
+  <!-- lib/ui/core/web_fonts loads these before the first screen. -->
+  <link rel="preload" href="fonts/NotoSansKR-400.ttf" as="fetch" crossorigin>
+  <link rel="preload" href="fonts/NotoSansKR-700.ttf" as="fetch" crossorigin>
+  <link rel="preload" href="fonts/NotoColorEmoji.ttf" as="fetch" crossorigin>
+
+  <!--
+    The loading screen. It is all in this file, the icon too, so it shows as
+    soon as the page is there. The colours are those of AppColors.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="theme-color" content="#FBF3E4">
+  <style>
+    html, body { height: 100%; margin: 0; background: #FBF3E4; }
+    #splash {
+      position: fixed; inset: 0; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      padding: 24px; box-sizing: border-box; text-align: center;
+      background: #FBF3E4; color: #5A3A1E;
+      font: 500 17px/1.5 system-ui, -apple-system, sans-serif;
+    }
+    #splash img { width: 96px; height: 96px; border-radius: 22px; }
+    #splash p { margin: 0; max-width: 20em; word-break: keep-all; }
+    #splash-bar { width: 160px; height: 6px; border-radius: 3px; overflow: hidden; background: #F6EAD3; }
+    #splash-bar::after {
+      content: ""; display: block; width: 40%; height: 100%; border-radius: 3px;
+      background: #6CC04A; animation: splash-slide 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes splash-slide { to { transform: translateX(150%); } }
+    @media (prefers-reduced-motion: reduce) { #splash-bar::after { animation-duration: 6s; } }
+    #splash button {
+      display: none; padding: 12px 28px; border: 0; border-radius: 24px; cursor: pointer;
+      background: #6CC04A; color: #fff; font: inherit; font-weight: 700;
+    }
+    #splash.failed #splash-bar { display: none; }
+    #splash.failed button { display: block; }
+  </style>
 </head>
 <body>
+  <div id="splash">
+    <img alt="" src="data:image/webp;base64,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">
+    <p id="splash-text" role="status">Loading…</p>
+    <div id="splash-bar"></div>
+    <button id="splash-retry" type="button">Try again</button>
+  </div>
+  <script>
+    (() => {
+      const texts = {
+        en: ['Loading…', 'The game could not start. Check your internet connection and try again.', 'Try again'],
+        de: ['Wird geladen…', 'Das Spiel konnte nicht gestartet werden. Prüfe deine Internetverbindung und versuche es erneut.', 'Erneut versuchen'],
+        ko: ['불러오는 중…', '게임을 시작하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', '다시 시도'],
+      };
+      // The first language the app has too, as Flutter picks it.
+      const language = (navigator.languages ?? [navigator.language])
+        .map((tag) => tag.slice(0, 2).toLowerCase())
+        .find((code) => code in texts) ?? 'en';
+      const [loading, failed, retry] = texts[language];
+      const splash = document.getElementById('splash');
+      const text = document.getElementById('splash-text');
+      const button = document.getElementById('splash-retry');
+      document.documentElement.lang = language;
+      text.textContent = loading;
+      button.textContent = retry;
+      button.addEventListener('click', () => location.reload());
+
+      const onFailure = (event) => {
+        // A file that is not a script, such as an image, is no reason to give up.
+        if (event.target instanceof Element && event.target.tagName !== 'SCRIPT') return;
+        text.textContent = failed;
+        splash.classList.add('failed');
+      };
+      // "error" with capture also sees a script that could not be downloaded.
+      window.addEventListener('error', onFailure, true);
+      window.addEventListener('unhandledrejection', onFailure);
+      window.addEventListener('flutter-first-frame', () => {
+        window.removeEventListener('error', onFailure, true);
+        window.removeEventListener('unhandledrejection', onFailure);
+        splash.remove();
+      }, { once: true });
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

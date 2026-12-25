@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flame/components.dart';
@@ -5,6 +6,7 @@ import 'package:flame/game.dart';
 import 'package:flame/events.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/ui/features/game/views/sprite_cache.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/long_tube.dart';
@@ -76,6 +78,7 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   AudioPool? _pourPool;
   AudioPool? _tubeCompletePool;
   AudioPool? _errorPool;
+  bool _isRemoved = false;
   BlockedTapEvent? _lastSeenBlockedTap;
 
   void updateState(GameViewModelState newState) {
@@ -238,15 +241,35 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+    // Not awaited: Flame shows the board only once onLoad is done, and on the
+    // web the sounds have to be downloaded first (#153).
+    unawaited(_loadSound('pouring.mp3', (pool) => _pourPool = pool));
+    unawaited(_loadSound('tube_complete.mp3', (pool) => _tubeCompletePool = pool));
+    unawaited(_loadSound('error_beep.mp3', (pool) => _errorPool = pool));
+  }
+
+  /// Makes the players of a sound. Tests put in their own.
+  @visibleForTesting
+  static Future<AudioPool> Function(String file) createPool = _createPool;
+
+  static Future<AudioPool> _createPool(String file) => FlameAudio.createPool(file, maxPlayers: 2);
+
+  /// Hands over the sound [file] once it is ready. Until then, and if it cannot
+  /// be loaded, the game goes without it.
+  Future<void> _loadSound(String file, void Function(AudioPool pool) onReady) async {
     try {
-      _pourPool = await FlameAudio.createPool('pouring.mp3', maxPlayers: 2);
-      _tubeCompletePool = await FlameAudio.createPool('tube_complete.mp3', maxPlayers: 2);
-      _errorPool = await FlameAudio.createPool('error_beep.mp3', maxPlayers: 2);
+      final pool = await createPool(file);
+      if (_isRemoved) {
+        await pool.dispose();
+      } else {
+        onReady(pool);
+      }
     } catch (_) {}
   }
 
   @override
   void onRemove() {
+    _isRemoved = true;
     _pourPool?.dispose();
     _tubeCompletePool?.dispose();
     _errorPool?.dispose();
@@ -290,6 +313,8 @@ class WaterSortGame extends FlameGame with TapCallbacks, ScaleCallbacks {
       colorCount: level.colorCount,
       extraTubes: _state.extraTubesAdded,
       reservedSlots: ExtraTubeCharges.perLevelLimit,
+      wide: WideScreen.isWide(containerWidth),
+      rowCount: hasLong ? LongTube.rows : null,
     );
     final bestRowCounts = layout.rowCounts;
     final bestTubeWidth = layout.tubeWidth;

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/page_header.dart';
@@ -31,6 +32,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     final currentLevel = state.progress?.currentLevel ?? 1;
 
     final int totalLevelsToShow = currentLevel + 10;
+    final side = WideScreen.margin(context);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -39,7 +41,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
           children: [
             PageHeader(title: l10n.levelGame),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              padding: EdgeInsets.fromLTRB(24 + side, 16, 24 + side, 0),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -62,7 +64,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              padding: EdgeInsets.fromLTRB(24 + side, 24, 24 + side, 0),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -80,7 +82,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
             // Grid of levels
             Expanded(
               child: GridView.builder(
-                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                padding: EdgeInsets.fromLTRB(24 + side, 12, 24 + side, 24),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
                   crossAxisSpacing: 14,

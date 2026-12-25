@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 
 /// Back button and centered title at the top of a page opened from home.
@@ -10,7 +11,10 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16 + WideScreen.margin(context),
+        vertical: 8,
+      ),
       child: Row(
         children: [
           GestureDetector(

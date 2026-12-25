@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/page_header.dart';
@@ -24,6 +25,7 @@ class RandomSetupView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(homeViewModelProvider);
     final vm = ref.read(homeViewModelProvider.notifier);
+    final side = WideScreen.margin(context);
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -33,7 +35,7 @@ class RandomSetupView extends ConsumerWidget {
             PageHeader(title: l10n.randomPuzzle),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                padding: EdgeInsets.fromLTRB(20 + side, 12, 20 + side, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -96,7 +98,7 @@ class RandomSetupView extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 20),
               child: TangibleButton(
                 key: const Key('random_start_button'),
                 text: l10n.startShort,

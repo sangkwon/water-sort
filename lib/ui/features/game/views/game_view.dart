@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
 
+import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/l10n/app_localizations.dart';
@@ -328,7 +329,10 @@ class _GameViewState extends ConsumerState<GameView> {
               child: Column(
                 children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(
+                horizontal: 16 + WideScreen.margin(context),
+                vertical: 8,
+              ),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -419,7 +423,10 @@ class _GameViewState extends ConsumerState<GameView> {
     final l10n = AppLocalizations.of(context)!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(
+                horizontal: 16 + WideScreen.margin(context),
+                vertical: 8,
+              ),
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -623,7 +630,8 @@ class _GameViewState extends ConsumerState<GameView> {
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
+          child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -723,6 +731,7 @@ class _GameViewState extends ConsumerState<GameView> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -793,7 +802,8 @@ class _GameViewState extends ConsumerState<GameView> {
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
+          child: Padding(
           padding: const EdgeInsets.all(24),
           child: Consumer(
             builder: (context, ref, _) {
@@ -907,6 +917,7 @@ class _GameViewState extends ConsumerState<GameView> {
             },
           ),
         ),
+        ),
       ),
     );
   }
@@ -927,7 +938,8 @@ class _GameViewState extends ConsumerState<GameView> {
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
+          child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1000,6 +1012,7 @@ class _GameViewState extends ConsumerState<GameView> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
@@ -1017,7 +1030,8 @@ class _GameViewState extends ConsumerState<GameView> {
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: AppColors.surface, width: 1.0),
         ),
-        child: Padding(
+        child: SingleChildScrollView(
+          child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1087,6 +1101,7 @@ class _GameViewState extends ConsumerState<GameView> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );
