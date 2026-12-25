@@ -266,6 +266,42 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backupImportFailed => '백⁠업⁠을 가⁠져⁠오⁠지 못⁠했⁠어⁠요.';
 
   @override
+  String get backupDownloadStarted =>
+      '백⁠업 파⁠일 다⁠운⁠로⁠드⁠를 시⁠작⁠했⁠어⁠요. 다⁠운⁠로⁠드 폴⁠더⁠를 확⁠인⁠해 주⁠세⁠요.';
+
+  @override
+  String get webStorageNote =>
+      '게⁠임 기⁠록⁠은 서⁠버⁠가 아⁠니⁠라 이 브⁠라⁠우⁠저⁠에⁠만 저⁠장⁠돼⁠요. 브⁠라⁠우⁠저 데⁠이⁠터⁠를 지⁠우⁠면 기⁠록⁠도 사⁠라⁠지⁠고, 다⁠른 기⁠기⁠에⁠서⁠는 보⁠이⁠지 않⁠아⁠요. 가⁠끔 백⁠업⁠을 내⁠보⁠내 두⁠세⁠요.';
+
+  @override
+  String get installApp => '앱으로 설치';
+
+  @override
+  String get installAppDesc => '홈 화⁠면⁠에⁠서 다⁠른 앱⁠처⁠럼 바⁠로 열 수 있⁠어⁠요.';
+
+  @override
+  String get iosInstallTitle => '홈 화면에 추가';
+
+  @override
+  String get iosInstallReason =>
+      '게⁠임⁠이 앱⁠처⁠럼 열⁠려⁠요. Safari는 한⁠동⁠안 쓰⁠지 않⁠은 사⁠이⁠트⁠의 기⁠록⁠을 지⁠울 수 있⁠는⁠데, 홈 화⁠면⁠에 추⁠가⁠한 앱⁠의 기⁠록⁠은 지⁠우⁠지 않⁠아⁠요.';
+
+  @override
+  String get iosInstallStepBackup =>
+      '추⁠가⁠한 앱⁠은 기⁠록⁠이 빈 채⁠로 시⁠작⁠해⁠요. 지⁠금 기⁠록⁠을 옮⁠기⁠려⁠면 먼⁠저 백⁠업⁠을 내⁠보⁠내⁠세⁠요.';
+
+  @override
+  String get iosInstallStepShare =>
+      '브⁠라⁠우⁠저⁠의 공⁠유 버⁠튼⁠을 누⁠르⁠고 \'홈 화⁠면⁠에 추⁠가\'를 고⁠르⁠세⁠요. 공⁠유⁠가 안 보⁠이⁠면 \'...\' 메⁠뉴 안⁠에 있⁠어⁠요. \'웹 앱⁠으⁠로 열⁠기\'는 켜 두⁠세⁠요.';
+
+  @override
+  String get iosInstallStepImport =>
+      '홈 화⁠면⁠에⁠서 게⁠임⁠을 열⁠고, 설⁠정⁠에⁠서 \'백⁠업 가⁠져⁠오⁠기\'로 그 파⁠일⁠을 고⁠르⁠세⁠요.';
+
+  @override
+  String get closeShort => '닫기';
+
+  @override
   String get resetProgressTitle => '진⁠행 상⁠황⁠을 초⁠기⁠화⁠할⁠까⁠요?';
 
   @override
