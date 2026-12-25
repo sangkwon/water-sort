@@ -3,6 +3,12 @@ import 'dart:ui' as ui;
 /// Pictures of things that look the same frame after frame, kept as images so
 /// they are painted once instead of on every frame (#151).
 class SpriteCache {
+  /// With [enabled] off everything is painted anew each time, which is how
+  /// tests get the picture the images have to match.
+  SpriteCache({this.enabled = true});
+
+  final bool enabled;
+
   /// Frames an image may go unused before it is dropped.
   static const int _maxIdleFrames = 180;
 
@@ -38,6 +44,14 @@ class SpriteCache {
     void Function(ui.Canvas canvas) paint, {
     double opacity = 1.0,
   }) {
+    if (!enabled) {
+      if (opacity < 1.0) {
+        canvas.saveLayer(bounds, ui.Paint()..color = ui.Color.fromRGBO(0, 0, 0, opacity));
+      }
+      paint(canvas);
+      if (opacity < 1.0) canvas.restore();
+      return;
+    }
     final sprite = _sprites[key] ??= _record(bounds, paint);
     sprite.lastUsed = _frame;
     _paint.color = ui.Color.fromRGBO(0, 0, 0, opacity);

@@ -644,7 +644,8 @@ class TubeComponent extends PositionComponent {
     required this.tube,
     required this.isSelected,
     required this.sprites,
-  });
+    int? bubbleSeed,
+  }) : bubbleSeed = bubbleSeed ?? math.Random().nextInt(1000000);
 
   final SpriteCache sprites;
   final int index;
@@ -679,7 +680,7 @@ class TubeComponent extends PositionComponent {
 
   Vector2 originalPosition = Vector2.zero();
   double time = 0.0;
-  final int bubbleSeed = math.Random().nextInt(1000000);
+  final int bubbleSeed;
 
   /// Pours (already committed to [tube]) whose animation is still playing.
   final List<ActivePourAnimation> outgoingPours = [];
