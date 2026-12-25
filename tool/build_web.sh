@@ -63,4 +63,16 @@ mv "$app" "$out/b/$build"
 replace "$out/index.html" '  <base href="/">' "  <base href=\"/b/$build/\">
   <meta name=\"commit\" content=\"$commit\">"
 
+# An installed app starts from what the manifest says. All of that has to be at
+# the root: the folders are gone after the next deploy.
+for file in index.html 404.html _headers manifest.json favicon.png icons/Icon-192.png; do
+  [ -f "$out/$file" ] || { echo "build_web.sh: $out/$file is missing" >&2; exit 1; }
+done
+for text in 'href="/manifest.json"' 'href="/favicon.png"' 'href="/icons/Icon-192.png"'; do
+  grep -qF "$text" "$out/index.html" || { echo "build_web.sh: index.html lacks $text" >&2; exit 1; }
+done
+for file in flutter_bootstrap.js main.dart.js main.dart.wasm assets/FontManifest.json; do
+  [ -f "$out/b/$build/$file" ] || { echo "build_web.sh: b/$build/$file is missing" >&2; exit 1; }
+done
+
 echo "Built $out: commit $commit, app b/$build, engine e/$engine"
