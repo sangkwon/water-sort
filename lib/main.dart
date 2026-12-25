@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:watersort/data/services/hive_service.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_theme.dart';
+import 'package:watersort/ui/core/web_fonts/web_fonts.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/home/views/home_view.dart';
 
@@ -13,8 +14,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final hiveService = HiveService();
-  await hiveService.init();
-
+  await Future.wait([hiveService.init(), WebFonts.load()]);
 
   runApp(
     ProviderScope(
