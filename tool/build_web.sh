@@ -5,7 +5,7 @@
 # changed. So every build is served from an address of its own: only the files
 # that browsers always check again stay at the root, index.html above all.
 #
-#   index.html, 404.html, manifest.json, icons, _headers
+#   index.html, en/index.html, 404.html, manifest.json, icons, _headers
 #   b/<hash>/  the app
 #   e/<hash>/  Flutter's drawing engine. It is half of the download, and changes
 #              only with a new Flutter version.
@@ -62,6 +62,17 @@ build=$(folder_hash "$app")
 mv "$app" "$out/b/$build"
 replace "$out/index.html" '  <base href="/">' "  <base href=\"/b/$build/\">
   <meta name=\"commit\" content=\"$commit\">"
+
+# The page again with the English texts for search engines (#165).
+mkdir -p "$out/en"
+cp "$out/index.html" "$out/en/index.html"
+replace "$out/en/index.html" '<html lang="ko">' '<html lang="en">'
+replace "$out/en/index.html" '  <title>워터 소트 (Water Sort) - 광고 없는 무제한 물 색깔 퍼즐</title>' \
+  '  <title>Water Sort - Unlimited Color Puzzle, No Ads</title>'
+replace "$out/en/index.html" '  <meta name="description" content="광고 없이, 횟수 제한 없이 하고 싶은 만큼 즐기는 무료 퍼즐 게임. 색깔 물을 옮겨 같은 색끼리 모으세요. 레벨은 끝없이 이어지고, 설치 없이 바로 시작합니다.">' \
+  '  <meta name="description" content="A free puzzle game with no ads and no limits: play as much as you like. Pour colored water until every bottle holds one color. Endless levels, nothing to install.">'
+replace "$out/en/index.html" '  <link rel="canonical" href="https://watersort.commit101.com/">' \
+  '  <link rel="canonical" href="https://watersort.commit101.com/en/">'
 
 # An installed app starts from what the manifest says. All of that has to be at
 # the root: the folders are gone after the next deploy.
