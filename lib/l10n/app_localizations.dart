@@ -379,6 +379,12 @@ abstract class AppLocalizations {
   /// **'Moves'**
   String get moves;
 
+  /// No description provided for @starMoveLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'up to {count}'**
+  String starMoveLimit(int count);
+
   /// No description provided for @hint.
   ///
   /// In en, this message translates to:

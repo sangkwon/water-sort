@@ -60,6 +60,8 @@
   "retry": "다시",
   "undo": "되돌리기",
   "moves": "이동",
+  "starMoveLimit": "{count}번까지",
+  "@starMoveLimit": {"placeholders": {"count": {"type": "int"}}},
   "hint": "힌트",
   "hintsUsed": "힌트 {count}번 사용",
   "@hintsUsed": {"placeholders": {"count": {"type": "int"}}},

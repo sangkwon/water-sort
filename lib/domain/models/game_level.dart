@@ -87,6 +87,20 @@ class GameLevel {
     return max(1, stars - penalty);
   }
 
+  /// The most moves that still earn [stars] (#172), by [calculateStars] itself
+  /// so the two can't disagree. Null when moves don't limit it: one star is
+  /// always earned, and hints or added tubes can put [stars] out of reach.
+  int? moveLimitForStars(int stars, {int hintsUsed = 0, int extraTubesAdded = 0}) {
+    bool earns(int moves) =>
+        calculateStars(moves, hintsUsed: hintsUsed, extraTubesAdded: extraTubesAdded) >= stars;
+    if (stars <= 1 || !earns(0)) return null;
+    var limit = 0;
+    while (earns(limit + 1)) {
+      limit++;
+    }
+    return limit;
+  }
+
 
 
   GameLevel copyWith({

@@ -154,6 +154,14 @@ class GameViewModelState {
         extraTubesAdded: extraTubesAdded,
       ) ??
       1;
+
+  /// The most moves this game can end with and keep [earnedStars] (#172).
+  /// Null at one star, which can't be lost.
+  int? get starMoveLimit => level?.moveLimitForStars(
+        earnedStars,
+        hintsUsed: hintsUsed,
+        extraTubesAdded: extraTubesAdded,
+      );
   final String? error;
   final bool isRandomMode;
   final String? randomDifficulty;

@@ -94,5 +94,17 @@ void main() {
         }
       }
     });
+
+    test('the move limit for a number of stars matches calculateStars (#172)', () {
+      const l = GameLevel(levelNumber: 1, optimalMoves: 10, tubes: []);
+      expect(l.moveLimitForStars(3), 10);
+      expect(l.moveLimitForStars(2), 13);
+      expect(l.moveLimitForStars(1), isNull);
+      // One hint: two stars need what three needed before.
+      expect(l.moveLimitForStars(3, hintsUsed: 1), isNull);
+      expect(l.moveLimitForStars(2, hintsUsed: 1), 10);
+      expect(l.moveLimitForStars(2, hintsUsed: 3), isNull);
+      expect(l.moveLimitForStars(2, extraTubesAdded: 1), isNull);
+    });
   });
 }

@@ -258,6 +258,7 @@ class _GameViewState extends ConsumerState<GameView> {
           s.extraTubeCharges,
           s.nextExtraTubeIn,
           s.extraTubesAdded,
+          s.hintsUsed,
         ),
       ),
     );
@@ -465,31 +466,7 @@ class _GameViewState extends ConsumerState<GameView> {
               ),
             ),
             _buildAddTubeButton(state),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.moves,
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.subtext,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '${state.moveCount}',
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.headingWhite,
-                  ),
-                ),
-              ],
-            ),
+            _buildMoves(state, l10n),
             if (state.isHintHelperEnabled)
               _buildHintButton(state, l10n),
           ],
@@ -498,6 +475,91 @@ class _GameViewState extends ConsumerState<GameView> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The move count, with the stars still within reach and the most moves that
+  /// keep them right below it (#172), so the bar gets no wider.
+  Widget _buildMoves(GameViewModelState state, AppLocalizations l10n) {
+    final stars = state.earnedStars;
+    final limit = state.starMoveLimit;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.moves,
+              style: TextStyle(
+                fontFamily: AppColors.font,
+                fontSize: 13,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: AppColors.subtext,
+                letterSpacing: 0.8,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${state.moveCount}',
+              style: TextStyle(
+                fontFamily: AppColors.font,
+                fontSize: 18,
+                height: 1.1,
+                fontWeight: FontWeight.w900,
+                color: AppColors.headingWhite,
+              ),
+            ),
+          ],
+        ),
+        if (state.level != null)
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              // Holds the room of the full target: the bar scales to its width,
+              // so the board would resize when the limit goes away.
+              Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: _buildStarTarget(0, l10n.starMoveLimit(state.level!.optimalMoves)),
+              ),
+              KeyedSubtree(
+                key: const Key('star_target'),
+                child: _buildStarTarget(stars, limit == null ? null : l10n.starMoveLimit(limit)),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _buildStarTarget(int stars, String? limit) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int i = 0; i < 3; i++)
+          Icon(
+            i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 13,
+            color: i < stars ? AppColors.accent : AppColors.borderStrong,
+          ),
+        if (limit != null) ...[
+          const SizedBox(width: 3),
+          Text(
+            limit,
+            style: TextStyle(
+              fontFamily: AppColors.font,
+              fontSize: 12,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: AppColors.subtext,
+            ),
+          ),
+        ],
+      ],
     );
   }
 

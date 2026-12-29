@@ -160,6 +160,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moves => 'Moves';
 
   @override
+  String starMoveLimit(int count) {
+    return 'up to $count';
+  }
+
+  @override
   String get hint => 'Hint';
 
   @override

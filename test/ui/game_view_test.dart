@@ -64,6 +64,53 @@ void main() {
     expect(gameState(tester).canUndo, isFalse);
   });
 
+  testWidgets('shows the moves that keep the stars, and drops a star past them (#172)', (tester) async {
+    const level = GameLevel(levelNumber: 1, optimalMoves: 2, tubes: [
+      Tube(colors: [r, r, g, g]),
+      Tube(colors: [g, g, r, r]),
+      Tube(colors: []),
+    ]);
+    final target = find.byKey(const Key('star_target'));
+    Finder inTarget(Finder f) => find.descendant(of: target, matching: f);
+    int stars() => inTarget(find.byIcon(Icons.star_rounded)).evaluate().length;
+
+    await openLevel(tester, level);
+    expect(stars(), 3);
+    expect(inTarget(find.text('up to 2')), findsOneWidget);
+
+    for (var i = 0; i < 2; i++) {
+      await pour(tester, 0, 2);
+      await settle(tester);
+      await tester.tap(find.text('Undo'));
+      await settle(tester);
+    }
+    expect(stars(), 3); // 2 moves: still within the limit
+    await pour(tester, 0, 2);
+    expect(gameState(tester).moveCount, 3);
+    expect(stars(), 2);
+    expect(inTarget(find.text('up to 3')), findsOneWidget);
+    await pour(tester, 1, 0);
+    expect(stars(), 1);
+    expect(inTarget(find.textContaining('up to')), findsNothing);
+    await settle(tester);
+  });
+
+  testWidgets('a hint lowers the shown stars at once (#172)', (tester) async {
+    await hive.repository().setHintHelperEnabled(true);
+    await openLevel(tester, easyLevel);
+    await tester.tap(find.text('Hint'));
+    await tester.pump();
+    for (var i = 0; i < 40 && gameState(tester).isSolving; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    await tester.pump();
+    final target = find.byKey(const Key('star_target'));
+    expect(find.descendant(of: target, matching: find.byIcon(Icons.star_rounded)), findsNWidgets(2));
+    expect(find.descendant(of: target, matching: find.text('up to 3')), findsOneWidget);
+    await settle(tester);
+  });
+
   testWidgets('tapping two tubes pours, and UNDO reverts it', (tester) async {
     await openLevel(tester, easyLevel);
 

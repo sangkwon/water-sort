@@ -156,6 +156,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get moves => '이동';
 
   @override
+  String starMoveLimit(int count) {
+    return '$count번까지';
+  }
+
+  @override
   String get hint => '힌트';
 
   @override

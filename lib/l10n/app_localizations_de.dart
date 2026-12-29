@@ -160,6 +160,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get moves => 'Züge';
 
   @override
+  String starMoveLimit(int count) {
+    return 'bis $count';
+  }
+
+  @override
   String get hint => 'Hinweis';
 
   @override
