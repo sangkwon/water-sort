@@ -1,0 +1,5 @@
+- Der Spielbildschirm zeigt jetzt, mit wie vielen Zügen du noch 3 Sterne bekommst.
+- Tippe auf die Züge, um zu sehen, wie es Sterne gibt.
+- Level mit 3 Sternen sind in der Levelauswahl jetzt goldfarben.
+- Die Tasten für Hinweis und Zusatzglas sind jetzt oben.
+- Backups enthalten jetzt auch dein laufendes Spiel und deine Zusatzgläser.
