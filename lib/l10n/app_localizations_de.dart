@@ -165,6 +165,49 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get starGuideTitle => 'So gibt es Sterne';
+
+  @override
+  String starGuideUpTo(int count) {
+    return 'bis $count Züge';
+  }
+
+  @override
+  String starGuideFrom(int count) {
+    return 'ab $count Zügen';
+  }
+
+  @override
+  String get starGuideAnyMoves => 'egal wie viele Züge';
+
+  @override
+  String get starGuideLostToHint => 'nicht mit Hinweisen';
+
+  @override
+  String get starGuideLostToTube => 'nicht mit Zusatzglas';
+
+  @override
+  String get starGuideFewHints => '1–2 Hinweise';
+
+  @override
+  String get starGuideOneLess => '1 Stern weniger';
+
+  @override
+  String get starGuideManyHints => 'Ab 3 Hinweisen';
+
+  @override
+  String get starGuideTwoLess => '2 Sterne weniger';
+
+  @override
+  String get starGuideTube => 'Zusatzglas';
+
+  @override
+  String get starGuideOneOnly => 'nur 1 Stern';
+
+  @override
+  String get starGuideNow => 'jetzt';
+
+  @override
   String get hint => 'Hinweis';
 
   @override

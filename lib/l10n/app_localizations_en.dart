@@ -165,6 +165,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get starGuideTitle => 'How to earn stars';
+
+  @override
+  String starGuideUpTo(int count) {
+    return 'up to $count moves';
+  }
+
+  @override
+  String starGuideFrom(int count) {
+    return 'from $count moves';
+  }
+
+  @override
+  String get starGuideAnyMoves => 'any number of moves';
+
+  @override
+  String get starGuideLostToHint => 'not with hints used';
+
+  @override
+  String get starGuideLostToTube => 'not with a tube added';
+
+  @override
+  String get starGuideFewHints => '1–2 hints used';
+
+  @override
+  String get starGuideOneLess => '1 star less';
+
+  @override
+  String get starGuideManyHints => '3 or more hints';
+
+  @override
+  String get starGuideTwoLess => '2 stars less';
+
+  @override
+  String get starGuideTube => 'Tube added';
+
+  @override
+  String get starGuideOneOnly => '1 star only';
+
+  @override
+  String get starGuideNow => 'now';
+
+  @override
   String get hint => 'Hint';
 
   @override
