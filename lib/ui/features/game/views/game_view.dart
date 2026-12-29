@@ -160,71 +160,22 @@ class _GameViewState extends ConsumerState<GameView> {
   Widget _buildAddTubeButton(GameViewModelState state) {
     final l10n = AppLocalizations.of(context)!;
     final enabled = state.canAddTube;
-    final color = enabled ? Colors.white : AppColors.subtext;
-    final wait = state.extraTubeCharges < ExtraTubeCharges.max ? state.nextExtraTubeIn : null;
+    final color = enabled ? AppColors.accent : AppColors.subtext;
+    // Out of charges: say when the next one comes instead of what it does.
+    final isWaiting = state.extraTubeCharges == 0 && !state.isExtraTubeLimitReached;
 
-    return GestureDetector(
+    return _BarButton(
       onTap: _onAddTubePressed,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(
-          color: enabled ? AppColors.accent : AppColors.border,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: enabled ? AppColors.accentDark : AppColors.borderStrong,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        // Compact (issue #29): the recharge countdown sits under the bottle
-        // icons instead of beside them, so the button stays narrow.
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add_rounded, size: 16, color: color),
-            const SizedBox(width: 2),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // One small bottle per charge slot: filled = available, faded = recharging.
-                    for (int i = 0; i < ExtraTubeCharges.max; i++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 1),
-                        child: CustomPaint(
-                          size: const Size(6, 15),
-                          painter: _ChargeBottlePainter(
-                            available: i < state.extraTubeCharges,
-                            color: color,
-                            emptyColor: color.withValues(alpha: enabled ? 0.35 : 0.3),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                if (wait != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Text(
-                      _formatWait(l10n, wait),
-                      style: TextStyle(
-                        fontFamily: AppColors.font,
-                        fontSize: 10,
-                        height: 1.0,
-                        fontWeight: FontWeight.w700,
-                        color: color,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
+      enabled: enabled,
+      label: isWaiting ? _formatWait(l10n, state.nextExtraTubeIn) : l10n.addTube,
+      badge: '${state.extraTubeCharges}',
+      icon: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(size: const Size(8, 18), painter: _BottlePainter(color)),
+          const SizedBox(width: 2),
+          Icon(Icons.add_rounded, size: 15, color: color),
+        ],
       ),
     );
   }
@@ -405,10 +356,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 vertical: 8,
               ),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 7, 8, 7),
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(24),
@@ -429,51 +377,32 @@ class _GameViewState extends ConsumerState<GameView> {
               child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            GestureDetector(
-              onTap: state.canUndo
-                  ? () => ref
-                        .read(gameViewModelProvider.notifier)
-                        .undoMove()
-                  : null,
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.undo_rounded,
-                      size: 18,
-                      color: state.canUndo
-                          ? AppColors.accent
-                          : AppColors.subtext.withValues(alpha: 0.35),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.undo,
-                      style: TextStyle(
-                        fontFamily: AppColors.font,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: state.canUndo
-                            ? AppColors.accent
-                            : AppColors.subtext.withValues(alpha: 0.35),
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            // The gaps stay when the row is scaled down to fit.
-            const SizedBox(width: 8),
-            _buildAddTubeButton(state),
-            const SizedBox(width: 8),
             _buildMoves(state, l10n),
-            if (state.isHintHelperEnabled) ...[
-              const SizedBox(width: 8),
-              _buildHintButton(state, l10n),
-            ],
+            // The gap stays when the row is scaled down to fit.
+            const SizedBox(width: 10),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _BarButton(
+                  onTap: state.canUndo
+                      ? () => ref.read(gameViewModelProvider.notifier).undoMove()
+                      : null,
+                  enabled: state.canUndo,
+                  label: l10n.undo,
+                  icon: Icon(
+                    Icons.undo_rounded,
+                    size: 20,
+                    color: state.canUndo ? AppColors.accent : AppColors.subtext,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                _buildAddTubeButton(state),
+                if (state.isHintHelperEnabled) ...[
+                  const SizedBox(width: 6),
+                  _buildHintButton(state, l10n),
+                ],
+              ],
+            ),
           ],
               ),
             ),
@@ -490,6 +419,7 @@ class _GameViewState extends ConsumerState<GameView> {
     final limit = state.starMoveLimit;
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -518,9 +448,10 @@ class _GameViewState extends ConsumerState<GameView> {
             ),
           ],
         ),
+        const SizedBox(height: 3),
         if (state.level != null)
           Stack(
-            alignment: Alignment.center,
+            alignment: AlignmentDirectional.centerStart,
             children: [
               // Holds the room of the full target: the bar scales to its width,
               // so the board would resize when the limit goes away.
@@ -580,7 +511,7 @@ class _GameViewState extends ConsumerState<GameView> {
 
   Widget _buildHintButton(GameViewModelState state, AppLocalizations l10n) {
     final hintColor = _hintButtonColor(state);
-    return GestureDetector(
+    return _BarButton(
       onTap: state.isSolving
           ? null
           : () async {
@@ -598,41 +529,14 @@ class _GameViewState extends ConsumerState<GameView> {
                 );
               }
             },
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (state.isSolving)
-              SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: hintColor,
-                ),
-              )
-            else
-              Icon(
-                Icons.lightbulb_rounded,
-                size: 18,
-                color: hintColor,
-              ),
-            const SizedBox(width: 6),
-            Text(
-              l10n.hint,
-              style: TextStyle(
-                fontFamily: AppColors.font,
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: hintColor,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-      ),
+      label: l10n.hint,
+      icon: state.isSolving
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: hintColor),
+            )
+          : Icon(Icons.lightbulb_rounded, size: 20, color: hintColor),
     );
   }
 
@@ -1210,54 +1114,116 @@ class _HudTitle extends ConsumerWidget {
   }
 }
 
-/// A tiny test-tube icon for one add-tube charge.
-class _ChargeBottlePainter extends CustomPainter {
-  _ChargeBottlePainter({required this.available, required this.color, required this.emptyColor});
+/// One action of the bar below the board: an icon over a short label, the same
+/// size for all of them. [badge] is a small count in the corner.
+class _BarButton extends StatelessWidget {
+  const _BarButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.enabled = true,
+    this.badge,
+  });
 
-  final bool available;
+  final Widget icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = this.badge;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 60,
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        decoration: BoxDecoration(
+          color: enabled ? AppColors.card : null,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: enabled ? AppColors.borderStrong : AppColors.border),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Opacity(
+              opacity: enabled ? 1 : 0.5,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(height: 20, child: Center(child: icon)),
+                  const SizedBox(height: 2),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: AppColors.font,
+                          fontSize: 11,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: enabled ? AppColors.headingWhite : AppColors.subtext,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (badge != null)
+              PositionedDirectional(
+                top: 0,
+                end: 5,
+                child: Text(
+                  badge,
+                  style: TextStyle(
+                    fontFamily: AppColors.font,
+                    fontSize: 11,
+                    height: 1.0,
+                    fontWeight: FontWeight.w700,
+                    color: enabled ? AppColors.accentDark : AppColors.subtext,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// An empty bottle, like those on the board.
+class _BottlePainter extends CustomPainter {
+  _BottlePainter(this.color);
+
   final Color color;
-  final Color emptyColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final r = w / 2;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
     // Open top, straight sides, round bottom.
     final body = Path()
       ..moveTo(0, 2)
       ..lineTo(0, h - r)
       ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
       ..lineTo(w, 2);
-    if (available) {
-      final fill = Path()
-        ..moveTo(0, h * 0.3)
-        ..lineTo(0, h - r)
-        ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
-        ..lineTo(w, h * 0.3)
-        ..close();
-      canvas.drawPath(fill, Paint()..color = color);
-    }
-    canvas.drawPath(
-      body,
-      Paint()
-        ..color = available ? color : emptyColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas.drawPath(body, paint);
     // Rim.
-    canvas.drawLine(
-      const Offset(-1, 1.5),
-      Offset(w + 1, 1.5),
-      Paint()
-        ..color = available ? color : emptyColor
-        ..strokeWidth = 1.3
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas.drawLine(const Offset(-1.5, 1.5), Offset(w + 1.5, 1.5), paint);
   }
 
   @override
-  bool shouldRepaint(_ChargeBottlePainter old) =>
-      old.available != available || old.color != color || old.emptyColor != emptyColor;
+  bool shouldRepaint(_BottlePainter old) => old.color != color;
 }

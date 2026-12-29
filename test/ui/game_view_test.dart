@@ -216,8 +216,8 @@ void main() {
     await settle(tester);
   });
 
-  Color hintTextColor(WidgetTester tester) =>
-      tester.widget<Text>(find.text('Hint')).style!.color!;
+  Color hintColor(WidgetTester tester) =>
+      tester.widget<Icon>(find.byIcon(Icons.lightbulb_rounded)).color!;
 
   testWidgets('Hint Helper off hides Hint button and never shows stuck dialog', (tester) async {
     await openLevel(tester, almostStuckLevel);
@@ -235,7 +235,7 @@ void main() {
     await openLevel(tester, almostStuckLevel);
 
     expect(find.text('Hint'), findsOneWidget);
-    expect(hintTextColor(tester), const Color(0xFFFFB300));
+    expect(hintColor(tester), const Color(0xFFFFB300));
 
     await tester.tap(find.text('Hint'));
     await tester.pump();
@@ -248,7 +248,7 @@ void main() {
     await pour(tester, 3, 2);
     await settle(tester);
     expect(gameState(tester).isStuck, isFalse);
-    expect(hintTextColor(tester), const Color(0xFFFFB300));
+    expect(hintColor(tester), const Color(0xFFFFB300));
     expect(find.text("Can't Be Solved"), findsNothing);
   });
 
@@ -259,17 +259,17 @@ void main() {
     await openLevel(tester, almostStuckLevel);
 
     expect(gameState(tester).isStuck, isFalse);
-    expect(hintTextColor(tester), const Color(0xFF16A34A));
+    expect(hintColor(tester), const Color(0xFF16A34A));
 
     await pour(tester, 3, 2);
     expect(gameState(tester).isStuck, isTrue);
     await settle(tester);
     expect(find.text("Can't Be Solved"), findsNothing);
-    expect(hintTextColor(tester), const Color(0xFFDC2626));
+    expect(hintColor(tester), const Color(0xFFDC2626));
 
     await tester.tap(find.text('Undo'));
     await settle(tester);
     expect(gameState(tester).isStuck, isFalse);
-    expect(hintTextColor(tester), const Color(0xFF16A34A));
+    expect(hintColor(tester), const Color(0xFF16A34A));
   });
 }

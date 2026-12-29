@@ -116,10 +116,10 @@ void main() {
       tester,
     ) async {
       final repo = hive.repository();
-      // Widest bar: a recharge countdown plus the check button.
+      // Every button, with the countdown shown when no charge is left.
       await repo.saveExtraTubeCharges(
         ExtraTubeCharges(
-          charges: ExtraTubeCharges.max - 1,
+          charges: 0,
           anchor: DateTime.now(),
         ),
       );
