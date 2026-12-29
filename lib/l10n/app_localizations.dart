@@ -397,11 +397,11 @@ abstract class AppLocalizations {
   /// **'up to {count} moves'**
   String starGuideUpTo(int count);
 
-  /// No description provided for @starGuideFrom.
+  /// No description provided for @starGuideMore.
   ///
   /// In en, this message translates to:
-  /// **'from {count} moves'**
-  String starGuideFrom(int count);
+  /// **'any more'**
+  String get starGuideMore;
 
   /// No description provided for @starGuideAnyMoves.
   ///

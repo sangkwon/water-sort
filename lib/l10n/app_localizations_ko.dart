@@ -169,9 +169,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String starGuideFrom(int count) {
-    return '$count번부터';
-  }
+  String get starGuideMore => '그 이상';
 
   @override
   String get starGuideAnyMoves => '몇 번이든';
