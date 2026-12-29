@@ -385,6 +385,84 @@ abstract class AppLocalizations {
   /// **'up to {count}'**
   String starMoveLimit(int count);
 
+  /// No description provided for @starGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to earn stars'**
+  String get starGuideTitle;
+
+  /// No description provided for @starGuideUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'up to {count} moves'**
+  String starGuideUpTo(int count);
+
+  /// No description provided for @starGuideFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {count} moves'**
+  String starGuideFrom(int count);
+
+  /// No description provided for @starGuideAnyMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'any number of moves'**
+  String get starGuideAnyMoves;
+
+  /// No description provided for @starGuideLostToHint.
+  ///
+  /// In en, this message translates to:
+  /// **'not with hints used'**
+  String get starGuideLostToHint;
+
+  /// No description provided for @starGuideLostToTube.
+  ///
+  /// In en, this message translates to:
+  /// **'not with a tube added'**
+  String get starGuideLostToTube;
+
+  /// No description provided for @starGuideFewHints.
+  ///
+  /// In en, this message translates to:
+  /// **'1–2 hints used'**
+  String get starGuideFewHints;
+
+  /// No description provided for @starGuideOneLess.
+  ///
+  /// In en, this message translates to:
+  /// **'1 star less'**
+  String get starGuideOneLess;
+
+  /// No description provided for @starGuideManyHints.
+  ///
+  /// In en, this message translates to:
+  /// **'3 or more hints'**
+  String get starGuideManyHints;
+
+  /// No description provided for @starGuideTwoLess.
+  ///
+  /// In en, this message translates to:
+  /// **'2 stars less'**
+  String get starGuideTwoLess;
+
+  /// No description provided for @starGuideTube.
+  ///
+  /// In en, this message translates to:
+  /// **'Tube added'**
+  String get starGuideTube;
+
+  /// No description provided for @starGuideOneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'1 star only'**
+  String get starGuideOneOnly;
+
+  /// No description provided for @starGuideNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get starGuideNow;
+
   /// No description provided for @hint.
   ///
   /// In en, this message translates to:

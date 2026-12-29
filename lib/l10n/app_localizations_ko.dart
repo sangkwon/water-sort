@@ -161,6 +161,49 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get starGuideTitle => '별 안내';
+
+  @override
+  String starGuideUpTo(int count) {
+    return '$count번까지';
+  }
+
+  @override
+  String starGuideFrom(int count) {
+    return '$count번부터';
+  }
+
+  @override
+  String get starGuideAnyMoves => '몇 번이든';
+
+  @override
+  String get starGuideLostToHint => '힌트 없이 풀 때만';
+
+  @override
+  String get starGuideLostToTube => '빈 병 추가 없이 풀 때만';
+
+  @override
+  String get starGuideFewHints => '힌트 1~2번 쓰면';
+
+  @override
+  String get starGuideOneLess => '별 1개 줄어요';
+
+  @override
+  String get starGuideManyHints => '힌트 3번부터';
+
+  @override
+  String get starGuideTwoLess => '별 2개 줄어요';
+
+  @override
+  String get starGuideTube => '빈 병을 추가하면';
+
+  @override
+  String get starGuideOneOnly => '별 1개만 남아요';
+
+  @override
+  String get starGuideNow => '지금';
+
+  @override
   String get hint => '힌트';
 
   @override

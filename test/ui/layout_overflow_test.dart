@@ -9,6 +9,7 @@ import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/tube.dart';
 import 'package:watersort/main.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
+import 'package:watersort/ui/features/game/views/star_guide.dart';
 import 'package:watersort/ui/providers.dart';
 
 import '../helpers/app_harness.dart';
@@ -108,6 +109,24 @@ void main() {
   Future<void> pumpFor(WidgetTester tester, Duration d) async {
     for (var t = Duration.zero; t < d; t += const Duration(milliseconds: 100)) {
       await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final lang in ['en', 'ko', 'de']) {
+    for (final (width, scale) in [...sizes, (360.0, 2.0)]) {
+      testWidgets('the star guide fits at ${width}dp, font x$scale, $lang (#177)', (tester) async {
+        await hive.repository().setLocale(lang);
+        await pumpApp(tester, width, scale);
+        await tester.tap(find.byKey(const Key('home_play_button')));
+        await pumpFor(tester, const Duration(milliseconds: 600));
+        await waitForGame(tester);
+        await tester.tap(find.byKey(const Key('star_target')));
+        await pumpFor(tester, const Duration(milliseconds: 400));
+        final guide = tester.getRect(find.byType(StarGuide));
+        expect(guide.top, greaterThanOrEqualTo(0));
+        expect(guide.right, lessThanOrEqualTo(width));
+        expect(tester.takeException(), isNull);
+      });
     }
   }
 

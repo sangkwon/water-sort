@@ -111,6 +111,69 @@ void main() {
     await settle(tester);
   });
 
+  group('star guide (#177)', () {
+    Finder row(int stars, Finder f) =>
+        find.descendant(of: find.byKey(Key('star_guide_$stars')), matching: f);
+
+    Future<void> openGuide(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('star_target')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('How to earn stars'), findsOneWidget);
+    }
+
+    testWidgets('shows the moves for each star; a tap closes it and pours nothing', (tester) async {
+      await openLevel(tester, easyLevel);
+      await openGuide(tester);
+      expect(row(3, find.text('up to 3 moves')), findsOneWidget);
+      expect(row(3, find.text('now')), findsOneWidget);
+      expect(row(2, find.text('up to 4 moves')), findsOneWidget);
+      expect(row(1, find.text('from 5 moves')), findsOneWidget);
+
+      await tapTube(tester, 0);
+      await settle(tester);
+      expect(find.text('How to earn stars'), findsNothing);
+      expect(gameState(tester).selectedTubeIndex, isNull);
+
+      // A tap on the bubble itself closes it too.
+      await openGuide(tester);
+      await tester.tap(find.text('How to earn stars'));
+      await settle(tester);
+      expect(find.text('How to earn stars'), findsNothing);
+    });
+
+    testWidgets('counts the hints used so far', (tester) async {
+      await hive.repository().setHintHelperEnabled(true);
+      await openLevel(tester, easyLevel);
+      await tester.tap(find.byTooltip('Hint'));
+      await tester.pump();
+      for (var i = 0; i < 40 && gameState(tester).isSolving; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
+      expect(gameState(tester).hintsUsed, 1);
+      await openGuide(tester);
+      expect(row(3, find.text('not with hints used')), findsOneWidget);
+      expect(row(2, find.text('up to 3 moves')), findsOneWidget);
+      expect(row(2, find.text('now')), findsOneWidget);
+      expect(row(1, find.text('from 4 moves')), findsOneWidget);
+    });
+
+    testWidgets('an added tube leaves one star', (tester) async {
+      await openLevel(tester, easyLevel);
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await settle(tester);
+      await tester.tap(find.text('Yes'));
+      await settle(tester);
+      expect(gameState(tester).extraTubesAdded, 1);
+      await openGuide(tester);
+      expect(row(3, find.text('not with a tube added')), findsOneWidget);
+      expect(row(2, find.text('not with a tube added')), findsOneWidget);
+      expect(row(1, find.text('any number of moves')), findsOneWidget);
+      expect(row(1, find.text('now')), findsOneWidget);
+    });
+  });
+
   testWidgets('tapping two tubes pours, and UNDO reverts it', (tester) async {
     await openLevel(tester, easyLevel);
 

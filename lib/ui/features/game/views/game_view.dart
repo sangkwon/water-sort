@@ -13,6 +13,8 @@ import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
 import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/view_models/game_view_model.dart';
+import 'package:watersort/ui/features/game/views/bottle_painter.dart';
+import 'package:watersort/ui/features/game/views/star_guide.dart';
 import 'package:watersort/ui/providers.dart';
 import 'package:watersort/ui/features/game/views/water_sort_game.dart';
 
@@ -93,6 +95,7 @@ class GameView extends ConsumerStatefulWidget {
 
 class _GameViewState extends ConsumerState<GameView> {
   WaterSortGame? _game;
+  final _bottomBarKey = GlobalKey();
   Timer? _chargeTicker;
 
   @override
@@ -167,7 +170,7 @@ class _GameViewState extends ConsumerState<GameView> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomPaint(size: const Size(7, 16), painter: _BottlePainter(color)),
+          CustomPaint(size: const Size(7, 16), painter: BottlePainter(color)),
           const SizedBox(width: 2),
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -368,6 +371,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 vertical: 8,
               ),
       child: Container(
+        key: _bottomBarKey,
         padding: const EdgeInsets.fromLTRB(16, 7, 8, 7),
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.8),
@@ -389,7 +393,15 @@ class _GameViewState extends ConsumerState<GameView> {
               child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildMoves(state, l10n),
+            Semantics(
+              button: true,
+              hint: l10n.starGuideTitle,
+              child: GestureDetector(
+                onTap: _showStarGuide,
+                behavior: HitTestBehavior.opaque,
+                child: _buildMoves(state, l10n),
+              ),
+            ),
             // The gap stays when the row is scaled down to fit.
             const SizedBox(width: 10),
             _buildUndoButton(state, l10n),
@@ -399,6 +411,20 @@ class _GameViewState extends ConsumerState<GameView> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Explains the stars in a bubble above the moves (#177).
+  void _showStarGuide() {
+    final state = ref.read(gameViewModelProvider);
+    // Once solved, the complete dialog is about to open.
+    if (state.level == null || state.isComplete) return;
+    final bar = _bottomBarKey.currentContext!.findRenderObject()! as RenderBox;
+    showStarGuide(
+      context,
+      state: state,
+      // From the bottom, so it stays above the bar if the window is resized.
+      bottom: MediaQuery.sizeOf(context).height - bar.localToGlobal(Offset.zero).dy,
     );
   }
 
@@ -502,12 +528,7 @@ class _GameViewState extends ConsumerState<GameView> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (int i = 0; i < 3; i++)
-          Icon(
-            i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: 13,
-            color: i < stars ? AppColors.accent : AppColors.borderStrong,
-          ),
+        StarRow(stars, size: 13),
         if (limit != null) ...[
           const SizedBox(width: 3),
           Text(
@@ -1160,35 +1181,4 @@ class _TopBarButton extends StatelessWidget {
     final label = this.label;
     return label == null ? button : Tooltip(message: label, child: button);
   }
-}
-
-/// An empty bottle, like those on the board.
-class _BottlePainter extends CustomPainter {
-  _BottlePainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final r = w / 2;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round;
-    // Open top, straight sides, round bottom.
-    final body = Path()
-      ..moveTo(0, 2)
-      ..lineTo(0, h - r)
-      ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
-      ..lineTo(w, 2);
-    canvas.drawPath(body, paint);
-    // Rim.
-    canvas.drawLine(const Offset(-1.5, 1.5), Offset(w + 1.5, 1.5), paint);
-  }
-
-  @override
-  bool shouldRepaint(_BottlePainter old) => old.color != color;
 }
