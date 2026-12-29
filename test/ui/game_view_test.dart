@@ -128,7 +128,7 @@ void main() {
       expect(row(3, find.text('up to 3 moves')), findsOneWidget);
       expect(row(3, find.text('now')), findsOneWidget);
       expect(row(2, find.text('up to 4 moves')), findsOneWidget);
-      expect(row(1, find.text('from 5 moves')), findsOneWidget);
+      expect(row(1, find.text('any more')), findsOneWidget);
 
       await tapTube(tester, 0);
       await settle(tester);
@@ -156,7 +156,7 @@ void main() {
       expect(row(3, find.text('not with hints used')), findsOneWidget);
       expect(row(2, find.text('up to 3 moves')), findsOneWidget);
       expect(row(2, find.text('now')), findsOneWidget);
-      expect(row(1, find.text('from 4 moves')), findsOneWidget);
+      expect(row(1, find.text('any more')), findsOneWidget);
     });
 
     testWidgets('an added tube leaves one star', (tester) async {

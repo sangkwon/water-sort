@@ -173,9 +173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String starGuideFrom(int count) {
-    return 'from $count moves';
-  }
+  String get starGuideMore => 'any more';
 
   @override
   String get starGuideAnyMoves => 'any number of moves';

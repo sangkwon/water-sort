@@ -173,9 +173,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String starGuideFrom(int count) {
-    return 'ab $count Zügen';
-  }
+  String get starGuideMore => 'darüber';
 
   @override
   String get starGuideAnyMoves => 'egal wie viele Züge';

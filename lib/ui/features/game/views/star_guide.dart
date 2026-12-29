@@ -133,8 +133,8 @@ class StarGuide extends StatelessWidget {
     } else if (isLost) {
       moves = state.extraTubesAdded > 0 ? l10n.starGuideLostToTube : l10n.starGuideLostToHint;
     } else {
-      final twoStars = _limit(2);
-      moves = twoStars == null ? l10n.starGuideAnyMoves : l10n.starGuideFrom(twoStars + 1);
+      // Not "from 87 moves": next to "up to 86" it reads as one move apart (#179).
+      moves = _limit(2) == null ? l10n.starGuideAnyMoves : l10n.starGuideMore;
     }
     return Container(
       key: Key('star_guide_$stars'),
