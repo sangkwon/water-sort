@@ -465,10 +465,15 @@ class _GameViewState extends ConsumerState<GameView> {
                 ),
               ),
             ),
+            // The gaps stay when the row is scaled down to fit.
+            const SizedBox(width: 8),
             _buildAddTubeButton(state),
+            const SizedBox(width: 8),
             _buildMoves(state, l10n),
-            if (state.isHintHelperEnabled)
+            if (state.isHintHelperEnabled) ...[
+              const SizedBox(width: 8),
               _buildHintButton(state, l10n),
+            ],
           ],
               ),
             ),
