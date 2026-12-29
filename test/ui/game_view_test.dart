@@ -98,7 +98,7 @@ void main() {
   testWidgets('a hint lowers the shown stars at once (#172)', (tester) async {
     await hive.repository().setHintHelperEnabled(true);
     await openLevel(tester, easyLevel);
-    await tester.tap(find.text('Hint'));
+    await tester.tap(find.byTooltip('Hint'));
     await tester.pump();
     for (var i = 0; i < 40 && gameState(tester).isSolving; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -152,13 +152,13 @@ void main() {
   testWidgets('the complete dialog tells how many hints were used (#110)', (tester) async {
     await hive.repository().setHintHelperEnabled(true);
     await openLevel(tester, easyLevel);
-    await tester.tap(find.text('Hint'));
+    await tester.tap(find.byTooltip('Hint'));
     await tester.pump();
     for (var i = 0; i < 40 && gameState(tester).isSolving; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
     }
-    await tester.tap(find.text('Hint')); // same board: still one hint
+    await tester.tap(find.byTooltip('Hint')); // same board: still one hint
     await tester.pump();
     await settle(tester);
     await tapTube(tester, gameState(tester).selectedTubeIndex!); // put it back
@@ -221,7 +221,7 @@ void main() {
 
   testWidgets('Hint Helper off hides Hint button and never shows stuck dialog', (tester) async {
     await openLevel(tester, almostStuckLevel);
-    expect(find.text('Hint'), findsNothing);
+    expect(find.byTooltip('Hint'), findsNothing);
     expect(gameState(tester).isStuck, isFalse);
 
     await pour(tester, 3, 2);
@@ -234,10 +234,10 @@ void main() {
     await hive.repository().setHintHelperEnabled(true);
     await openLevel(tester, almostStuckLevel);
 
-    expect(find.text('Hint'), findsOneWidget);
+    expect(find.byTooltip('Hint'), findsOneWidget);
     expect(hintColor(tester), const Color(0xFFFFB300));
 
-    await tester.tap(find.text('Hint'));
+    await tester.tap(find.byTooltip('Hint'));
     await tester.pump();
     for (var i = 0; i < 40 && gameState(tester).isSolving; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));

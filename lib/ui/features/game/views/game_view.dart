@@ -159,22 +159,33 @@ class _GameViewState extends ConsumerState<GameView> {
 
   Widget _buildAddTubeButton(GameViewModelState state) {
     final l10n = AppLocalizations.of(context)!;
-    final enabled = state.canAddTube;
-    final color = enabled ? AppColors.accent : AppColors.subtext;
-    // Out of charges: say when the next one comes instead of what it does.
-    final isWaiting = state.extraTubeCharges == 0 && !state.isExtraTubeLimitReached;
+    final color = state.canAddTube ? AppColors.headingWhite : AppColors.subtext.withValues(alpha: 0.5);
 
-    return _BarButton(
+    return _TopBarButton(
       onTap: _onAddTubePressed,
-      enabled: enabled,
-      label: isWaiting ? _formatWait(l10n, state.nextExtraTubeIn) : l10n.addTube,
-      badge: '${state.extraTubeCharges}',
-      icon: Row(
+      label: l10n.addTube,
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomPaint(size: const Size(8, 18), painter: _BottlePainter(color)),
+          CustomPaint(size: const Size(7, 16), painter: _BottlePainter(color)),
           const SizedBox(width: 2),
-          Icon(Icons.add_rounded, size: 15, color: color),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded, size: 11, color: color),
+              Text(
+                '${state.extraTubeCharges}',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontFamily: AppColors.font,
+                  fontSize: 11,
+                  height: 1.0,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -266,8 +277,8 @@ class _GameViewState extends ConsumerState<GameView> {
               ),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: 8,
+                  vertical: 4,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surface.withValues(alpha: 0.8),
@@ -278,35 +289,36 @@ class _GameViewState extends ConsumerState<GameView> {
                   ),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    GestureDetector(
+                    _TopBarButton(
                       onTap: () => Navigator.pop(context),
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: AppColors.headingWhite,
-                        ),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: AppColors.headingWhite,
                       ),
                     ),
+                    const SizedBox(width: 4),
                     Expanded(
-                      child: Center(
-                        child: _HudTitle(levelNumber: widget.levelNumber),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _HudTitle(levelNumber: widget.levelNumber),
+                        ),
                       ),
                     ),
-                    GestureDetector(
+                    // Up here, away from the thumb: these are used less often
+                    // than undo, and a slip costs stars (#172).
+                    if (state.isHintHelperEnabled) _buildHintButton(state, l10n),
+                    _buildAddTubeButton(state),
+                    _TopBarButton(
                       onTap: _showRestartConfirmationDialog,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          size: 20,
-                          color: AppColors.headingWhite,
-                        ),
+                      label: l10n.restart,
+                      child: Icon(
+                        Icons.refresh_rounded,
+                        size: 20,
+                        color: AppColors.headingWhite,
                       ),
                     ),
                   ],
@@ -380,32 +392,46 @@ class _GameViewState extends ConsumerState<GameView> {
             _buildMoves(state, l10n),
             // The gap stays when the row is scaled down to fit.
             const SizedBox(width: 10),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _BarButton(
-                  onTap: state.canUndo
-                      ? () => ref.read(gameViewModelProvider.notifier).undoMove()
-                      : null,
-                  enabled: state.canUndo,
-                  label: l10n.undo,
-                  icon: Icon(
-                    Icons.undo_rounded,
-                    size: 20,
-                    color: state.canUndo ? AppColors.accent : AppColors.subtext,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                _buildAddTubeButton(state),
-                if (state.isHintHelperEnabled) ...[
-                  const SizedBox(width: 6),
-                  _buildHintButton(state, l10n),
-                ],
-              ],
-            ),
+            _buildUndoButton(state, l10n),
           ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUndoButton(GameViewModelState state, AppLocalizations l10n) {
+    final enabled = state.canUndo;
+    return GestureDetector(
+      onTap: enabled ? () => ref.read(gameViewModelProvider.notifier).undoMove() : null,
+      behavior: HitTestBehavior.opaque,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.borderStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.undo_rounded, size: 20, color: AppColors.accent),
+              const SizedBox(width: 6),
+              Text(
+                l10n.undo,
+                style: TextStyle(
+                  fontFamily: AppColors.font,
+                  fontSize: 15,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.headingWhite,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -511,7 +537,7 @@ class _GameViewState extends ConsumerState<GameView> {
 
   Widget _buildHintButton(GameViewModelState state, AppLocalizations l10n) {
     final hintColor = _hintButtonColor(state);
-    return _BarButton(
+    return _TopBarButton(
       onTap: state.isSolving
           ? null
           : () async {
@@ -530,7 +556,7 @@ class _GameViewState extends ConsumerState<GameView> {
               }
             },
       label: l10n.hint,
-      icon: state.isSolving
+      child: state.isSolving
           ? SizedBox(
               width: 16,
               height: 16,
@@ -1069,6 +1095,7 @@ class _HudTitle extends ConsumerWidget {
       final puzzle = DailyPuzzle.forKey(dailyDate);
       return Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.dailyDateTitle(puzzle.date),
@@ -1114,86 +1141,24 @@ class _HudTitle extends ConsumerWidget {
   }
 }
 
-/// One action of the bar below the board: an icon over a short label, the same
-/// size for all of them. [badge] is a small count in the corner.
-class _BarButton extends StatelessWidget {
-  const _BarButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.enabled = true,
-    this.badge,
-  });
+/// An icon of the bar above the board. [label] names it for screen readers and
+/// on hover or long press.
+class _TopBarButton extends StatelessWidget {
+  const _TopBarButton({required this.child, required this.onTap, this.label});
 
-  final Widget icon;
-  final String label;
+  final Widget child;
   final VoidCallback? onTap;
-  final bool enabled;
-  final String? badge;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
-    final badge = this.badge;
-    return GestureDetector(
+    final button = GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 60,
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        decoration: BoxDecoration(
-          color: enabled ? AppColors.card : null,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: enabled ? AppColors.borderStrong : AppColors.border),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Opacity(
-              opacity: enabled ? 1 : 0.5,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(height: 20, child: Center(child: icon)),
-                  const SizedBox(height: 2),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontFamily: AppColors.font,
-                          fontSize: 11,
-                          height: 1.2,
-                          fontWeight: FontWeight.w700,
-                          color: enabled ? AppColors.headingWhite : AppColors.subtext,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (badge != null)
-              PositionedDirectional(
-                top: 0,
-                end: 5,
-                child: Text(
-                  badge,
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 11,
-                    height: 1.0,
-                    fontWeight: FontWeight.w700,
-                    color: enabled ? AppColors.accentDark : AppColors.subtext,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+      child: SizedBox(width: 38, height: 36, child: Center(child: child)),
     );
+    final label = this.label;
+    return label == null ? button : Tooltip(message: label, child: button);
   }
 }
 
