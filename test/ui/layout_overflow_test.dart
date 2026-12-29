@@ -112,14 +112,14 @@ void main() {
   }
 
   for (final (width, scale) in sizes) {
-    testWidgets('game bottom bar fits at ${width}dp, font x$scale', (
+    testWidgets('game bars fit at ${width}dp, font x$scale', (
       tester,
     ) async {
       final repo = hive.repository();
-      // Widest bar: a recharge countdown plus the check button.
+      // Every button, and no charge left.
       await repo.saveExtraTubeCharges(
         ExtraTubeCharges(
-          charges: ExtraTubeCharges.max - 1,
+          charges: 0,
           anchor: DateTime.now(),
         ),
       );
@@ -132,7 +132,8 @@ void main() {
       expect(find.byType(GameView), findsOneWidget);
       await waitForGame(tester);
       expect(find.text('Undo'), findsOneWidget);
-      expect(find.text('30 min'), findsOneWidget);
+      expect(find.byTooltip('Hint'), findsOneWidget);
+      expect(find.byTooltip('Add Tube'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // A growing move count must still fit.

@@ -61,6 +61,8 @@
   "retry": "Retry",
   "undo": "Undo",
   "moves": "Moves",
+  "starMoveLimit": "up to {count}",
+  "@starMoveLimit": {"placeholders": {"count": {"type": "int"}}},
   "hint": "Hint",
   "hintsUsed": "{count, plural, =1{1 hint used} other{{count} hints used}}",
   "@hintsUsed": {"placeholders": {"count": {"type": "int"}}},

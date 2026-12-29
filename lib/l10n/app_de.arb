@@ -60,6 +60,8 @@
   "retry": "Wiederholen",
   "undo": "Rückgängig",
   "moves": "Züge",
+  "starMoveLimit": "bis {count}",
+  "@starMoveLimit": {"placeholders": {"count": {"type": "int"}}},
   "hint": "Hinweis",
   "hintsUsed": "{count, plural, =1{1 Hinweis genutzt} other{{count} Hinweise genutzt}}",
   "@hintsUsed": {"placeholders": {"count": {"type": "int"}}},

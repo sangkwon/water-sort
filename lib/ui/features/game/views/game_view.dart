@@ -159,72 +159,34 @@ class _GameViewState extends ConsumerState<GameView> {
 
   Widget _buildAddTubeButton(GameViewModelState state) {
     final l10n = AppLocalizations.of(context)!;
-    final enabled = state.canAddTube;
-    final color = enabled ? Colors.white : AppColors.subtext;
-    final wait = state.extraTubeCharges < ExtraTubeCharges.max ? state.nextExtraTubeIn : null;
+    final color = state.canAddTube ? AppColors.headingWhite : AppColors.subtext.withValues(alpha: 0.5);
 
-    return GestureDetector(
+    return _TopBarButton(
       onTap: _onAddTubePressed,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(
-          color: enabled ? AppColors.accent : AppColors.border,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: enabled ? AppColors.accentDark : AppColors.borderStrong,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        // Compact (issue #29): the recharge countdown sits under the bottle
-        // icons instead of beside them, so the button stays narrow.
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.add_rounded, size: 16, color: color),
-            const SizedBox(width: 2),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // One small bottle per charge slot: filled = available, faded = recharging.
-                    for (int i = 0; i < ExtraTubeCharges.max; i++)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 1),
-                        child: CustomPaint(
-                          size: const Size(6, 15),
-                          painter: _ChargeBottlePainter(
-                            available: i < state.extraTubeCharges,
-                            color: color,
-                            emptyColor: color.withValues(alpha: enabled ? 0.35 : 0.3),
-                          ),
-                        ),
-                      ),
-                  ],
+      label: l10n.addTube,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(size: const Size(7, 16), painter: _BottlePainter(color)),
+          const SizedBox(width: 2),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded, size: 11, color: color),
+              Text(
+                '${state.extraTubeCharges}',
+                textScaler: TextScaler.noScaling,
+                style: TextStyle(
+                  fontFamily: AppColors.font,
+                  fontSize: 11,
+                  height: 1.0,
+                  fontWeight: FontWeight.w700,
+                  color: color,
                 ),
-                if (wait != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 1),
-                    child: Text(
-                      _formatWait(l10n, wait),
-                      style: TextStyle(
-                        fontFamily: AppColors.font,
-                        fontSize: 10,
-                        height: 1.0,
-                        fontWeight: FontWeight.w700,
-                        color: color,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -258,6 +220,7 @@ class _GameViewState extends ConsumerState<GameView> {
           s.extraTubeCharges,
           s.nextExtraTubeIn,
           s.extraTubesAdded,
+          s.hintsUsed,
         ),
       ),
     );
@@ -314,8 +277,8 @@ class _GameViewState extends ConsumerState<GameView> {
               ),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: 8,
+                  vertical: 4,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surface.withValues(alpha: 0.8),
@@ -326,35 +289,36 @@ class _GameViewState extends ConsumerState<GameView> {
                   ),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    GestureDetector(
+                    _TopBarButton(
                       onTap: () => Navigator.pop(context),
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: AppColors.headingWhite,
-                        ),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: AppColors.headingWhite,
                       ),
                     ),
+                    const SizedBox(width: 4),
                     Expanded(
-                      child: Center(
-                        child: _HudTitle(levelNumber: widget.levelNumber),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _HudTitle(levelNumber: widget.levelNumber),
+                        ),
                       ),
                     ),
-                    GestureDetector(
+                    // Up here, away from the thumb: these are used less often
+                    // than undo, and a slip costs stars (#172).
+                    if (state.isHintHelperEnabled) _buildHintButton(state, l10n),
+                    _buildAddTubeButton(state),
+                    _TopBarButton(
                       onTap: _showRestartConfirmationDialog,
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          size: 20,
-                          color: AppColors.headingWhite,
-                        ),
+                      label: l10n.restart,
+                      child: Icon(
+                        Icons.refresh_rounded,
+                        size: 20,
+                        color: AppColors.headingWhite,
                       ),
                     ),
                   ],
@@ -404,10 +368,7 @@ class _GameViewState extends ConsumerState<GameView> {
                 vertical: 8,
               ),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 7, 8, 7),
         decoration: BoxDecoration(
           color: AppColors.surface.withValues(alpha: 0.8),
           borderRadius: BorderRadius.circular(24),
@@ -428,76 +389,139 @@ class _GameViewState extends ConsumerState<GameView> {
               child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            GestureDetector(
-              onTap: state.canUndo
-                  ? () => ref
-                        .read(gameViewModelProvider.notifier)
-                        .undoMove()
-                  : null,
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.all(4.0),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.undo_rounded,
-                      size: 18,
-                      color: state.canUndo
-                          ? AppColors.accent
-                          : AppColors.subtext.withValues(alpha: 0.35),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.undo,
-                      style: TextStyle(
-                        fontFamily: AppColors.font,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: state.canUndo
-                            ? AppColors.accent
-                            : AppColors.subtext.withValues(alpha: 0.35),
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            _buildAddTubeButton(state),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  l10n.moves,
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.subtext,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  '${state.moveCount}',
-                  style: TextStyle(
-                    fontFamily: AppColors.font,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.headingWhite,
-                  ),
-                ),
-              ],
-            ),
-            if (state.isHintHelperEnabled)
-              _buildHintButton(state, l10n),
+            _buildMoves(state, l10n),
+            // The gap stays when the row is scaled down to fit.
+            const SizedBox(width: 10),
+            _buildUndoButton(state, l10n),
           ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildUndoButton(GameViewModelState state, AppLocalizations l10n) {
+    final enabled = state.canUndo;
+    return GestureDetector(
+      onTap: enabled ? () => ref.read(gameViewModelProvider.notifier).undoMove() : null,
+      behavior: HitTestBehavior.opaque,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.borderStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.undo_rounded, size: 20, color: AppColors.accent),
+              const SizedBox(width: 6),
+              Text(
+                l10n.undo,
+                style: TextStyle(
+                  fontFamily: AppColors.font,
+                  fontSize: 15,
+                  height: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.headingWhite,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The move count, with the stars still within reach and the most moves that
+  /// keep them right below it (#172), so the bar gets no wider.
+  Widget _buildMoves(GameViewModelState state, AppLocalizations l10n) {
+    final stars = state.earnedStars;
+    final limit = state.starMoveLimit;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.moves,
+              style: TextStyle(
+                fontFamily: AppColors.font,
+                fontSize: 13,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                color: AppColors.subtext,
+                letterSpacing: 0.8,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${state.moveCount}',
+              style: TextStyle(
+                fontFamily: AppColors.font,
+                fontSize: 18,
+                height: 1.1,
+                fontWeight: FontWeight.w900,
+                color: AppColors.headingWhite,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 3),
+        if (state.level != null)
+          Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [
+              // Holds the room of the full target: the bar scales to its width,
+              // so the board would resize when the limit goes away.
+              Visibility(
+                visible: false,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: _buildStarTarget(0, l10n.starMoveLimit(state.level!.optimalMoves)),
+              ),
+              KeyedSubtree(
+                key: const Key('star_target'),
+                child: _buildStarTarget(stars, limit == null ? null : l10n.starMoveLimit(limit)),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _buildStarTarget(int stars, String? limit) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (int i = 0; i < 3; i++)
+          Icon(
+            i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+            size: 13,
+            color: i < stars ? AppColors.accent : AppColors.borderStrong,
+          ),
+        if (limit != null) ...[
+          const SizedBox(width: 3),
+          Text(
+            limit,
+            style: TextStyle(
+              fontFamily: AppColors.font,
+              fontSize: 12,
+              height: 1.0,
+              fontWeight: FontWeight.w700,
+              color: AppColors.subtext,
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -513,7 +537,7 @@ class _GameViewState extends ConsumerState<GameView> {
 
   Widget _buildHintButton(GameViewModelState state, AppLocalizations l10n) {
     final hintColor = _hintButtonColor(state);
-    return GestureDetector(
+    return _TopBarButton(
       onTap: state.isSolving
           ? null
           : () async {
@@ -531,41 +555,14 @@ class _GameViewState extends ConsumerState<GameView> {
                 );
               }
             },
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (state.isSolving)
-              SizedBox(
-                width: 14,
-                height: 14,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: hintColor,
-                ),
-              )
-            else
-              Icon(
-                Icons.lightbulb_rounded,
-                size: 18,
-                color: hintColor,
-              ),
-            const SizedBox(width: 6),
-            Text(
-              l10n.hint,
-              style: TextStyle(
-                fontFamily: AppColors.font,
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                color: hintColor,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-      ),
+      label: l10n.hint,
+      child: state.isSolving
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: hintColor),
+            )
+          : Icon(Icons.lightbulb_rounded, size: 20, color: hintColor),
     );
   }
 
@@ -1098,6 +1095,7 @@ class _HudTitle extends ConsumerWidget {
       final puzzle = DailyPuzzle.forKey(dailyDate);
       return Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.dailyDateTitle(puzzle.date),
@@ -1143,54 +1141,54 @@ class _HudTitle extends ConsumerWidget {
   }
 }
 
-/// A tiny test-tube icon for one add-tube charge.
-class _ChargeBottlePainter extends CustomPainter {
-  _ChargeBottlePainter({required this.available, required this.color, required this.emptyColor});
+/// An icon of the bar above the board. [label] names it for screen readers and
+/// on hover or long press.
+class _TopBarButton extends StatelessWidget {
+  const _TopBarButton({required this.child, required this.onTap, this.label});
 
-  final bool available;
+  final Widget child;
+  final VoidCallback? onTap;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(width: 38, height: 36, child: Center(child: child)),
+    );
+    final label = this.label;
+    return label == null ? button : Tooltip(message: label, child: button);
+  }
+}
+
+/// An empty bottle, like those on the board.
+class _BottlePainter extends CustomPainter {
+  _BottlePainter(this.color);
+
   final Color color;
-  final Color emptyColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
     final r = w / 2;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
     // Open top, straight sides, round bottom.
     final body = Path()
       ..moveTo(0, 2)
       ..lineTo(0, h - r)
       ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
       ..lineTo(w, 2);
-    if (available) {
-      final fill = Path()
-        ..moveTo(0, h * 0.3)
-        ..lineTo(0, h - r)
-        ..arcToPoint(Offset(w, h - r), radius: Radius.circular(r), clockwise: false)
-        ..lineTo(w, h * 0.3)
-        ..close();
-      canvas.drawPath(fill, Paint()..color = color);
-    }
-    canvas.drawPath(
-      body,
-      Paint()
-        ..color = available ? color : emptyColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas.drawPath(body, paint);
     // Rim.
-    canvas.drawLine(
-      const Offset(-1, 1.5),
-      Offset(w + 1, 1.5),
-      Paint()
-        ..color = available ? color : emptyColor
-        ..strokeWidth = 1.3
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas.drawLine(const Offset(-1.5, 1.5), Offset(w + 1.5, 1.5), paint);
   }
 
   @override
-  bool shouldRepaint(_ChargeBottlePainter old) =>
-      old.available != available || old.color != color || old.emptyColor != emptyColor;
+  bool shouldRepaint(_BottlePainter old) => old.color != color;
 }
