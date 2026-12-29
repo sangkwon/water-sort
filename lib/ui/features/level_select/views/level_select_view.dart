@@ -135,36 +135,22 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
     Color borderColor = AppColors.surface;
     Widget content;
     bool isClickable = !isLocked;
+    bool isPerfect = false;
 
     if (isCompleted) {
-      borderColor = AppColors.accent.withOpacity(0.4);
       final state = ref.read(homeViewModelProvider);
-      final stars = (state.levelStars[levelNumber] ?? state.levelStars[levelNumber.toString()] ?? 0) as int;
-      content = Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '$levelNumber',
-            style: TextStyle(
-              fontFamily: AppColors.font,
-              fontSize: 20,
-              color: AppColors.headingWhite.withOpacity(0.9),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(3, (starIndex) {
-              final isStarred = starIndex < (stars > 0 ? stars : 3);
-              return Icon(
-                Icons.star_rounded,
-                size: 10,
-                color: isStarred ? AppColors.accent : AppColors.border,
-              );
-            }),
-          ),
-        ],
-      );
+      final saved = (state.levelStars[levelNumber] ?? state.levelStars[levelNumber.toString()] ?? 0) as int;
+      // Levels cleared before stars were saved have no record.
+      final stars = saved > 0 ? saved : 3;
+      isPerfect = stars >= 3;
+      if (isPerfect) {
+        cardBg = AppColors.gold;
+        borderColor = AppColors.goldDark;
+      } else {
+        cardBg = AppColors.card;
+        borderColor = AppColors.borderStrong;
+      }
+      content = _buildCompletedContent(levelNumber, stars);
     } else if (isCurrent) {
       borderColor = AppColors.accent;
       cardBg = AppColors.surface;
@@ -197,7 +183,7 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: borderColor,
-            width: isCurrent ? 1.8 : 1.0,
+            width: isCurrent || isPerfect ? 1.8 : 1.0,
           ),
           boxShadow: [
             if (isCurrent)
@@ -217,6 +203,56 @@ class _LevelSelectViewState extends ConsumerState<LevelSelectView> {
         alignment: Alignment.center,
         child: content,
       ),
+    );
+  }
+
+  /// Three stars: a gold tile with a dark band of stars. Fewer: a pale tile
+  /// where the missing stars are empty outlines (#171).
+  Widget _buildCompletedContent(int levelNumber, int stars) {
+    final isPerfect = stars >= 3;
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '$levelNumber',
+                style: TextStyle(
+                  fontFamily: AppColors.font,
+                  fontSize: 21,
+                  fontWeight: isPerfect ? FontWeight.w700 : FontWeight.w500,
+                  color: isPerfect ? AppColors.headingWhite : AppColors.subtext,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Container(
+          key: Key(isPerfect ? 'level_${levelNumber}_perfect' : 'level_${levelNumber}_improvable'),
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          decoration: BoxDecoration(
+            color: isPerfect ? AppColors.goldDark : null,
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(8)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(3, (i) {
+              final isEarned = i < stars;
+              return Icon(
+                isEarned ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: 17,
+                color: isPerfect
+                    ? AppColors.onAccent
+                    : isEarned
+                        ? AppColors.gold
+                        : AppColors.borderStrong,
+              );
+            }),
+          ),
+        ),
+      ],
     );
   }
 }
