@@ -40,6 +40,10 @@ class AppColors {
   static const Color wood = Color(0xFFD7AE7E);
   static const Color woodDark = Color(0xFFB07F4F);
 
+  /// Earned stars, and the tile of a level cleared with all three.
+  static const Color gold = Color(0xFFFFC043);
+  static const Color goldDark = Color(0xFFC97A12);
+
   /// Font family for all UI text.
   static const String font = 'Fredoka';
 
