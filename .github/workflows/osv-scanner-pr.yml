@@ -10,7 +10,7 @@ on:
 permissions:
   actions: read
   contents: read
-  # 검사 결과를 Security > Code scanning에 올리는 데 필요
+  # 결과를 올리지 않아도, 불러오는 워크플로가 이 권한을 요구한다
   security-events: write
 
 concurrency:
@@ -21,3 +21,7 @@ jobs:
   scan:
     name: Scan
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+    with:
+      # Code scanning에는 main의 주간 검사만 올린다. 여기서도 올리면 GitHub가 PR에서
+      # 주간 검사 결과를 찾다가 "configuration not found"로 경고한다 (#174).
+      upload-sarif: false
