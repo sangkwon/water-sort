@@ -192,7 +192,7 @@ void main() {
         expect(last.bottom, lessThanOrEqualTo(screen.height));
 
         // Same margin on both sides.
-        for (final key in ['home_play_button', 'home_daily_card', 'home_level_card', 'home_random_card', 'home_multiplayer_card']) {
+        for (final key in ['home_play_button', 'home_level_card', 'home_random_card', 'home_multiplayer_card']) {
           final rect = tester.getRect(find.byKey(Key(key)));
           expect(rect.left, moreOrLessEquals(20), reason: key);
           expect(screen.width - rect.right, moreOrLessEquals(20), reason: key);

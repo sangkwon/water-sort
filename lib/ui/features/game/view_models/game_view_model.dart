@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:watersort/data/repositories/progress_repository.dart';
 import 'package:watersort/domain/models/color_only_tubes.dart';
 import 'package:watersort/domain/models/covered_tubes.dart';
-import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/game_level.dart';
 import 'package:watersort/domain/models/hidden_water.dart';
@@ -55,20 +54,6 @@ class BlockedTapEvent {
   final int tubeIndex;
 }
 
-/// The outcome of finishing a daily puzzle, for the complete dialog (#76).
-@immutable
-class DailyCompletion {
-  const DailyCompletion({required this.summary, required this.isFirstClear, required this.isNewBest});
-
-  final DailySummary summary;
-
-  /// This completion was the day's first (a replay doesn't change the record).
-  final bool isFirstClear;
-
-  /// The streak just beat the previous best.
-  final bool isNewBest;
-}
-
 @immutable
 class GameViewModelState {
   const GameViewModelState({
@@ -94,8 +79,6 @@ class GameViewModelState {
     this.randomIce = false,
     this.randomCover = false,
     this.randomHiddenWater = false,
-    this.dailyDate,
-    this.dailyResult,
     this.moveHistory = const [],
     this.isProgressSaved = false,
     this.isSuperHardModeEnabled = false,
@@ -174,14 +157,6 @@ class GameViewModelState {
   final bool randomCover;
   final bool randomHiddenWater;
 
-  /// YYYYMMDD of the daily puzzle being played (#76); null in other modes.
-  /// A daily game is also a random-mode game with that date as its seed.
-  final int? dailyDate;
-
-  /// Set once a daily puzzle is completed and recorded.
-  final DailyCompletion? dailyResult;
-
-  bool get isDailyMode => dailyDate != null;
   final List<MoveSnapshot> moveHistory;
   final bool isProgressSaved;
   final bool isSuperHardModeEnabled;
@@ -235,8 +210,6 @@ class GameViewModelState {
     int? randomSeed,
     int? randomColorCount,
     int? randomCapacity,
-    int? dailyDate,
-    DailyCompletion? Function()? dailyResult,
     List<MoveSnapshot>? moveHistory,
     bool? isProgressSaved,
     bool? isSuperHardModeEnabled,
@@ -273,8 +246,6 @@ class GameViewModelState {
       randomIce: randomIce,
       randomCover: randomCover,
       randomHiddenWater: randomHiddenWater,
-      dailyDate: dailyDate ?? this.dailyDate,
-      dailyResult: dailyResult != null ? dailyResult() : this.dailyResult,
       moveHistory: moveHistory ?? this.moveHistory,
       isProgressSaved: isProgressSaved ?? this.isProgressSaved,
       isSuperHardModeEnabled: isSuperHardModeEnabled ?? this.isSuperHardModeEnabled,
@@ -361,7 +332,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     state = state.copyWith(hintsUsed: state.hintsUsed + 1);
     // Save right away, so leaving without a move doesn't lose the hint. Before
     // the first move another game may still own the Continue slot (#95).
-    if (state.isDailyMode || !_isOtherGameSaved()) _saveCurrentState();
+    if (!_isOtherGameSaved()) _saveCurrentState();
   }
 
   @override
@@ -695,83 +666,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
     }
   }
 
-  /// Opens the daily puzzle of [dateKey] (#76), resuming its own save slot.
-  Future<void> loadDailyPuzzle(int dateKey) async {
-    await _loadDailyPuzzle(dateKey);
-    refreshExtraTubeCharges();
-  }
-
-  Future<void> _loadDailyPuzzle(int dateKey) async {
-    final puzzle = DailyPuzzle.forKey(dateKey);
-    final isHintHelper = _progressRepository.isHintHelperEnabled();
-    final isSolvabilityIndicator =
-        isHintHelper && _progressRepository.isSolvabilityIndicatorEnabled();
-    GameViewModelState base() => GameViewModelState(
-          isRandomMode: true,
-          randomDifficulty: puzzle.difficulty,
-          randomSeed: puzzle.seed,
-          randomColorCount: puzzle.colorCount,
-          randomCapacity: puzzle.capacity,
-          dailyDate: dateKey,
-          isSuperHardModeEnabled: _progressRepository.isSuperHardModeEnabled(),
-          isInstantPouringEnabled: _progressRepository.isInstantPouringEnabled(),
-          isHintHelperEnabled: isHintHelper,
-          isSolvabilityIndicatorEnabled: isSolvabilityIndicator,
-          isPourTargetHintEnabled: isHintHelper && _progressRepository.isPourTargetHintEnabled(),
-          isIdleHintEnabled: isHintHelper && _progressRepository.isIdleHintEnabled(),
-          isUndoDecrementsMovesEnabled: _progressRepository.isUndoDecrementsMovesEnabled(),
-          isSoundEffectsEnabled: _progressRepository.isSoundEffectsEnabled(),
-        );
-    state = base().copyWith(isLoading: true);
-
-    try {
-      final saved = _progressRepository.getDailySavedState();
-      if (saved != null && saved['dailyDate'] == dateKey && saved['tubes'] is List) {
-        final level = GameLevel(
-          levelNumber: -1,
-          tubes: _tubesFrom(saved['tubes'] as List),
-          optimalMoves: saved['optimalMoves'] as int? ?? 10,
-        );
-        state = base().copyWith(
-          level: level,
-          moveCount: saved['moveCount'] as int? ?? 0,
-          hintsUsed: saved['hintsUsed'] as int? ?? 0,
-          moveHistory: _historyFrom(saved['moveHistory'] as List? ?? const []),
-          extraTubesAdded: saved['extraTubesAdded'] as int? ?? 0,
-          isStuck: isSolvabilityIndicator ? isLevelStuck(level) : false,
-        );
-        return;
-      }
-      // A save of another day is stale: the daily slot holds one day only.
-      if (saved != null) _progressRepository.clearDailyState();
-
-      final level = _levelGenerator.generateRandom(
-        colorCount: puzzle.colorCount,
-        seed: puzzle.seed,
-        capacity: puzzle.capacity,
-      );
-      state = base().copyWith(level: level);
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Failed to load daily puzzle: $e');
-    }
-  }
-
-  static List<Tube> _tubesFrom(List raw) => raw.map((t) {
-        final tMap = Map<dynamic, dynamic>.from(t as Map);
-        return Tube(
-          colors: (tMap['colors'] as List).map((c) => Color(c as int)).toList(),
-          capacity: tMap['capacity'] as int,
-        );
-      }).toList();
-
-  static List<MoveSnapshot> _historyFrom(List raw) => raw.map((h) {
-        final hMap = Map<dynamic, dynamic>.from(h as Map);
-        return MoveSnapshot(
-          tubes: _tubesFrom(hMap['tubes'] as List),
-          moveCount: hMap['moveCount'] as int,
-        );
-      }).toList();
-
   /// Whether the Continue slot holds another game than the open one, which
   /// stays there until the first move (#95).
   bool _isOtherGameSaved() {
@@ -787,14 +681,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         : saved['levelNumber'] != level.levelNumber;
   }
 
-  /// Clears the save slot of the current mode.
-  void _clearSavedState() {
-    if (state.isDailyMode) {
-      _progressRepository.clearDailyState();
-    } else {
-      _progressRepository.clearActiveLevelState();
-    }
-  }
+  void _clearSavedState() => _progressRepository.clearActiveLevelState();
 
   bool isValidPour(int fromIndex, int toIndex) {
     if (state.level == null) return false;
@@ -959,10 +846,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       state = state.copyWith(isProgressSaved: true);
       _clearSavedState();
       final filledStars = state.earnedStars;
-      if (state.isDailyMode) {
-        await _completeDaily(filledStars);
-        return;
-      }
       await _progressRepository.saveLevelStars(state.level!.levelNumber, filledStars);
       if (state.isRandomMode) {
         await _progressRepository.addRandomLevelMoves(state.moveCount);
@@ -971,34 +854,12 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       }
     }
 
-    Future<void> _completeDaily(int stars) async {
-      final dateKey = state.dailyDate!;
-      final bestBefore = _progressRepository.getDailySummary().bestStreak;
-      final isFirst = await _progressRepository.recordDailyCompletion(
-        dateKey,
-        moves: state.moveCount,
-        stars: stars,
-      );
-      await _progressRepository.addRandomLevelMoves(state.moveCount);
-      // The puzzle's own day, which is yesterday when finished past midnight.
-      final summary = _progressRepository.getDailySummary(dateKey);
-      state = state.copyWith(
-        dailyResult: () => DailyCompletion(
-          summary: summary,
-          isFirstClear: isFirst,
-          isNewBest: isFirst && summary.bestStreak > bestBefore && summary.streak == summary.bestStreak,
-        ),
-      );
-    }
-
     void resetLevel() {
       _solveGeneration++;
       _cachedSolution = null;
-      if (state.isDailyMode || !_isOtherGameSaved()) _clearSavedState();
+      if (!_isOtherGameSaved()) _clearSavedState();
       if (state.level != null) {
-        if (state.isDailyMode) {
-          loadDailyPuzzle(state.dailyDate!);
-        } else if (state.isRandomMode) {
+        if (state.isRandomMode) {
           loadRandomLevel(
             state.randomDifficulty ?? 'Easy',
             colorCount: state.randomColorCount,
@@ -1104,7 +965,6 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
       if (state.randomIce) 'randomIce': true,
       if (state.randomCover) 'randomCover': true,
       if (state.randomHiddenWater) 'randomHiddenWater': true,
-      if (state.isDailyMode) 'dailyDate': state.dailyDate,
       'moveCount': state.moveCount,
       'hintsUsed': state.hintsUsed,
       'optimalMoves': level.optimalMoves,
@@ -1125,11 +985,7 @@ class GameViewModel extends StateNotifier<GameViewModelState> {
         }).toList(),
       }).toList(),
     };
-    if (state.isDailyMode) {
-      _progressRepository.saveDailyState(stateMap);
-    } else {
-      _progressRepository.saveActiveLevelState(stateMap);
-    }
+    _progressRepository.saveActiveLevelState(stateMap);
   }
 
   int _solveGeneration = 0;

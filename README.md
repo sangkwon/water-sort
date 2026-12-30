@@ -12,9 +12,9 @@ A cute, casual color-sorting puzzle game for Android, built with Flutter.
 
 ## Screenshots
 
-| Home | Game | Daily Puzzle |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/home.png" alt="Home screen" width="240" /> | <img src="docs/screenshots/game.png" alt="Game screen" width="240" /> | <img src="docs/screenshots/daily.png" alt="Daily Puzzle screen" width="240" /> |
+| Home | Game |
+| :---: | :---: |
+| <img src="docs/screenshots/home.png" alt="Home screen" width="240" /> | <img src="docs/screenshots/game.png" alt="Game screen" width="240" /> |
 
 ## About
 
@@ -31,13 +31,12 @@ Sort the colored water in the tubes until each tube contains only one color. Sim
 
 ### Added in this fork
 
-- **Daily Puzzle** — A new puzzle every day, the same for everyone, with a streak to keep up.
 - **Extra Tubes** — Stuck, or finding a level too hard? Add an empty tube to get moving again, once per level. You hold up to 5, and one comes back every 30 minutes.
 - **Stuck Detection** — The game tells you when a puzzle can no longer be solved and offers undo or restart.
 - **More Hints** — Optionally highlight where a tube can be poured, or have a tube picked up for you after 20 seconds.
 - **Pour Without Waiting** — Start the next pour while the last one is still flowing.
 - **Continue** — Pick up the last game you were playing.
-- **Simple Home** — One button to keep playing, today's puzzle, and an entry to each mode, all on one screen.
+- **Simple Home** — One button to keep playing and an entry to each mode, all on one screen.
 - **Korean** — Available in Korean, alongside English and German.
 
 ## Support the original author

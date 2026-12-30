@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/saved_game.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
@@ -109,13 +108,12 @@ class HiveService {
   }
 
   /// Erases what the reset dialog promises: completed levels, stars and the
-  /// unfinished games. Settings, extra-tube charges and daily records stay.
+  /// unfinished game. Settings and extra-tube charges stay.
   Future<void> clearProgress(String profileId) async {
     await _progressBox.delete('progress_$profileId');
     await _settingsBox.deleteAll([
       '${profileId}_level_stars',
       '${profileId}_saved_level_state',
-      '${profileId}_daily_state',
     ]);
   }
 
@@ -305,53 +303,6 @@ class HiveService {
     await _settingsBox.delete('${profileId}_saved_level_state');
   }
 
-  /// The unfinished daily puzzle (#76). Kept apart from the Continue slot so
-  /// opening the daily puzzle never discards a level in progress.
-  Map<dynamic, dynamic>? getDailySavedState() {
-    final profileId = _getActiveProfileIdSync();
-    final raw = _settingsBox.get('${profileId}_daily_state');
-    if (raw is Map) {
-      return Map<dynamic, dynamic>.from(raw);
-    }
-    return null;
-  }
-
-  Future<void> saveDailyState(Map<dynamic, dynamic> stateMap) async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.put('${profileId}_daily_state', stateMap);
-  }
-
-  Future<void> clearDailyState() async {
-    final profileId = _getActiveProfileIdSync();
-    await _settingsBox.delete('${profileId}_daily_state');
-  }
-
-  /// First completion of each day's puzzle, by YYYYMMDD key (#76).
-  Map<int, DailyRecord> getDailyRecords() {
-    final profileId = _getActiveProfileIdSync();
-    return _parseDailyRecords(_settingsBox.get('${profileId}_daily_records'));
-  }
-
-  Future<void> saveDailyRecord(int dateKey, DailyRecord record) async {
-    final profileId = _getActiveProfileIdSync();
-    final raw = _settingsBox.get('${profileId}_daily_records');
-    final map = raw is Map ? Map<dynamic, dynamic>.from(raw) : <dynamic, dynamic>{};
-    map[dateKey] = record.toMap();
-    await _settingsBox.put('${profileId}_daily_records', map);
-  }
-
-  static Map<int, DailyRecord> _parseDailyRecords(Object? raw) {
-    final result = <int, DailyRecord>{};
-    if (raw is Map) {
-      raw.forEach((k, v) {
-        final key = int.tryParse(k.toString());
-        final record = DailyRecord.fromMap(v);
-        if (key != null && record != null) result[key] = record;
-      });
-    }
-    return result;
-  }
-
   Map<dynamic, dynamic> getAllLevelStars() {
     final profileId = _getActiveProfileIdSync();
     final raw = _settingsBox.get('${profileId}_level_stars');
@@ -404,13 +355,8 @@ class HiveService {
           'totalMoves': progress.totalMoves,
         },
         'stars': stars,
-        'daily_records': {
-          for (final e in _parseDailyRecords(_settingsBox.get('${profile.id}_daily_records')).entries)
-            e.key.toString(): e.value.toMap(),
-        },
         // Null when there is none, so that restoring removes a later one (#169).
         'saved_level_state': SavedGame.read(_settingsBox.get('${profile.id}_saved_level_state')),
-        'daily_state': SavedGame.read(_settingsBox.get('${profile.id}_daily_state')),
         'extra_tubes': _extraTubesOf(profile.id),
         'settings': {
           'super_hard_mode': _settingsBox.get('${profile.id}_super_hard_mode'),
@@ -440,7 +386,8 @@ class HiveService {
 
   /// Restores [data] from [exportBackup]. The whole backup is read before
   /// anything is saved, so one that is refused (false) or cannot be read
-  /// (throws) leaves the save as it was.
+  /// (throws) leaves the save as it was. Older files may also hold the daily
+  /// puzzle's data, which is skipped (#183).
   Future<bool> importBackup(Map<String, dynamic> data) async {
     final rawProfiles = data['profiles'];
     if (rawProfiles is! List || rawProfiles.isEmpty) {
@@ -490,13 +437,6 @@ class HiveService {
         settings['${id}_level_stars'] = stars;
       }
 
-      final dailyMap = item['daily_records'];
-      if (dailyMap is Map) {
-        settings['${id}_daily_records'] = <dynamic, dynamic>{
-          for (final e in _parseDailyRecords(dailyMap).entries) e.key: e.value.toMap(),
-        };
-      }
-
       final settMap = item['settings'];
       if (settMap is Map) {
         for (final entry in settMap.entries) {
@@ -507,14 +447,13 @@ class HiveService {
       }
 
       // Files from before #169 have none of these, and leave them as they are.
-      for (final key in ['saved_level_state', 'daily_state']) {
-        if (!item.containsKey(key)) continue;
+      if (item.containsKey('saved_level_state')) {
         // The rest of the backup is worth restoring without an unreadable game.
-        final game = SavedGame.read(item[key]);
+        final game = SavedGame.read(item['saved_level_state']);
         if (game != null) {
-          settings['${id}_$key'] = game;
+          settings['${id}_saved_level_state'] = game;
         } else {
-          removedSettings.add('${id}_$key');
+          removedSettings.add('${id}_saved_level_state');
         }
       }
       if (item.containsKey('extra_tubes')) {

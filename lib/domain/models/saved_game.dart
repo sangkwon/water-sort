@@ -7,7 +7,6 @@ abstract final class SavedGame {
     'randomSeed',
     'randomColorCount',
     'randomCapacity',
-    'dailyDate',
     'hintsUsed',
     'extraTubesAdded',
   ];
