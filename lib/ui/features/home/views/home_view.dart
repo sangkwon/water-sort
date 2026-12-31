@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,8 +5,6 @@ import 'package:watersort/ui/core/wide_screen.dart';
 import 'package:watersort/l10n/app_localizations.dart';
 import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
-import 'package:watersort/domain/models/daily_puzzle.dart';
-import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
 import 'package:watersort/ui/features/level_select/views/level_select_view.dart';
 import 'package:watersort/ui/features/random/views/random_setup_view.dart';
@@ -33,13 +29,11 @@ class HomeView extends ConsumerStatefulWidget {
 
 class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
   late final AppLifecycleListener _lifecycleListener;
-  Timer? _midnightTimer;
 
   @override
   void initState() {
     super.initState();
     _lifecycleListener = AppLifecycleListener(onResume: _refresh);
-    _scheduleMidnightRefresh();
     Future.microtask(
       () => ref.read(homeViewModelProvider.notifier).loadProgress(),
     );
@@ -61,35 +55,12 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
   @override
   void dispose() {
     homeRouteObserver.unsubscribe(this);
-    _midnightTimer?.cancel();
     _lifecycleListener.dispose();
     super.dispose();
   }
 
-  /// Re-reads everything home shows: saved game, progress and daily puzzle.
-  /// Timers may not run while the app is in the background, so the midnight
-  /// one is set again too.
-  void _refresh() {
-    ref.read(homeViewModelProvider.notifier).loadProgress();
-    _scheduleMidnightRefresh();
-  }
-
-  /// Shows the new day's puzzle once the date has changed.
-  void _refreshDaily() {
-    ref.read(homeViewModelProvider.notifier).refreshDaily();
-    _scheduleMidnightRefresh();
-  }
-
-  void _scheduleMidnightRefresh() {
-    _midnightTimer?.cancel();
-    final now = DailyPuzzle.clock();
-    final midnight = DateTime(now.year, now.month, now.day + 1);
-    // A second late, so the date has surely changed when it fires.
-    _midnightTimer = Timer(
-      midnight.difference(now) + const Duration(seconds: 1),
-      _refreshDaily,
-    );
-  }
+  /// Re-reads everything home shows: saved game and progress.
+  void _refresh() => ref.read(homeViewModelProvider.notifier).loadProgress();
 
   @override
   Widget build(BuildContext context) {
@@ -206,11 +177,6 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
     );
   }
 
-  /// Opens today's puzzle (#76). The date is fixed when it opens, so a game
-  /// that runs past midnight still counts for the day it started.
-  void _openDaily() =>
-      _push(GameView.daily(dateKey: DailyPuzzle.today().dateKey));
-
   void _openGame(HomeViewModelState state) => _push(_continueView(state));
 
   /// Continue resumes whichever game was left unfinished last (#36).
@@ -273,17 +239,13 @@ class _HomeViewState extends ConsumerState<HomeView> with RouteAware {
     );
   }
 
-  /// Home (#88): one big button that keeps playing, today's puzzle, then an
-  /// entry to each mode. Level and difficulty are picked on their own pages.
+  /// Home (#88): one big button that keeps playing, then an entry to each
+  /// mode. Level and difficulty are picked on their own pages.
   List<Widget> _buildMenu(HomeViewModelState state, AppLocalizations l10n) {
     return [
       const SizedBox(height: 16),
       _playButton(state, l10n),
       const SizedBox(height: 14),
-      if (state.daily != null) ...[
-        DailyPuzzleCard(summary: state.daily!, onTap: _openDaily),
-        const SizedBox(height: 10),
-      ],
       _modeCard(
         key: const Key('home_level_card'),
         icon: Icons.emoji_events_rounded,

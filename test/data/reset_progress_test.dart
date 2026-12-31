@@ -18,10 +18,9 @@ void main() {
     await repo.completeLevel(1, 5);
     await repo.saveLevelStars(1, 3);
     await repo.saveActiveLevelState({'levelNumber': 2, 'tubes': <dynamic>[]});
-    await repo.saveDailyState({'dailyDate': 20261220, 'tubes': <dynamic>[]});
   }
 
-  test('reset erases levels, stars and unfinished games (#126)', () async {
+  test('reset erases levels, stars and the unfinished game (#126)', () async {
     await play();
     await repo.resetProgress();
 
@@ -33,7 +32,6 @@ void main() {
       expect(progress.totalMoves, 0);
       expect(r.getAllLevelStars(), isEmpty);
       expect(r.getSavedLevelState(), isNull);
-      expect(r.getDailySavedState(), isNull);
     }
   });
 
@@ -51,19 +49,17 @@ void main() {
     expect(seen, [(0, 0, false)]);
   });
 
-  test('reset keeps settings, tube charges and daily records (#126)', () async {
+  test('reset keeps settings and tube charges (#126)', () async {
     final now = DateTime(2026, 12, 20, 12);
     await play();
     await repo.setSoundEffectsEnabled(false);
     await repo.setLocale('ko');
     await repo.saveExtraTubeCharges(ExtraTubeCharges(charges: 1, anchor: now));
-    await repo.recordDailyCompletion(20261219, moves: 9, stars: 2);
     await repo.resetProgress();
 
     expect(repo.isSoundEffectsEnabled(), isFalse);
     expect(repo.getLocale(), 'ko');
     expect(repo.getExtraTubeCharges(now).charges, 1);
-    expect(repo.getDailyRecords().keys, [20261219]);
   });
 
   test("reset leaves other profiles' games alone (#126)", () async {
@@ -78,6 +74,5 @@ void main() {
     expect((await repo.getProgress()).highestLevelCompleted, 1);
     expect(repo.getAllLevelStars(), {1: 3});
     expect(repo.getSavedLevelState(), isNotNull);
-    expect(repo.getDailySavedState(), isNotNull);
   });
 }

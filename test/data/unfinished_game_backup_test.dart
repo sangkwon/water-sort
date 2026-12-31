@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:watersort/data/repositories/progress_repository.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/use_cases/level_generator.dart';
@@ -90,24 +91,6 @@ void main() {
     expect(restored.state.moveHistory, isEmpty);
   });
 
-  test('the unfinished daily puzzle is restored', () async {
-    final key = vm.state.daily!.puzzle.dateKey;
-    final game = newGame();
-    addTearDown(game.dispose);
-    await game.loadDailyPuzzle(key);
-    pourOnce(game);
-    final left = board(game);
-    final json = await vm.exportBackupJson();
-
-    await moveToNewPhone();
-    expect(await vm.importBackupJson(json), isTrue);
-    expect(vm.state.daily!.hasSavedGame, isTrue);
-    final restored = newGame();
-    addTearDown(restored.dispose);
-    await restored.loadDailyPuzzle(key);
-    expect(board(restored), left);
-  });
-
   test('extra tubes keep their number and their recharge time', () async {
     final now = DateTime.fromMillisecondsSinceEpoch(DateTime.now().millisecondsSinceEpoch);
     final charges = ExtraTubeCharges(charges: 2, anchor: now);
@@ -137,7 +120,6 @@ void main() {
     final old = await backup();
     profileIn(old)
       ..remove('saved_level_state')
-      ..remove('daily_state')
       ..remove('extra_tubes')
       ..['progress'] = {'currentLevel': 8, 'highestLevelCompleted': 7, 'totalMoves': 70};
     final game = newGame();
@@ -151,6 +133,36 @@ void main() {
     expect(vm.state.progress!.highestLevelCompleted, 7);
     expect(vm.savedGame()!['levelNumber'], 3);
     expect(repo.getExtraTubeCharges(now).charges, 1);
+  });
+
+  test('a file with daily puzzle data is restored without it (#183)', () async {
+    final game = newGame();
+    addTearDown(game.dispose);
+    await game.loadLevel(3);
+    pourOnce(game);
+    final old = await backup();
+    expect(profileIn(old).keys, isNot(contains(startsWith('daily'))));
+    profileIn(old)
+      ..['progress'] = {'currentLevel': 8, 'highestLevelCompleted': 7, 'totalMoves': 70}
+      ..['daily_records'] = {
+        '20261220': {'moves': 12, 'stars': 3, 'completedAtMs': 1797750000000},
+      }
+      ..['daily_state'] = {
+        ...profileIn(old)['saved_level_state'] as Map<String, dynamic>,
+        'isRandomMode': true,
+        'dailyDate': 20261221,
+      };
+    final id = vm.state.activeProfile!.id;
+    // Left on this device by an earlier version.
+    final settings = Hive.box<dynamic>('game_settings');
+    await settings.put('${id}_daily_records', {20261201: 'kept'});
+
+    expect(await vm.importBackupJson(jsonEncode(old)), isTrue);
+    expect(vm.state.progress!.highestLevelCompleted, 7);
+    expect(vm.savedGame()!['levelNumber'], 3);
+    expect(vm.state.continueTarget!.isRandom, isFalse);
+    expect(settings.get('${id}_daily_records'), {20261201: 'kept'});
+    expect(settings.containsKey('${id}_daily_state'), isFalse);
   });
 
   final damages = <String, void Function(Map<String, dynamic> game)>{

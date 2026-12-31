@@ -393,13 +393,6 @@ void main() {
       expect(repo.getSavedLevelState(), saved);
     });
 
-    test('the daily puzzle', () async {
-      final saved = await saveRandomGame();
-      await vm.loadDailyPuzzle(20261220);
-      await settle();
-      expect(repo.getSavedLevelState(), saved);
-    });
-
     test('the first move replaces it', () async {
       await saveRandomGame();
       await vm.loadLevel(7);

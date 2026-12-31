@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:watersort/data/repositories/progress_repository.dart';
-import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
@@ -64,7 +63,6 @@ class HomeViewModelState {
     this.levelStars = const {},
     this.localeCode,
     this.continueTarget,
-    this.daily,
     this.randomDifficulty = 'Easy',
     this.randomCapacity = 4,
     this.randomIce = false,
@@ -89,9 +87,6 @@ class HomeViewModelState {
   final Map<dynamic, dynamic> levelStars;
   final String? localeCode;
   final ContinueTarget? continueTarget;
-
-  /// Today's puzzle and streak for the home entry (#76).
-  final DailySummary? daily;
 
   /// Random puzzle choice on the home screen, kept between visits (#81).
   final String randomDifficulty;
@@ -118,7 +113,6 @@ class HomeViewModelState {
     Map<dynamic, dynamic>? levelStars,
     String? Function()? localeCode,
     ContinueTarget? continueTarget,
-    DailySummary? daily,
     String? randomDifficulty,
     int? randomCapacity,
     bool? randomIce,
@@ -146,7 +140,6 @@ class HomeViewModelState {
       levelStars: levelStars ?? this.levelStars,
       localeCode: localeCode != null ? localeCode() : this.localeCode,
       continueTarget: continueTarget ?? this.continueTarget,
-      daily: daily ?? this.daily,
       randomDifficulty: randomDifficulty ?? this.randomDifficulty,
       randomCapacity: randomCapacity ?? this.randomCapacity,
       randomIce: randomIce ?? this.randomIce,
@@ -167,7 +160,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         progress: progress,
         levelStars: levelStars,
         continueTarget: _continueTarget(progress),
-        daily: _progressRepository.getDailySummary(),
       );
     });
   }
@@ -223,7 +215,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
         levelStars: levelStars,
         localeCode: () => localeCode,
         continueTarget: _continueTarget(progress),
-        daily: _progressRepository.getDailySummary(),
         randomDifficulty: randomDifficulty,
         randomCapacity: _progressRepository.getRandomCapacity() ??
             defaultRandomCapacity(randomDifficulty),
@@ -235,13 +226,6 @@ class HomeViewModel extends StateNotifier<HomeViewModelState> {
     } catch (e) {
       state = state.copyWith(isLoading: false);
     }
-  }
-
-  /// Moves the daily card on to today's puzzle if the date has changed.
-  void refreshDaily() {
-    final shown = state.daily;
-    if (shown == null || shown.puzzle.dateKey == DailyPuzzle.today().dateKey) return;
-    state = state.copyWith(daily: _progressRepository.getDailySummary());
   }
 
   /// Picking a difficulty also resets the tube capacity to its default,

@@ -28,7 +28,6 @@ void main() {
     await repo.saveProgress(
         UserProgress(currentLevel: level + 1, highestLevelCompleted: level, totalMoves: level * 10));
     await repo.saveLevelStars(level, stars);
-    await repo.recordDailyCompletion(20261200 + level, moves: level, stars: stars);
   }
 
   /// Everything a backup covers, without the time it was made.

@@ -6,7 +6,7 @@ import 'package:watersort/ui/providers.dart';
 import '../helpers/fake_audio.dart';
 import '../helpers/test_hive.dart';
 
-/// The home screen keeps fitting with the daily puzzle card (#76).
+/// The home screen fits on every phone size (#81).
 void main() {
   setUpAll(initAudioOutsideFakeAsync);
   setUp(installFakeAudio);

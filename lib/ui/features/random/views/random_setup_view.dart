@@ -7,7 +7,6 @@ import 'package:watersort/ui/core/theme/app_colors.dart';
 import 'package:watersort/ui/core/widgets/page_header.dart';
 import 'package:watersort/ui/core/widgets/premium_switch.dart';
 import 'package:watersort/ui/core/widgets/tangible_button.dart';
-import 'package:watersort/ui/features/daily/daily_widgets.dart';
 import 'package:watersort/ui/features/game/views/game_view.dart';
 import 'package:watersort/ui/features/home/view_models/home_view_model.dart';
 import 'package:watersort/ui/providers.dart';
@@ -19,6 +18,15 @@ class RandomSetupView extends ConsumerWidget {
   const RandomSetupView({super.key});
 
   static const _orange = Color(0xFFF5A33C);
+
+  static String _difficultyLabel(AppLocalizations l10n, String value) => switch (value) {
+        'Easy' => l10n.diffEasy,
+        'Medium' => l10n.diffMedium,
+        'Hard' => l10n.diffHard,
+        'Super Hard' => l10n.diffExpert,
+        'Super Duper Hard' => l10n.diffExtreme,
+        _ => value,
+      };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,7 +52,7 @@ class RandomSetupView extends ConsumerWidget {
                       const SizedBox(height: 8),
                       _option(
                         key: Key('random_difficulty_$d'),
-                        label: DailyText.difficultyLabel(l10n, d),
+                        label: _difficultyLabel(l10n, d),
                         selected: state.randomDifficulty == d,
                         onTap: () => vm.selectRandomDifficulty(d),
                       ),

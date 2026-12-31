@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:watersort/domain/models/daily_puzzle.dart';
 import 'package:watersort/domain/models/extra_tube_charges.dart';
 import 'package:watersort/domain/models/user_progress.dart';
 import 'package:watersort/domain/models/user_profile.dart';
@@ -57,49 +56,6 @@ class ProgressRepository {
     final current = await getProgress();
     final updated = current.addMoves(moves);
     await saveProgress(updated);
-  }
-
-  // Daily puzzle (#76).
-
-  Map<dynamic, dynamic>? getDailySavedState() => _hiveService.getDailySavedState();
-
-  Future<void> saveDailyState(Map<dynamic, dynamic> stateMap) =>
-      _hiveService.saveDailyState(stateMap);
-
-  Future<void> clearDailyState() => _hiveService.clearDailyState();
-
-  Map<int, DailyRecord> getDailyRecords() => _hiveService.getDailyRecords();
-
-  /// Saves the first completion of [dateKey]'s puzzle. A later replay of the
-  /// same day keeps the first record. Returns whether this was the first.
-  Future<bool> recordDailyCompletion(int dateKey, {required int moves, required int stars}) async {
-    if (_hiveService.getDailyRecords().containsKey(dateKey)) return false;
-    await _hiveService.saveDailyRecord(
-      dateKey,
-      DailyRecord(
-        moves: moves,
-        stars: stars,
-        completedAtMs: DailyPuzzle.clock().millisecondsSinceEpoch,
-      ),
-    );
-    return true;
-  }
-
-  /// The puzzle of [dateKey], its record and the streaks as of that day.
-  /// Defaults to today by [DailyPuzzle.clock].
-  DailySummary getDailySummary([int? dateKey]) {
-    final puzzle = dateKey == null ? DailyPuzzle.today() : DailyPuzzle.forKey(dateKey);
-    final records = getDailyRecords();
-    final keys = records.keys.toSet();
-    final saved = getDailySavedState();
-    return DailySummary(
-      puzzle: puzzle,
-      todayRecord: records[puzzle.dateKey],
-      streak: DailyStreak.current(keys, puzzle.dateKey),
-      bestStreak: DailyStreak.longest(keys),
-      solvedKeys: keys,
-      hasSavedGame: saved != null && saved['dailyDate'] == puzzle.dateKey && saved['tubes'] is List,
-    );
   }
 
   Future<void> resetProgress() async {

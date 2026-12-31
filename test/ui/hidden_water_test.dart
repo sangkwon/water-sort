@@ -119,15 +119,13 @@ void main() {
     expect(repo.getSavedLevelState(), isNull);
   });
 
-  test('other levels, random games and the daily puzzle hide nothing', () async {
+  test('other levels and random games hide nothing', () async {
     await vm.loadLevel(14);
     expect(vm.state.hiddenCounts, everyElement(0));
     pour(0, 2);
     await settle();
     expect(repo.getSavedLevelState()!.containsKey('hiddenCounts'), isFalse);
     await vm.loadRandomLevel('Easy', seed: 13);
-    expect(vm.state.hiddenCounts, isEmpty);
-    await vm.loadDailyPuzzle(20261223);
     expect(vm.state.hiddenCounts, isEmpty);
   });
 
